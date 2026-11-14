@@ -101,6 +101,7 @@ animation = &"walk_full"
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_davnl"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ynwat"]
+graph_offset = Vector2(-936.5617, 159.23381)
 nodes/walk/node = SubResource("AnimationNodeAnimation_l2m3h")
 nodes/walk/position = Vector2(-460, 60)
 nodes/lower/node = SubResource("AnimationNodeAnimation_pgn16")
@@ -137,6 +138,7 @@ shape = SubResource("LogicCapsule")
 
 [node name="Physical" parent="." unique_id=496104838 instance=ExtResource("4_otmw4")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+visible = false
 
 [node name="capa_001" parent="Physical/metarig/Skeleton3D" parent_id_path=PackedInt32Array(496104838, 1550515269) index="4" unique_id=825508433]
 visible = false
@@ -169,7 +171,7 @@ linear_damp_mode = 1
 angular_damp = 1.0
 can_sleep = false
 bone_name = "spine.003"
-joint_constraints/swing_span = 19.999998
+joint_constraints/swing_span = 19.999992
 joint_constraints/twist_span = 15.0
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
@@ -214,7 +216,7 @@ angular_damp = 1.0
 can_sleep = false
 bone_name = "upper_arm.L"
 joint_constraints/swing_span = 69.99999
-joint_constraints/twist_span = 39.999996
+joint_constraints/twist_span = 39.999985
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -235,7 +237,7 @@ angular_damp = 1.0
 can_sleep = false
 bone_name = "forearm.L"
 joint_constraints/swing_span = 120.0
-joint_constraints/twist_span = 19.999998
+joint_constraints/twist_span = 19.999992
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -264,8 +266,8 @@ linear_damp_mode = 1
 angular_damp = 1.0
 can_sleep = false
 bone_name = "hand.L"
-joint_constraints/swing_span = 39.999996
-joint_constraints/twist_span = 19.999998
+joint_constraints/swing_span = 39.999985
+joint_constraints/twist_span = 19.999992
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -287,7 +289,7 @@ angular_damp = 1.0
 can_sleep = false
 bone_name = "upper_arm.R"
 joint_constraints/swing_span = 69.99999
-joint_constraints/twist_span = 39.999996
+joint_constraints/twist_span = 39.999985
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -308,7 +310,7 @@ angular_damp = 1.0
 can_sleep = false
 bone_name = "forearm.R"
 joint_constraints/swing_span = 120.0
-joint_constraints/twist_span = 19.999998
+joint_constraints/twist_span = 19.999992
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -337,8 +339,8 @@ linear_damp_mode = 1
 angular_damp = 1.0
 can_sleep = false
 bone_name = "hand.R"
-joint_constraints/swing_span = 39.999996
-joint_constraints/twist_span = 19.999998
+joint_constraints/swing_span = 39.999985
+joint_constraints/twist_span = 19.999992
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -359,7 +361,7 @@ linear_damp_mode = 1
 angular_damp = 1.0
 can_sleep = false
 bone_name = "thigh.L"
-joint_constraints/swing_span = 49.999996
+joint_constraints/swing_span = 49.999992
 joint_constraints/twist_span = 30.0
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
@@ -382,7 +384,7 @@ angular_damp = 1.0
 can_sleep = false
 bone_name = "shin.L"
 joint_constraints/swing_span = 120.0
-joint_constraints/twist_span = 19.999998
+joint_constraints/twist_span = 19.999992
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -430,7 +432,7 @@ linear_damp_mode = 1
 angular_damp = 1.0
 can_sleep = false
 bone_name = "thigh.R"
-joint_constraints/swing_span = 49.999996
+joint_constraints/swing_span = 49.999992
 joint_constraints/twist_span = 30.0
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
@@ -453,7 +455,7 @@ angular_damp = 1.0
 can_sleep = false
 bone_name = "shin.R"
 joint_constraints/swing_span = 120.0
-joint_constraints/twist_span = 19.999998
+joint_constraints/twist_span = 19.999992
 joint_constraints/bias = 0.0
 joint_constraints/softness = 6.0
 joint_constraints/relaxation = 1.0
@@ -491,7 +493,6 @@ shape = SubResource("RBFootShape")
 
 [node name="Animated" parent="." unique_id=1867805747 instance=ExtResource("4_otmw4")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
-visible = false
 
 [node name="Anim" type="Node" parent="." unique_id=397478397]
 
