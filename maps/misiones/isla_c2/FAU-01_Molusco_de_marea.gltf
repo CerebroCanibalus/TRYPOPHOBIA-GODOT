@@ -1,211 +1,225 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0,
 				1
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"FAU-01.blend"
+			"extras": {
+				"generado_por": "FAU-01.blend"
 			},
-			"mesh":0,
-			"name":"FAU-01_Molusco_de_marea"
+			"mesh": 0,
+			"name": "FAU-01_Molusco_de_marea"
 		},
 		{
-			"mesh":1,
-			"name":"FAU-01_Molusco_de_marea-convcolonly"
+			"mesh": 1,
+			"name": "FAU-01_Molusco_de_marea-convcolonly"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.4399999976158142
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.4399999976158142
 				}
 			},
-			"name":"FAU-01_Molusco_de_marea",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FAU-01_Molusco_de_marea",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.7799999713897705
+				"metallicFactor": 0,
+				"roughnessFactor": 0.7799999713897705
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FAU-01_Molusco_de_marea",
-			"primitives":[
+			"name": "FAU-01_Molusco_de_marea",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 3,
+						"NORMAL": 4,
+						"TEXCOORD_0": 5,
+						"COLOR_0": 6
 					},
-					"indices":3,
-					"material":0
+					"indices": 7,
+					"material": 0
 				}
 			]
 		},
 		{
-			"name":"FAU-01_Molusco_de_marea-convcolonly",
-			"primitives":[
+			"name": "FAU-01_Molusco_de_marea-convcolonly",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1
 					},
-					"indices":6
+					"indices": 2
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FAU_atlas",
-			"uri":"FAU_atlas.png"
+			"mimeType": "image/png",
+			"name": "FAU_atlas",
+			"uri": "FAU_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":812,
-			"max":[
-				0.5370000004768372,
-				0.5799999833106995,
-				0.4760696589946747
-			],
-			"min":[
-				-0.5047565698623657,
-				0,
-				-0.4760696589946747
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":812,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":812,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1200,
-			"type":"SCALAR"
-		},
-		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":156,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 156,
+			"max": [
 				0.5248749852180481,
 				0.5654581785202026,
 				0.4760696589946747
 			],
-			"min":[
+			"min": [
 				-0.5047565698623657,
 				0,
 				-0.4659891128540039
 			],
-			"type":"VEC3"
+			"type": "VEC3"
 		},
 		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":156,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 156,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":6,
-			"componentType":5123,
-			"count":168,
-			"type":"SCALAR"
+			"bufferView": 2,
+			"componentType": 5123,
+			"count": 168,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 563,
+			"type": "VEC3",
+			"min": [
+				-0.4723227918148041,
+				-0.020394615828990936,
+				-0.4781077802181244
+			],
+			"max": [
+				0.5621995329856873,
+				0.5855511426925659,
+				0.4650406241416931
+			]
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 563,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 563,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5121,
+			"count": 563,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5123,
+			"count": 1263,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":9744,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 1872,
+			"byteOffset": 0,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":9744,
-			"byteOffset":9744,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 1872,
+			"byteOffset": 1872,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":6496,
-			"byteOffset":19488,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 336,
+			"byteOffset": 3744,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":2400,
-			"byteOffset":25984,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 4080,
+			"byteLength": 6756,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1872,
-			"byteOffset":28384,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 10836,
+			"byteLength": 6756,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1872,
-			"byteOffset":30256,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 17592,
+			"byteLength": 4504,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":336,
-			"byteOffset":32128,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 22096,
+			"byteLength": 2252,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 24348,
+			"byteLength": 2526,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":32464,
-			"uri":"FAU-01_Molusco_de_marea.bin"
+			"byteLength": 26874,
+			"uri": "FAU-01_Molusco_de_marea.bin"
 		}
 	]
 }

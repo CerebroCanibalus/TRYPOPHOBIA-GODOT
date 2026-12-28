@@ -1,153 +1,167 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"ORN-12_Remate_de_barandilla_b"
+			"extras": {
+				"generado_por": "ORN-12_Remate_de_barandilla_b"
 			},
-			"mesh":0,
-			"name":"ORN-12_Remate_de_barandilla_b-convcol",
-			"translation":[
+			"mesh": 0,
+			"name": "ORN-12_Remate_de_barandilla_b-convcol",
+			"translation": [
 				0.4000000059604645,
 				0,
 				0
 			]
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"ORN-12_Remate_de_barandilla_b",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "ORN-12_Remate_de_barandilla_b",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"ORN-12_Remate_de_barandilla_b",
-			"primitives":[
+			"name": "ORN-12_Remate_de_barandilla_b",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"ORN_piedra_atlas",
-			"uri":"ORN_piedra_atlas.png"
+			"mimeType": "image/png",
+			"name": "ORN_piedra_atlas",
+			"uri": "ORN_piedra_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":340,
-			"max":[
-				0.125,
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 448,
+			"type": "VEC3",
+			"min": [
+				-0.11999999731779099,
+				0.0,
+				-0.11999999731779099
+			],
+			"max": [
+				0.11999999731779099,
 				0.9200000166893005,
-				0.125
-			],
-			"min":[
-				-0.125,
-				0,
-				-0.125
-			],
-			"type":"VEC3"
+				0.11999999731779099
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":340,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 448,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":340,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 448,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":492,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 448,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1164,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":4080,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 5376,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4080,
-			"byteOffset":4080,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 5376,
+			"byteLength": 5376,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2720,
-			"byteOffset":8160,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 10752,
+			"byteLength": 3584,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":984,
-			"byteOffset":10880,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 14336,
+			"byteLength": 1792,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 16128,
+			"byteLength": 2328,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":11864,
-			"uri":"ORN-12_Remate_de_barandilla_b.bin"
+			"byteLength": 18456,
+			"uri": "ORN-12_Remate_de_barandilla_b.bin"
 		}
 	]
 }

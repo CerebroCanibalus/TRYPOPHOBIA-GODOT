@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"efec1b39ce1fdda9fefa2b56f367f2b1",
-				"generado_por":"construir_nie01.py"
+			"extras": {
+				"huella_generada": "efec1b39ce1fdda9fefa2b56f367f2b1",
+				"generado_por": "construir_nie01.py"
 			},
-			"mesh":0,
-			"name":"NIE-01_Costra"
+			"mesh": 0,
+			"name": "NIE-01_Costra"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.07999999821186066
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.07999999821186066
 				}
 			},
-			"name":"NIE-01_Costra",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "NIE-01_Costra",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.9800000190734863
+				"metallicFactor": 0,
+				"roughnessFactor": 0.9800000190734863
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"NIE-01_Costra",
-			"primitives":[
+			"name": "NIE-01_Costra",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"NIE-01_atlas",
-			"uri":"NIE-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "NIE-01_atlas",
+			"uri": "NIE-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":240,
-			"max":[
-				0.6572597026824951,
-				0.0949999988079071,
-				0.6640161871910095
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 285,
+			"type": "VEC3",
+			"min": [
 				-0.5590965747833252,
 				-0.006000000052154064,
 				-0.507336437702179
 			],
-			"type":"VEC3"
+			"max": [
+				0.6572597026824951,
+				0.1005866751074791,
+				0.6640161871910095
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":240,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 285,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":240,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 285,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":336,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 285,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 894,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2880,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 3420,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2880,
-			"byteOffset":2880,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 3420,
+			"byteLength": 3420,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1920,
-			"byteOffset":5760,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 6840,
+			"byteLength": 2280,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":672,
-			"byteOffset":7680,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 9120,
+			"byteLength": 1140,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 10260,
+			"byteLength": 1788,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":8352,
-			"uri":"NIE-01_Costra.bin"
+			"byteLength": 12048,
+			"uri": "NIE-01_Costra.bin"
 		}
 	]
 }

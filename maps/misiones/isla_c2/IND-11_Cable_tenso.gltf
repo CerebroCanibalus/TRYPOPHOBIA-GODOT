@@ -1,157 +1,171 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"extras":{
-				"blendermcp_server_running":1
+			"extras": {
+				"blendermcp_server_running": 1
 			},
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"e141169964eacd92c53a9b59bda9632d",
-				"generado_por":"construir_ind11.py"
+			"extras": {
+				"huella_generada": "e141169964eacd92c53a9b59bda9632d",
+				"generado_por": "construir_ind11.py"
 			},
-			"mesh":0,
-			"name":"IND-11_Cable_tenso",
-			"translation":[
+			"mesh": 0,
+			"name": "IND-11_Cable_tenso",
+			"translation": [
 				0,
 				0.550000011920929,
 				0
 			]
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.36000001430511475
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.36000001430511475
 				}
 			},
-			"name":"IND-11_Cable",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-11_Cable",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-11_Cable_tenso",
-			"primitives":[
+			"name": "IND-11_Cable_tenso",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-11_atlas",
-			"uri":"IND-11_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-11_atlas",
+			"uri": "IND-11_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":204,
-			"max":[
-				0.03099999949336052,
-				0.021980762481689453,
-				2.009999990463257
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 302,
+			"type": "VEC3",
+			"min": [
 				-0.029999999329447746,
 				-0.075050488114357,
 				-2.009999990463257
 			],
-			"type":"VEC3"
+			"max": [
+				0.03099999949336052,
+				0.025730762630701065,
+				2.009999990463257
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":204,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 302,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":204,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 302,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":342,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 302,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 930,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2448,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 3624,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2448,
-			"byteOffset":2448,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 3624,
+			"byteLength": 3624,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1632,
-			"byteOffset":4896,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 7248,
+			"byteLength": 2416,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":684,
-			"byteOffset":6528,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 9664,
+			"byteLength": 1208,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 10872,
+			"byteLength": 1860,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":7212,
-			"uri":"IND-11_Cable_tenso.bin"
+			"byteLength": 12732,
+			"uri": "IND-11_Cable_tenso.bin"
 		}
 	]
 }

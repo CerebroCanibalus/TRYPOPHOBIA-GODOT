@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"MOB-05_Banqueta_de_taller"
+			"extras": {
+				"generado_por": "MOB-05_Banqueta_de_taller"
 			},
-			"mesh":0,
-			"name":"MOB-05_Banqueta_de_taller-convcol"
+			"mesh": 0,
+			"name": "MOB-05_Banqueta_de_taller-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"MOB-05_Banqueta_de_taller",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "MOB-05_Banqueta_de_taller",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"MOB-05_Banqueta_de_taller",
-			"primitives":[
+			"name": "MOB-05_Banqueta_de_taller",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MOB-02_atlas",
-			"uri":"MOB-02_atlas.png"
+			"mimeType": "image/png",
+			"name": "MOB-02_atlas",
+			"uri": "MOB-02_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":167,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 502,
+			"type": "VEC3",
+			"min": [
+				-0.44999998807907104,
+				-0.004812234081327915,
+				-0.1971995234489441
+			],
+			"max": [
 				0.44999998807907104,
 				0.5,
-				0.20000000298023224
-			],
-			"min":[
-				-0.44999998807907104,
-				-0.0028202151879668236,
-				-0.20000000298023224
-			],
-			"type":"VEC3"
+				0.19709277153015137
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":167,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 502,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":167,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 502,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":231,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 502,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 780,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2004,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 6024,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2004,
-			"byteOffset":2004,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 6024,
+			"byteLength": 6024,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1336,
-			"byteOffset":4008,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 12048,
+			"byteLength": 4016,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":462,
-			"byteOffset":5344,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 16064,
+			"byteLength": 2008,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 18072,
+			"byteLength": 1560,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":5808,
-			"uri":"MOB-05_Banqueta_de_taller.bin"
+			"byteLength": 19632,
+			"uri": "MOB-05_Banqueta_de_taller.bin"
 		}
 	]
 }

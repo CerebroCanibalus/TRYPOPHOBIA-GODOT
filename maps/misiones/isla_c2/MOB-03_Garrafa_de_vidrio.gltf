@@ -1,211 +1,225 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0,
 				1
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"MOB-03_Garrafa_de_vidrio"
+			"extras": {
+				"generado_por": "MOB-03_Garrafa_de_vidrio"
 			},
-			"mesh":0,
-			"name":"MOB-03_Garrafa_de_vidrio"
+			"mesh": 0,
+			"name": "MOB-03_Garrafa_de_vidrio"
 		},
 		{
-			"mesh":1,
-			"name":"MOB-03_Garrafa_de_vidrio-convcolonly"
+			"mesh": 1,
+			"name": "MOB-03_Garrafa_de_vidrio-convcolonly"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"MOB-03_Garrafa_de_vidrio",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "MOB-03_Garrafa_de_vidrio",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"MOB-03_Garrafa_de_vidrio",
-			"primitives":[
+			"name": "MOB-03_Garrafa_de_vidrio",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 3,
+						"NORMAL": 4,
+						"TEXCOORD_0": 5,
+						"COLOR_0": 6
 					},
-					"indices":3,
-					"material":0
+					"indices": 7,
+					"material": 0
 				}
 			]
 		},
 		{
-			"name":"MOB-03_Garrafa_de_vidrio-convcolonly",
-			"primitives":[
+			"name": "MOB-03_Garrafa_de_vidrio-convcolonly",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1
 					},
-					"indices":6
+					"indices": 2
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MOB-03_atlas",
-			"uri":"MOB-03_atlas.png"
+			"mimeType": "image/png",
+			"name": "MOB-03_atlas",
+			"uri": "MOB-03_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":390,
-			"max":[
-				0.14772115647792816,
-				0.45396697521209717,
-				0.1409538984298706
-			],
-			"min":[
-				-0.14772115647792816,
-				0,
-				-0.15000000596046448
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":390,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":390,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":558,
-			"type":"SCALAR"
-		},
-		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":160,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 160,
+			"max": [
 				0.14772115647792816,
 				0.44999998807907104,
 				0.1409538984298706
 			],
-			"min":[
+			"min": [
 				-0.14772115647792816,
 				0,
 				-0.15000000596046448
 			],
-			"type":"VEC3"
+			"type": "VEC3"
 		},
 		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":160,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 160,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":6,
-			"componentType":5123,
-			"count":186,
-			"type":"SCALAR"
+			"bufferView": 2,
+			"componentType": 5123,
+			"count": 186,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 473,
+			"type": "VEC3",
+			"min": [
+				-0.1430358737707138,
+				0.0,
+				-0.1430358737707138
+			],
+			"max": [
+				0.1430358737707138,
+				0.44999998807907104,
+				0.1430358737707138
+			]
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 473,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 473,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5121,
+			"count": 473,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5123,
+			"count": 1362,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":4680,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 1920,
+			"byteOffset": 0,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4680,
-			"byteOffset":4680,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 1920,
+			"byteOffset": 1920,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3120,
-			"byteOffset":9360,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 372,
+			"byteOffset": 3840,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":1116,
-			"byteOffset":12480,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 4212,
+			"byteLength": 5676,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1920,
-			"byteOffset":13596,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 9888,
+			"byteLength": 5676,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1920,
-			"byteOffset":15516,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 15564,
+			"byteLength": 3784,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":372,
-			"byteOffset":17436,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 19348,
+			"byteLength": 1892,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 21240,
+			"byteLength": 2724,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":17808,
-			"uri":"MOB-03_Garrafa_de_vidrio.bin"
+			"byteLength": 23964,
+			"uri": "MOB-03_Garrafa_de_vidrio.bin"
 		}
 	]
 }

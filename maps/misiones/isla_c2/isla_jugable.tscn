@@ -4,15 +4,18 @@
 [ext_resource type="PackedScene" uid="uid://bwiacylloduj7" path="res://src/player/IzaPlayer.tscn" id="2_iza"]
 [ext_resource type="Shader" uid="uid://bqalqgg1k8bmf" path="res://src/shaders/pixel_effects_2d.gdshader" id="3_sh"]
 [ext_resource type="Texture2D" uid="uid://c0lirovtvjrlx" path="res://assets/sprites/palettes/tripofobia-36-isla.png" id="4_pal"]
+[ext_resource type="PackedScene" uid="uid://inov0wudkrct" path="res://src/weather/atmosfera.tscn" id="5_atm"]
+[ext_resource type="Resource" path="res://resources/clima/isla.tres" id="6_clima"]
+[ext_resource type="Environment" path="res://resources/clima/entorno_isla.tres" id="7_ent"]
+[ext_resource type="Script" path="res://src/maps/acabado_isla.gd" id="8_acab"]
+[ext_resource type="Script" uid="uid://et55guu2ajas" path="res://src/shaders/ocean.gd" id="9_oc"]
+[ext_resource type="Material" path="res://src/shaders/materials/ocean_isla_mat.tres" id="10_mar"]
 
-[sub_resource type="Environment" id="entorno"]
-background_mode = 1
-background_color = Color(0.2961, 0.3813, 0.4452, 1)
-background_energy_multiplier = 0.9
-ambient_light_source = 2
-ambient_light_color = Color(0.2961, 0.3813, 0.4452, 1)
-ambient_light_energy = 0.9
-tonemap_mode = 4
+[sub_resource type="PlaneMesh" id="malla_mar"]
+material = ExtResource("10_mar")
+size = Vector2(2400, 2400)
+subdivide_width = 255
+subdivide_depth = 255
 
 [sub_resource type="ShaderMaterial" id="mat_pixel"]
 shader = ExtResource("3_sh")
@@ -26,10 +29,30 @@ shader_parameter/RemoveBlue = false
 
 [node name="IslaJugable" type="Node3D" unique_id=2103347155]
 
-[node name="Entorno" type="WorldEnvironment" parent="." unique_id=614200892]
-environment = SubResource("entorno")
-
 [node name="Isla" parent="." unique_id=20822204 instance=ExtResource("1_mapa")]
+
+[node name="Acabado" type="Node3D" parent="."]
+script = ExtResource("8_acab")
+
+[node name="Mar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, -0.35, 0)
+
+[node name="Superficie" type="MeshInstance3D" parent="Mar"]
+cast_shadow = 0
+mesh = SubResource("malla_mar")
+
+[node name="Ocean" type="Node3D" parent="Mar"]
+script = ExtResource("9_oc")
+tide_amplitude = 0.12
+ocean_material = ExtResource("10_mar")
+environment_path = NodePath("../../Atmosfera/WorldEnvironment")
+
+[node name="Atmosfera" parent="." instance=ExtResource("5_atm")]
+preset = ExtResource("6_clima")
+viento_intensidad = 0.45
+
+[node name="WorldEnvironment" parent="Atmosfera" index="1"]
+environment = ExtResource("7_ent")
 
 [node name="Iza" parent="." unique_id=545973416 instance=ExtResource("2_iza")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 6.33, -81.7)
@@ -45,3 +68,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[editable path="Atmosfera"]

@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"ORN-11_Panel_de_azulejo"
+			"extras": {
+				"generado_por": "ORN-11_Panel_de_azulejo"
 			},
-			"mesh":0,
-			"name":"ORN-11_Panel_de_azulejo"
+			"mesh": 0,
+			"name": "ORN-11_Panel_de_azulejo"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"ORN-11_Panel_de_azulejo",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "ORN-11_Panel_de_azulejo",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"ORN-11_Panel_de_azulejo",
-			"primitives":[
+			"name": "ORN-11_Panel_de_azulejo",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"ORN-11_atlas",
-			"uri":"ORN-11_atlas.png"
+			"mimeType": "image/png",
+			"name": "ORN-11_atlas",
+			"uri": "ORN-11_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":144,
-			"max":[
-				1,
-				2,
-				0
-			],
-			"min":[
-				-1,
-				0,
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 430,
+			"type": "VEC3",
+			"min": [
+				-1.0,
+				0.0,
 				-0.07999999821186066
 			],
-			"type":"VEC3"
+			"max": [
+				1.0,
+				2.0,
+				-0.0
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":144,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 430,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":144,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 430,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":216,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 430,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1704,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":1728,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 5160,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1728,
-			"byteOffset":1728,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 5160,
+			"byteLength": 5160,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1152,
-			"byteOffset":3456,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 10320,
+			"byteLength": 3440,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":432,
-			"byteOffset":4608,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 13760,
+			"byteLength": 1720,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 15480,
+			"byteLength": 3408,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":5040,
-			"uri":"ORN-11_Panel_de_azulejo.bin"
+			"byteLength": 18888,
+			"uri": "ORN-11_Panel_de_azulejo.bin"
 		}
 	]
 }

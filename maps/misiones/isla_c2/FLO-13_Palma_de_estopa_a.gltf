@@ -1,217 +1,226 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0,
 				1
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"35184b80cdfcab067fafce69bb334d6e",
-				"generado_por":"construir_flo13.py"
+			"extras": {
+				"huella_generada": "35184b80cdfcab067fafce69bb334d6e",
+				"generado_por": "construir_flo13.py"
 			},
-			"mesh":0,
-			"name":"FLO-13_Palma_de_estopa_a",
-			"translation":[
-				-4,
-				0,
-				0
-			]
+			"mesh": 0,
+			"name": "FLO-13_Palma_de_estopa_a"
 		},
 		{
-			"mesh":1,
-			"name":"FLO-13_Palma_de_estopa_a-convcolonly"
+			"mesh": 1,
+			"name": "FLO-13_Palma_de_estopa_a-convcolonly"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.20000000298023224
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.20000000298023224
 				}
 			},
-			"name":"FLO-13_Palma_de_estopa",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-13_Palma_de_estopa",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.9399999976158142
+				"metallicFactor": 0,
+				"roughnessFactor": 0.9399999976158142
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-13_Palma_de_estopa_a",
-			"primitives":[
+			"name": "FLO-13_Palma_de_estopa_a",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 3,
+						"NORMAL": 4,
+						"TEXCOORD_0": 5,
+						"COLOR_0": 6
 					},
-					"indices":3,
-					"material":0
+					"indices": 7,
+					"material": 0
 				}
 			]
 		},
 		{
-			"name":"FLO-13_Palma_de_estopa_a-convcolonly",
-			"primitives":[
+			"name": "FLO-13_Palma_de_estopa_a-convcolonly",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1
 					},
-					"indices":6
+					"indices": 2
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-13_atlas",
-			"uri":"FLO-13_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-13_atlas",
+			"uri": "FLO-13_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":2030,
-			"max":[
-				1.5960071086883545,
-				4.135593891143799,
-				1.2783039808273315
-			],
-			"min":[
-				-1.0519344806671143,
-				-0.011185556650161743,
-				-1.389400839805603
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":2030,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":2030,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":2982,
-			"type":"SCALAR"
-		},
-		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":48,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 48,
+			"max": [
 				0.2017180323600769,
 				1.2328482866287231,
 				-0.0008660760940983891
 			],
-			"min":[
+			"min": [
 				0.017402321100234985,
 				-0.011185556650161743,
 				-0.2147761732339859
 			],
-			"type":"VEC3"
+			"type": "VEC3"
 		},
 		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":48,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 48,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":6,
-			"componentType":5123,
-			"count":84,
-			"type":"SCALAR"
+			"bufferView": 2,
+			"componentType": 5123,
+			"count": 84,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 2506,
+			"type": "VEC3",
+			"min": [
+				-1.0409083366394043,
+				-0.01618463732302189,
+				-1.385871410369873
+			],
+			"max": [
+				1.6120193004608154,
+				4.123407363891602,
+				1.2284646034240723
+			]
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 2506,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 2506,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5121,
+			"count": 2506,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5123,
+			"count": 2928,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":24360,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 576,
+			"byteOffset": 0,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":24360,
-			"byteOffset":24360,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 576,
+			"byteOffset": 576,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":16240,
-			"byteOffset":48720,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 168,
+			"byteOffset": 1152,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":5964,
-			"byteOffset":64960,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 1320,
+			"byteLength": 30072,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":576,
-			"byteOffset":70924,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 31392,
+			"byteLength": 30072,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":576,
-			"byteOffset":71500,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 61464,
+			"byteLength": 20048,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":168,
-			"byteOffset":72076,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 81512,
+			"byteLength": 10024,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 91536,
+			"byteLength": 5856,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":72244,
-			"uri":"FLO-13_Palma_de_estopa_a.bin"
+			"byteLength": 97392,
+			"uri": "FLO-13_Palma_de_estopa_a.bin"
 		}
 	]
 }

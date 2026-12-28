@@ -28,7 +28,8 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 @onready var push_ray: RayCast3D = $CameraPivot/Camera3D/PushRay
 @onready var grab_cast: ShapeCast3D = $CameraPivot/Camera3D/GrabCast
-@onready var iza_rig: Node3D = $iza_rig
+## null mientras no exista un modelo: `iza_rig.tscn` se borro en 56d66a7.
+@onready var iza_rig: Node3D = get_node_or_null("iza_rig")
 ## Componente de agua (sumergido/fraccion/corriente). null en mapas sin agua.
 @onready var agua: WaterBody = WaterBody.buscar_en(self)
 ## Oxigeno/ahogo. null si la escena no lo trae. :v
@@ -216,7 +217,7 @@ func _update_fov(delta: float) -> void:
 
 func _rotate_rig(delta: float) -> void:
 	var horizontal_vel := Vector3(velocity.x, 0, velocity.z)
-	if horizontal_vel.length() > 0.3:
+	if iza_rig and horizontal_vel.length() > 0.3:
 		var global_angle := atan2(horizontal_vel.x, horizontal_vel.z)
 		var local_angle := global_angle - rotation.y
 		iza_rig.rotation.y = lerp_angle(iza_rig.rotation.y, local_angle, delta * 10.0)

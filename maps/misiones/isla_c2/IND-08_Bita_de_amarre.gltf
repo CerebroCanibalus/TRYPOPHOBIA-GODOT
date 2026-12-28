@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"7c318dd6cbc2698642e11820a084414b",
-				"generado_por":"construir_ind08.py"
+			"extras": {
+				"huella_generada": "7c318dd6cbc2698642e11820a084414b",
+				"generado_por": "construir_ind08.py"
 			},
-			"mesh":0,
-			"name":"IND-08_Bita_de_amarre-convcol"
+			"mesh": 0,
+			"name": "IND-08_Bita_de_amarre-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.4399999976158142
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.4399999976158142
 				}
 			},
-			"name":"IND-08_Bita_de_amarre",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-08_Bita_de_amarre",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8600000143051147
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8600000143051147
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-08_Bita_de_amarre",
-			"primitives":[
+			"name": "IND-08_Bita_de_amarre",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-08_atlas",
-			"uri":"IND-08_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-08_atlas",
+			"uri": "IND-08_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":461,
-			"max":[
-				0.2563234567642212,
-				0.8999999761581421,
-				0.25
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1003,
+			"type": "VEC3",
+			"min": [
+				-0.2449244260787964,
+				0.0,
+				-0.2449244260787964
 			],
-			"min":[
-				-0.25,
-				0,
-				-0.25
-			],
-			"type":"VEC3"
+			"max": [
+				0.2449244260787964,
+				0.8949999809265137,
+				0.2449244260787964
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":461,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1003,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":461,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1003,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":699,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1003,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 2562,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":5532,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 12036,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":5532,
-			"byteOffset":5532,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 12036,
+			"byteLength": 12036,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3688,
-			"byteOffset":11064,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 24072,
+			"byteLength": 8024,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1398,
-			"byteOffset":14752,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 32096,
+			"byteLength": 4012,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 36108,
+			"byteLength": 5124,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":16152,
-			"uri":"IND-08_Bita_de_amarre.bin"
+			"byteLength": 41232,
+			"uri": "IND-08_Bita_de_amarre.bin"
 		}
 	]
 }

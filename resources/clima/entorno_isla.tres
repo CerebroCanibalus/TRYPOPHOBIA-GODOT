@@ -1,0 +1,9 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+resource_local_to_scene = true
+background_mode = 2
+ssao_enabled = true
+ssao_radius = 2.0
+ssao_intensity = 3.0
+ssao_power = 1.4

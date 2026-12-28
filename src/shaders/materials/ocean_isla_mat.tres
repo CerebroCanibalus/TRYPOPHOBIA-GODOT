@@ -1,0 +1,73 @@
+[gd_resource type="ShaderMaterial" format=3 ]
+
+[ext_resource type="Shader" uid="uid://mre1gh86t41m" path="res://src/shaders/ocean_stylized.gdshader" id="1_6vch1"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_vb28n"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_b6xmk"]
+noise_type = 2
+frequency = 0.0527
+cellular_distance_function = 1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_7dton"]
+noise = SubResource("FastNoiseLite_b6xmk")
+seamless = true
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6vch1")
+shader_parameter/tide_level = 0.0
+shader_parameter/ripple_center = Vector3(0, 0, 0)
+shader_parameter/ripple_time = 0.0
+shader_parameter/ripple_strength = 0.0
+shader_parameter/wave_lod_near = 80.0
+shader_parameter/wave_lod_far = 260.0
+shader_parameter/swell_length = 26.70000039041144
+shader_parameter/swell_height = 0.16
+shader_parameter/swell_speed = 2.4
+shader_parameter/swell_chop = 0.3499999921768
+shader_parameter/ripple_length = 62.0000009164238
+shader_parameter/ripple_height = 0.10
+shader_parameter/ripple_speed = 3.1
+shader_parameter/ripple_chop = 0.4
+shader_parameter/chop_length = 15.0000002160674
+shader_parameter/chop_height = 0.04
+shader_parameter/chop_speed = 4.0
+shader_parameter/chop_chop = 0.0
+shader_parameter/wave_spread = 1.499999966472
+shader_parameter/wave_time = -1.0
+shader_parameter/scatter_color = Color(0.12, 0.17, 0.24, 1)
+shader_parameter/scatter_density = 0.09
+shader_parameter/max_view_depth = 60.0
+shader_parameter/reflect_color = Color(0.42, 0.055, 0.058, 1)
+shader_parameter/reflect_amount = 0.35
+shader_parameter/reflect_power = 4.0
+shader_parameter/roughness = 0.35
+shader_parameter/specular = 0.2999999932944
+shader_parameter/refraction_strength = 0.0150000007125
+shader_parameter/contact_width = 0.7
+shader_parameter/contact_sharpness = 3.2999999374144
+shader_parameter/crest_amount = 0.10
+shader_parameter/crest_height = 0.34
+shader_parameter/foam_scale = 0.35
+shader_parameter/foam_speed = 0.6499999854712
+shader_parameter/foam_color = Color(0.90, 0.88, 0.85, 1)
+shader_parameter/wet_darkening = 0.499999988824
+shader_parameter/foam_contrast = 1.0
+shader_parameter/oil_center = Vector2(2.98, 0)
+shader_parameter/oil_radius = 55.0
+shader_parameter/oil_amount = 0.0
+shader_parameter/oil_threshold = 0.26999999396496
+shader_parameter/oil_softness = 0.1
+shader_parameter/oil_scale = 0.012
+shader_parameter/oil_drift = 0.02
+shader_parameter/oil_thickness = 1.4
+shader_parameter/oil_spread = 13.0000001937156
+shader_parameter/caustics_strength = 0.0
+shader_parameter/normal_map = SubResource("NoiseTexture2D_7dton")
+shader_parameter/foam_noise = SubResource("NoiseTexture2D_vb28n")
+shader_parameter/normal_scale = 0.05500000261249999
+shader_parameter/normal_strength = 0.7999999821184
+shader_parameter/normal_speed = 0.2999999932944
+shader_parameter/normal_lod_fade = 320.0
+shader_parameter/debug_view = 0

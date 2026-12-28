@@ -1,152 +1,166 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"f33611c65659e58dedd7e0a651fc6068",
-				"generado_por":"construir_orn02.py",
-				"colision":"convexa",
-				"alternar_espejo":true,
-				"separacion_m":4.0
+			"extras": {
+				"huella_generada": "f33611c65659e58dedd7e0a651fc6068",
+				"generado_por": "construir_orn02.py",
+				"colision": "convexa",
+				"alternar_espejo": true,
+				"separacion_m": 4.0
 			},
-			"mesh":0,
-			"name":"ORN-02_Pilastra_con_relieve-convcol"
+			"mesh": 0,
+			"name": "ORN-02_Pilastra_con_relieve-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.36000001430511475
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.36000001430511475
 				}
 			},
-			"name":"ORN-02_Pilastra_con_relieve",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "ORN-02_Pilastra_con_relieve",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"ORN-02_Pilastra_con_relieve",
-			"primitives":[
+			"name": "ORN-02_Pilastra_con_relieve",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"ORN-02_atlas",
-			"uri":"ORN-02_atlas.png"
+			"mimeType": "image/png",
+			"name": "ORN-02_atlas",
+			"uri": "ORN-02_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":827,
-			"max":[
-				0.4000000059604645,
-				4,
-				0
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1436,
+			"type": "VEC3",
+			"min": [
+				-0.5210000276565552,
+				0.0,
+				-0.5609999895095825
 			],
-			"min":[
-				-0.4000000059604645,
-				0,
-				-0.5024880766868591
-			],
-			"type":"VEC3"
+			"max": [
+				0.5210000276565552,
+				4.0,
+				-0.0
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":827,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1436,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":827,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1436,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1227,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1436,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 2496,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":9924,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 17232,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":9924,
-			"byteOffset":9924,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 17232,
+			"byteLength": 17232,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":6616,
-			"byteOffset":19848,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 34464,
+			"byteLength": 11488,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2454,
-			"byteOffset":26464,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 45952,
+			"byteLength": 5744,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 51696,
+			"byteLength": 4992,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":28920,
-			"uri":"ORN-02_Pilastra_con_relieve.bin"
+			"byteLength": 56688,
+			"uri": "ORN-02_Pilastra_con_relieve.bin"
 		}
 	]
 }

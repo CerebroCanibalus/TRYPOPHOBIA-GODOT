@@ -1,153 +1,167 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"extras":{
-				"blendermcp_server_running":1
+			"extras": {
+				"blendermcp_server_running": 1
 			},
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"14ff2d3ede8b781fa33e9d446e992375",
-				"generado_por":"construir_flo04.py"
+			"extras": {
+				"huella_generada": "14ff2d3ede8b781fa33e9d446e992375",
+				"generado_por": "construir_flo04.py"
 			},
-			"mesh":0,
-			"name":"FLO-04_Cabellera_de_dique"
+			"mesh": 0,
+			"name": "FLO-04_Cabellera_de_dique"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"alphaMode":"MASK",
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.1599999964237213
+			"alphaMode": "MASK",
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.1599999964237213
 				}
 			},
-			"name":"FLO-04_Cabellera_de_dique",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-04_Cabellera_de_dique",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.949999988079071
+				"metallicFactor": 0,
+				"roughnessFactor": 0.949999988079071
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-04_Cabellera_de_dique",
-			"primitives":[
+			"name": "FLO-04_Cabellera_de_dique",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-04_atlas",
-			"uri":"FLO-04_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-04_atlas",
+			"uri": "FLO-04_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":552,
-			"max":[
-				0.800000011920929,
-				0.0006643890519626439,
-				0.16500523686408997
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 323,
+			"type": "VEC3",
+			"min": [
 				-0.800000011920929,
 				-2.799999952316284,
 				-0.17385807633399963
 			],
-			"type":"VEC3"
+			"max": [
+				0.800000011920929,
+				0.0006643890519626439,
+				0.16500523686408997
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":552,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 323,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":552,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 323,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":816,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 323,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 816,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":6624,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 3876,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":6624,
-			"byteOffset":6624,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 3876,
+			"byteLength": 3876,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4416,
-			"byteOffset":13248,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 7752,
+			"byteLength": 2584,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1632,
-			"byteOffset":17664,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 10336,
+			"byteLength": 1292,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 11628,
+			"byteLength": 1632,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":19296,
-			"uri":"FLO-04_Cabellera_de_dique.bin"
+			"byteLength": 13260,
+			"uri": "FLO-04_Cabellera_de_dique.bin"
 		}
 	]
 }

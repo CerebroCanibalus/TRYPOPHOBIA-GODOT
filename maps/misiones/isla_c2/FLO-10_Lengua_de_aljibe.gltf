@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"FLO-10_Lengua_de_aljibe"
+			"extras": {
+				"generado_por": "FLO-10_Lengua_de_aljibe"
 			},
-			"mesh":0,
-			"name":"FLO-10_Lengua_de_aljibe"
+			"mesh": 0,
+			"name": "FLO-10_Lengua_de_aljibe"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"FLO-10_Lengua_de_aljibe",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-10_Lengua_de_aljibe",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-10_Lengua_de_aljibe",
-			"primitives":[
+			"name": "FLO-10_Lengua_de_aljibe",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO_cisterna_atlas",
-			"uri":"FLO_cisterna_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO_cisterna_atlas",
+			"uri": "FLO_cisterna_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":280,
-			"max":[
-				0.2642178535461426,
-				0.04500000178813934,
-				0.10449576377868652
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 881,
+			"type": "VEC3",
+			"min": [
+				-0.2854327857494354,
+				-1.1899499893188477,
+				-0.130072221159935
 			],
-			"min":[
-				-0.2537156045436859,
-				-1.190000057220459,
-				-0.10000000149011612
-			],
-			"type":"VEC3"
+			"max": [
+				0.2993616461753845,
+				0.05000000074505806,
+				0.13735897839069366
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":280,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 881,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":280,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 881,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":420,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 881,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1698,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":3360,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 10572,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3360,
-			"byteOffset":3360,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 10572,
+			"byteLength": 10572,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2240,
-			"byteOffset":6720,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 21144,
+			"byteLength": 7048,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":840,
-			"byteOffset":8960,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 28192,
+			"byteLength": 3524,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 31716,
+			"byteLength": 3396,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":9800,
-			"uri":"FLO-10_Lengua_de_aljibe.bin"
+			"byteLength": 35112,
+			"uri": "FLO-10_Lengua_de_aljibe.bin"
 		}
 	]
 }

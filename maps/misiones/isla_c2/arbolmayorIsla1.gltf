@@ -63,9 +63,10 @@
 					"attributes": {
 						"POSITION": 0,
 						"NORMAL": 1,
-						"TEXCOORD_0": 2
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices": 3,
+					"indices": 4,
 					"material": 0
 				}
 			]
@@ -88,61 +89,74 @@
 		{
 			"bufferView": 0,
 			"componentType": 5126,
-			"count": 1483,
-			"max": [
-				4.632709980010986,
-				21.04199981689453,
-				3.475342273712158
-			],
+			"count": 1812,
+			"type": "VEC3",
 			"min": [
-				-3.9196436405181885,
-				-0.1944628655910492,
-				-3.659717321395874
+				-4.28973913192749,
+				-0.3070295751094818,
+				-4.1296210289001465
 			],
-			"type": "VEC3"
+			"max": [
+				4.721969127655029,
+				20.80154037475586,
+				3.7153055667877197
+			]
 		},
 		{
 			"bufferView": 1,
 			"componentType": 5126,
-			"count": 1483,
+			"count": 1812,
 			"type": "VEC3"
 		},
 		{
 			"bufferView": 2,
 			"componentType": 5126,
-			"count": 1483,
+			"count": 1812,
 			"type": "VEC2"
 		},
 		{
 			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1812,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
 			"componentType": 5123,
-			"count": 1965,
+			"count": 3492,
 			"type": "SCALAR"
 		}
 	],
 	"bufferViews": [
 		{
 			"buffer": 0,
-			"byteLength": 17796,
 			"byteOffset": 0,
+			"byteLength": 21744,
 			"target": 34962
 		},
 		{
 			"buffer": 0,
-			"byteLength": 17796,
-			"byteOffset": 17796,
+			"byteOffset": 21744,
+			"byteLength": 21744,
 			"target": 34962
 		},
 		{
 			"buffer": 0,
-			"byteLength": 11864,
-			"byteOffset": 35592,
+			"byteOffset": 43488,
+			"byteLength": 14496,
 			"target": 34962
 		},
 		{
 			"buffer": 0,
-			"byteLength": 3930,
-			"byteOffset": 47456,
+			"byteOffset": 57984,
+			"byteLength": 7248,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 65232,
+			"byteLength": 6984,
 			"target": 34963
 		}
 	],
@@ -154,7 +168,7 @@
 	],
 	"buffers": [
 		{
-			"byteLength": 51388,
+			"byteLength": 72216,
 			"uri": "arbolmayorIsla1.bin"
 		}
 	]

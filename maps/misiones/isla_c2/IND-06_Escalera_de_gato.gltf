@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"4c6c31666dceea9b51dcf834a30db739",
-				"generado_por":"construir_ind06.py"
+			"extras": {
+				"huella_generada": "4c6c31666dceea9b51dcf834a30db739",
+				"generado_por": "construir_ind06.py"
 			},
-			"mesh":0,
-			"name":"IND-06_Escalera_de_gato-col"
+			"mesh": 0,
+			"name": "IND-06_Escalera_de_gato-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.6800000071525574
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.6800000071525574
 				}
 			},
-			"name":"IND-06_Escalera_de_gato",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-06_Escalera_de_gato",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.7200000286102295
+				"metallicFactor": 0,
+				"roughnessFactor": 0.7200000286102295
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-06_Escalera_de_gato",
-			"primitives":[
+			"name": "IND-06_Escalera_de_gato",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-06_atlas",
-			"uri":"IND-06_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-06_atlas",
+			"uri": "IND-06_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":604,
-			"max":[
-				0.3063926100730896,
-				3,
-				0.08500000089406967
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1315,
+			"type": "VEC3",
+			"min": [
+				-0.30000001192092896,
+				0.0,
+				-0.36601942777633667
 			],
-			"min":[
-				-0.3063926100730896,
-				0,
-				-0.3823137879371643
-			],
-			"type":"VEC3"
+			"max": [
+				0.30000001192092896,
+				3.0,
+				0.09000000357627869
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":604,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1315,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":604,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1315,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1032,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1315,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 2292,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":7248,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 15780,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":7248,
-			"byteOffset":7248,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 15780,
+			"byteLength": 15780,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4832,
-			"byteOffset":14496,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 31560,
+			"byteLength": 10520,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2064,
-			"byteOffset":19328,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 42080,
+			"byteLength": 5260,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 47340,
+			"byteLength": 4584,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":21392,
-			"uri":"IND-06_Escalera_de_gato.bin"
+			"byteLength": 51924,
+			"uri": "IND-06_Escalera_de_gato.bin"
 		}
 	]
 }

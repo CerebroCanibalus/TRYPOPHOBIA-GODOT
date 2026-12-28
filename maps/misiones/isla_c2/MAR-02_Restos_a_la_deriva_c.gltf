@@ -1,153 +1,167 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"f8a100b7589870e5a968e761ea26c318",
-				"generado_por":"construir_mar02.py",
-				"colision":"convexa",
-				"tipo":"resto",
-				"linea_flotacion":0.0,
-				"calado_m":0.11400000000000005
+			"extras": {
+				"huella_generada": "f8a100b7589870e5a968e761ea26c318",
+				"generado_por": "construir_mar02.py",
+				"colision": "convexa",
+				"tipo": "resto",
+				"linea_flotacion": 0.0,
+				"calado_m": 0.11400000000000005
 			},
-			"mesh":0,
-			"name":"MAR-02_Restos_a_la_deriva_c-convcol"
+			"mesh": 0,
+			"name": "MAR-02_Restos_a_la_deriva_c-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.36000001430511475
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.36000001430511475
 				}
 			},
-			"name":"MAR-02_restos",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "MAR-02_restos",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.9200000166893005
+				"metallicFactor": 0,
+				"roughnessFactor": 0.9200000166893005
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"MAR-02_Restos_a_la_deriva_c",
-			"primitives":[
+			"name": "MAR-02_Restos_a_la_deriva_c",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MAR-02_atlas",
-			"uri":"MAR-02_atlas.png"
+			"mimeType": "image/png",
+			"name": "MAR-02_atlas",
+			"uri": "MAR-02_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":211,
-			"max":[
-				0.8871500492095947,
-				0.28600001335144043,
-				0.699999988079071
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1257,
+			"type": "VEC3",
+			"min": [
+				-0.9905613660812378,
+				-0.11691156029701233,
+				-0.6926276087760925
 			],
-			"min":[
-				-1,
-				-0.11400000005960464,
-				-0.699999988079071
-			],
-			"type":"VEC3"
+			"max": [
+				0.8797776699066162,
+				0.26648974418640137,
+				0.6905613541603088
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":211,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1257,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":211,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1257,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":312,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1257,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 2172,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2532,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 15084,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2532,
-			"byteOffset":2532,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 15084,
+			"byteLength": 15084,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1688,
-			"byteOffset":5064,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 30168,
+			"byteLength": 10056,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":624,
-			"byteOffset":6752,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 40224,
+			"byteLength": 5028,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 45252,
+			"byteLength": 4344,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":7376,
-			"uri":"MAR-02_Restos_a_la_deriva_c.bin"
+			"byteLength": 49596,
+			"uri": "MAR-02_Restos_a_la_deriva_c.bin"
 		}
 	]
 }

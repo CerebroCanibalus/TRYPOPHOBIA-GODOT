@@ -1,151 +1,165 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"IND-13_Faro",
-				"z_galeria":111.0,
-				"r_base":6.8500000000000005,
-				"zocalo":2.4
+			"extras": {
+				"generado_por": "IND-13_Faro",
+				"z_galeria": 111.0,
+				"r_base": 6.8500000000000005,
+				"zocalo": 2.4
 			},
-			"mesh":0,
-			"name":"IND-13_Faro-col"
+			"mesh": 0,
+			"name": "IND-13_Faro-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"IND-13_Faro_0",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-13_Faro_0",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-13_Faro",
-			"primitives":[
+			"name": "IND-13_Faro",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-13_atlas",
-			"uri":"IND-13_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-13_atlas",
+			"uri": "IND-13_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":6904,
-			"max":[
-				6.849999904632568,
-				120,
-				6.849999904632568
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 29766,
+			"type": "VEC3",
+			"min": [
+				-6.855980396270752,
+				0.0,
+				-6.855980396270752
 			],
-			"min":[
-				-6.849999904632568,
-				0,
-				-6.849999904632568
-			],
-			"type":"VEC3"
+			"max": [
+				6.855980396270752,
+				120.0,
+				6.855980396270752
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":6904,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 29766,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":6904,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 29766,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":10338,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 29766,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 86871,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":82848,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 357192,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":82848,
-			"byteOffset":82848,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 357192,
+			"byteLength": 357192,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":55232,
-			"byteOffset":165696,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 714384,
+			"byteLength": 238128,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":20676,
-			"byteOffset":220928,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 952512,
+			"byteLength": 119064,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 1071576,
+			"byteLength": 173742,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":241604,
-			"uri":"IND-13_Faro.bin"
+			"byteLength": 1245318,
+			"uri": "IND-13_Faro.bin"
 		}
 	]
 }

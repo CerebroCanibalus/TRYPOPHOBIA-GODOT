@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"c0b0616223f96b8354f4013f22c4f5a4",
-				"generado_por":"construir_flo11.py"
+			"extras": {
+				"huella_generada": "c0b0616223f96b8354f4013f22c4f5a4",
+				"generado_por": "construir_flo11.py"
 			},
-			"mesh":0,
-			"name":"FLO-11_Maguey_de_repisa"
+			"mesh": 0,
+			"name": "FLO-11_Maguey_de_repisa"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"FLO-11_Maguey_de_repisa",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-11_Maguey_de_repisa",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-11_Maguey_de_repisa",
-			"primitives":[
+			"name": "FLO-11_Maguey_de_repisa",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-11_atlas",
-			"uri":"FLO-11_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-11_atlas",
+			"uri": "FLO-11_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":540,
-			"max":[
-				0.3019668161869049,
-				0.4711261987686157,
-				0.2990337610244751
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 389,
+			"type": "VEC3",
+			"min": [
+				-0.390934020280838,
+				-0.03521617129445076,
+				-0.4011246860027313
 			],
-			"min":[
-				-0.2969661355018616,
-				-0.027531670406460762,
-				-0.26569199562072754
-			],
-			"type":"VEC3"
+			"max": [
+				0.39956724643707275,
+				0.5268895626068115,
+				0.33707195520401
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":540,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 389,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":540,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 389,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":720,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 389,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 720,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":6480,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 4668,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":6480,
-			"byteOffset":6480,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 4668,
+			"byteLength": 4668,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4320,
-			"byteOffset":12960,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 9336,
+			"byteLength": 3112,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1440,
-			"byteOffset":17280,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 12448,
+			"byteLength": 1556,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 14004,
+			"byteLength": 1440,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":18720,
-			"uri":"FLO-11_Maguey_de_repisa.bin"
+			"byteLength": 15444,
+			"uri": "FLO-11_Maguey_de_repisa.bin"
 		}
 	]
 }

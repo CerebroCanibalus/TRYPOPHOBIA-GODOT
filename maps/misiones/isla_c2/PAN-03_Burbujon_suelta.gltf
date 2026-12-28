@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"PAN-03_Burbujon_suelta"
+			"extras": {
+				"generado_por": "PAN-03_Burbujon_suelta"
 			},
-			"mesh":0,
-			"name":"PAN-03_Burbujon_suelta"
+			"mesh": 0,
+			"name": "PAN-03_Burbujon_suelta"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"PAN-03_Burbujon_suelta_0",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "PAN-03_Burbujon_suelta_0",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"PAN-03_Burbujon_suelta",
-			"primitives":[
+			"name": "PAN-03_Burbujon_suelta",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"PAN_agua",
-			"uri":"PAN_agua.png"
+			"mimeType": "image/png",
+			"name": "PAN_agua",
+			"uri": "PAN_agua.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":128,
-			"max":[
-				0.1827785223722458,
-				0.16238993406295776,
-				0.05774912238121033
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 273,
+			"type": "VEC3",
+			"min": [
+				-0.48782074451446533,
+				0.0,
+				-0.3482784330844879
 			],
-			"min":[
-				-0.48409876227378845,
-				0,
-				-0.3209322690963745
-			],
-			"type":"VEC3"
+			"max": [
+				0.1785999983549118,
+				0.14249999821186066,
+				0.10827843844890594
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":128,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 273,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":128,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 273,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":192,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 273,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 711,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":1536,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 3276,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1536,
-			"byteOffset":1536,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 3276,
+			"byteLength": 3276,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1024,
-			"byteOffset":3072,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 6552,
+			"byteLength": 2184,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":384,
-			"byteOffset":4096,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 8736,
+			"byteLength": 1092,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 9828,
+			"byteLength": 1422,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":4480,
-			"uri":"PAN-03_Burbujon_suelta.bin"
+			"byteLength": 11250,
+			"uri": "PAN-03_Burbujon_suelta.bin"
 		}
 	]
 }

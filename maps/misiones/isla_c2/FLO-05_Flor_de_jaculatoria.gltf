@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"fd209a39c0d7270fb120db598cab3394",
-				"generado_por":"construir_flo05.py"
+			"extras": {
+				"huella_generada": "fd209a39c0d7270fb120db598cab3394",
+				"generado_por": "construir_flo05.py"
 			},
-			"mesh":0,
-			"name":"FLO-05_Flor_de_jaculatoria"
+			"mesh": 0,
+			"name": "FLO-05_Flor_de_jaculatoria"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.2800000011920929
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.2800000011920929
 				}
 			},
-			"name":"FLO-05_Flor_de_jaculatoria",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-05_Flor_de_jaculatoria",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-05_Flor_de_jaculatoria",
-			"primitives":[
+			"name": "FLO-05_Flor_de_jaculatoria",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-05_atlas",
-			"uri":"FLO-05_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-05_atlas",
+			"uri": "FLO-05_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":246,
-			"max":[
-				0.14255821704864502,
-				0.21889588236808777,
-				0.12393818795681
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 231,
+			"type": "VEC3",
+			"min": [
+				-0.12128184735774994,
+				-0.0013638545060530305,
+				-0.12128184735774994
 			],
-			"min":[
-				-0.12073508650064468,
-				-0.0005422135000117123,
-				-0.1393551230430603
-			],
-			"type":"VEC3"
+			"max": [
+				0.12128184735774994,
+				0.21299999952316284,
+				0.12128184735774994
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":246,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 231,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":246,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 231,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":324,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 231,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 357,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2952,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 2772,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2952,
-			"byteOffset":2952,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 2772,
+			"byteLength": 2772,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1968,
-			"byteOffset":5904,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 5544,
+			"byteLength": 1848,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":648,
-			"byteOffset":7872,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 7392,
+			"byteLength": 924,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 8316,
+			"byteLength": 714,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":8520,
-			"uri":"FLO-05_Flor_de_jaculatoria.bin"
+			"byteLength": 9030,
+			"uri": "FLO-05_Flor_de_jaculatoria.bin"
 		}
 	]
 }
