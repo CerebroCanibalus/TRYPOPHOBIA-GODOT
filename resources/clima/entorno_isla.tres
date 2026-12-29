@@ -1,9 +1,82 @@
-[gd_resource type="Environment" format=3]
+[gd_resource type="Environment" format=3 uid="uid://b0sp5ayhdkrjm"]
+
+[ext_resource type="Shader" uid="uid://bbd76f3rt3y08" path="res://src/shaders/sky_alien.gdshader" id="1_5s0r0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w0utx"]
+shader = ExtResource("1_5s0r0")
+shader_parameter/day_top_color = Color(0.3, 0.36, 0.46, 1)
+shader_parameter/day_bottom_color = Color(0.8, 0.78, 0.74, 1)
+shader_parameter/sunset_top_color = Color(0.55, 0.6, 0.66, 1)
+shader_parameter/sunset_bottom_color = Color(0.88, 0.78, 0.58, 1)
+shader_parameter/night_top_color = Color(0.25, 0.3, 0.4, 1)
+shader_parameter/night_bottom_color = Color(0.7, 0.67, 0.62, 1)
+shader_parameter/horizon_color = Color(0.04876647, 0.2962783, 0.46407574, 1)
+shader_parameter/horizon_blur = 0.1
+shader_parameter/sun_a_direction = Vector3(0.5660494, 0.6058201, -0.55907965)
+shader_parameter/sun_a_color = Color(1.9715015, 0.99968094, 0.94217956, 1)
+shader_parameter/sun_a_sunset_color = Color(6, 5.4, 4.2, 1)
+shader_parameter/sun_a_size = 0.109
+shader_parameter/sun_a_blur = 0.21000000000000002
+shader_parameter/sun_a_energy = 2.23
+shader_parameter/sun_b_direction = Vector3(0.2983, 0.5736, -0.7629)
+shader_parameter/sun_b_color = Color(2.0103214, 1.1039218, 0.47875816, 1)
+shader_parameter/sun_b_sunset_color = Color(5, 4.4, 3.4, 1)
+shader_parameter/sun_b_size = 0.05
+shader_parameter/sun_b_blur = 0.35
+shader_parameter/sun_b_energy = 2.56
+shader_parameter/sun_b_enabled = 1.0
+shader_parameter/moon_direction = Vector3(-0.769245, 0.564643, 0.299067)
+shader_parameter/moon_color = Color(1, 0.95, 0.7, 1)
+shader_parameter/moon_size = 0.06
+shader_parameter/moon_blur = 0.1
+shader_parameter/moon_enabled = 0.0
+shader_parameter/nubes_borde = Color(0.95, 0.88, 0.7, 1)
+shader_parameter/nubes_cima = Color(0.92, 0.86, 0.74, 1)
+shader_parameter/nubes_media = Color(0.72, 0.7, 0.68, 1)
+shader_parameter/nubes_base = Color(0.5, 0.52, 0.58, 1)
+shader_parameter/nubes_altura = 150.0
+shader_parameter/nubes_periodo = 1320.0
+shader_parameter/nubes_rollo = 1.3900000000000001
+shader_parameter/nubes_radio = 200.0
+shader_parameter/nubes_grosor = 0.6
+shader_parameter/nubes_direccion = 0.255
+shader_parameter/nubes_velocidad = 4.0
+shader_parameter/nubes_corte = 0.36
+shader_parameter/nubes_difuminado = 0.1
+shader_parameter/nubes_peso = 0.69
+shader_parameter/nubes_intensidad = 1.0
+shader_parameter/nubes_capas = 2
+shader_parameter/nubes_capa2_altura = 1.35
+shader_parameter/nubes_rizo_ancho = 0.06
+shader_parameter/nubes_fundido_horizonte = 7000.0
+shader_parameter/nubes_sombra = 0.59
+shader_parameter/rayos_intensidad = 0.0
+shader_parameter/rayos_direccion = Vector3(0, 1, 0)
+shader_parameter/rayos_color = Color(0.8, 0.88, 1, 1)
+shader_parameter/rayos_radio = 0.22
+shader_parameter/stars_speed = 1.0
+shader_parameter/stars_scale = 0.5
+shader_parameter/stars_opacity = 0.1
+shader_parameter/overwritten_time = 0.0
+
+[sub_resource type="Sky" id="Sky_xxtm2"]
+sky_material = SubResource("ShaderMaterial_w0utx")
 
 [resource]
 resource_local_to_scene = true
 background_mode = 2
+background_color = Color(0.42, 0.055, 0.058, 1)
+sky = SubResource("Sky_xxtm2")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.53, 0.62, 1)
+ambient_light_energy = 1.15
+tonemap_mode = 4
+tonemap_exposure = 1.2
 ssao_enabled = true
 ssao_radius = 2.0
 ssao_intensity = 3.0
 ssao_power = 1.4
+fog_enabled = true
+fog_light_color = Color(0.68, 0.67, 0.65, 1)
+fog_density = 0.001
+fog_sky_affect = 0.0

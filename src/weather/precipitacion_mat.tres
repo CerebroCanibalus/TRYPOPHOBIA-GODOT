@@ -3,11 +3,11 @@
 [resource]
 emission_shape = 3
 emission_box_extents = Vector3(15, 20, 15)
-direction = Vector3(0.5466831, -0.8099009, 0.21259896)
-spread = 6.0
-initial_velocity_min = 24.3
-initial_velocity_max = 37.5
-gravity = Vector3(0, -19.5, 0)
+direction = Vector3(0.226956, -0.96989745, 0.088260666)
+spread = 2.08
+initial_velocity_min = 10.402
+initial_velocity_max = 16.73
+gravity = Vector3(0, -26.36, 0)
 scale_min = 0.45
 scale_max = 0.62
 color = Color(0.75, 0.82, 0.9, 1)

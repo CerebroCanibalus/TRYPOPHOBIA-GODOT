@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6wxya58dxboi"
-path="res://.godot/imported/IND-04_atlas.png-baeb06cae1cff2b41ea3c06f5d175607.ctex"
+uid="uid://ch2bea4o2disi"
+path.s3tc="res://.godot/imported/IND-04_atlas.png-baeb06cae1cff2b41ea3c06f5d175607.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://maps/misiones/isla_c2/IND-04_atlas.png"
-dest_files=["res://.godot/imported/IND-04_atlas.png-baeb06cae1cff2b41ea3c06f5d175607.ctex"]
+dest_files=["res://.godot/imported/IND-04_atlas.png-baeb06cae1cff2b41ea3c06f5d175607.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

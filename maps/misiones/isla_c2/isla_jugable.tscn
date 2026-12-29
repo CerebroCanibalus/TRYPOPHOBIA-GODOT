@@ -2,71 +2,60 @@
 
 [ext_resource type="PackedScene" uid="uid://b6ql6qsc6aohf" path="res://maps/misiones/isla_c2/isla.gltf" id="1_mapa"]
 [ext_resource type="PackedScene" uid="uid://bwiacylloduj7" path="res://src/player/IzaPlayer.tscn" id="2_iza"]
-[ext_resource type="Shader" uid="uid://bqalqgg1k8bmf" path="res://src/shaders/pixel_effects_2d.gdshader" id="3_sh"]
-[ext_resource type="Texture2D" uid="uid://c0lirovtvjrlx" path="res://assets/sprites/palettes/tripofobia-36-isla.png" id="4_pal"]
 [ext_resource type="PackedScene" uid="uid://inov0wudkrct" path="res://src/weather/atmosfera.tscn" id="5_atm"]
-[ext_resource type="Resource" path="res://resources/clima/isla.tres" id="6_clima"]
-[ext_resource type="Environment" path="res://resources/clima/entorno_isla.tres" id="7_ent"]
-[ext_resource type="Script" path="res://src/maps/acabado_isla.gd" id="8_acab"]
-[ext_resource type="Script" uid="uid://et55guu2ajas" path="res://src/shaders/ocean.gd" id="9_oc"]
-[ext_resource type="Material" path="res://src/shaders/materials/ocean_isla_mat.tres" id="10_mar"]
-
-[sub_resource type="PlaneMesh" id="malla_mar"]
-material = ExtResource("10_mar")
-size = Vector2(2400, 2400)
-subdivide_width = 255
-subdivide_depth = 255
-
-[sub_resource type="ShaderMaterial" id="mat_pixel"]
-shader = ExtResource("3_sh")
-shader_parameter/TwixelAngle = 45.0
-shader_parameter/PixelSize = 5.0
-shader_parameter/Quantize = true
-shader_parameter/PaletteTexture = ExtResource("4_pal")
-shader_parameter/Posterize = false
-shader_parameter/ColorSteps = 16
-shader_parameter/RemoveBlue = false
+[ext_resource type="Script" uid="uid://88vu47dp35rj" path="res://src/water/water_body.gd" id="6_1k3g3"]
+[ext_resource type="Resource" uid="uid://qi00ckp0cqmo" path="res://resources/clima/isla.tres" id="6_clima"]
+[ext_resource type="Environment" uid="uid://b0sp5ayhdkrjm" path="res://resources/clima/entorno_isla.tres" id="7_ent"]
+[ext_resource type="Script" uid="uid://oct6whm8xibw" path="res://src/maps/acabado_isla.gd" id="8_acab"]
+[ext_resource type="PackedScene" uid="uid://c1a3o2f86ahhp" path="res://src/water/nodos/mar.tscn" id="10_1k3g3"]
 
 [node name="IslaJugable" type="Node3D" unique_id=2103347155]
 
 [node name="Isla" parent="." unique_id=20822204 instance=ExtResource("1_mapa")]
 
-[node name="Acabado" type="Node3D" parent="."]
+[node name="Acabado" type="Node3D" parent="." unique_id=1408599882]
 script = ExtResource("8_acab")
 
-[node name="Mar" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, -0.35, 0)
-
-[node name="Superficie" type="MeshInstance3D" parent="Mar"]
-cast_shadow = 0
-mesh = SubResource("malla_mar")
-
-[node name="Ocean" type="Node3D" parent="Mar"]
-script = ExtResource("9_oc")
-tide_amplitude = 0.12
-ocean_material = ExtResource("10_mar")
-environment_path = NodePath("../../Atmosfera/WorldEnvironment")
-
-[node name="Atmosfera" parent="." instance=ExtResource("5_atm")]
+[node name="Atmosfera" parent="." unique_id=1266136517 instance=ExtResource("5_atm")]
 preset = ExtResource("6_clima")
 viento_intensidad = 0.45
 
-[node name="WorldEnvironment" parent="Atmosfera" index="1"]
+[node name="WaterBody" type="Node" parent="Atmosfera" unique_id=622185842]
+script = ExtResource("6_1k3g3")
+metadata/_custom_type_script = "uid://88vu47dp35rj"
+
+[node name="Precipitacion" parent="Atmosfera" index="1" unique_id=2118916969]
+visible = true
+emitting = true
+amount = 613
+visibility_aabb = AABB(-15, -75, -15, 30, 95, 30)
+transform_align = 3
+
+[node name="WorldEnvironment" parent="Atmosfera" index="2" unique_id=1485860326]
 environment = ExtResource("7_ent")
 
 [node name="Iza" parent="." unique_id=545973416 instance=ExtResource("2_iza")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 6.33, -81.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.228935, 12.3331585, -76.30065)
 
-[node name="PostProceso" type="CanvasLayer" parent="." unique_id=1920571340]
-layer = 100
+[node name="Mar" parent="." unique_id=1076130989 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(3.13, 0, 0, 0, 1, 0, 0, 0, 11.845, -349.64697, 2.5635605, 0)
 
-[node name="Pixelado" type="ColorRect" parent="PostProceso" unique_id=547008916]
-material = SubResource("mat_pixel")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="Mar2" parent="." unique_id=1603109357 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(2.32, 0, 0, 0, 1, 0, 0, 0, 11.815, 581.799, 2.5635605, 0)
+
+[node name="Mar3" parent="." unique_id=708348529 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(0.60045993, 0, 11.412413, 0, 1, 0, -2.2409475, 0, 3.0579464, 67.31238, 1.2257919, -464.65765)
+
+[node name="Mar6" parent="." unique_id=932329334 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(0.60045993, 0, 11.412413, 0, 1, 0, -2.2409475, 0, 3.0579464, 67.31238, 1.2257919, -913.71277)
+
+[node name="Mar4" parent="." unique_id=1325439108 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(-1.0141042e-07, 0, 11.815, 0, 1, 0, -2.3199997, 0, -5.1645e-07, 67.31238, 1.2257919, 364.7342)
+
+[node name="Mar5" parent="." unique_id=516367971 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(-1.9531859e-07, 0, 11.815, 0, 1, 0, -4.4683676, 0, -5.1645e-07, 67.31238, 1.2257919, 932.45044)
+
+[node name="PantanoAgua" parent="." unique_id=174798752 instance=ExtResource("10_1k3g3")]
+transform = Transform3D(1.4110597, 0, 0, 0, 0.30849707, 0, 0, 0, 1, 123.52223, 4.1908226, 5.4699326)
 
 [editable path="Atmosfera"]

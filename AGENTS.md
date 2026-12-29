@@ -193,6 +193,11 @@ Post-proceso de horror (viñeta, estática, scan lines, glitch) en `src/shaders/
 - `Menu_System_Guide.md` — Arquitectura del menú, sistema de traducción, cómo agregar menús
 - `Interactive_Background_System.md` — Efecto de paralaje/sacudida con MouseTracker
 - `README_MOVEMENT_SYSTEM.md` — Sistema de stamina y recursos CharacterStat
+- **`meta/docs/Isla_C2_Criticos.md`** — CRÍTICOS de la Isla (medido 2026-12-29): 12.596
+  `MeshInstance3D` sin instanciar (MultiMesh/join), el `mar.tscn` nuevo a dos alturas (2.56 /
+  1.226) y solapado sobre el terreno (el mapa está hecho para mar a −0.35), `PantanoAgua` a 4.19
+  vs `PAN-03` a 1.56–1.96, rama `mar` muerta en `acabado_isla.gd`, e `isla.blend` desincronizado
+  del `isla.gltf` (el gltf es la única fuente de verdad). Medido con `..\TallerBlender\scripts\espacial.py`.
 
 ---
 
