@@ -1,0 +1,173 @@
+extends RefCounted
+class_name MicroRedMorfologica
+## MICRO-RED MORFOLOGICA (P4) — MLP `8 -> 16 -> 6` con `tanh`.
+##
+## No controla al personaje: solo AJUSTA los numeros del controlador
+## procedural (`PoseSourceProcedural.escalas`) segun el cuerpo, con 6
+## multiplicadores alrededor de 1.0 (1.0 = los defaults de siempre).
+##
+##   * Entrada  = DESCRIPTOR del cuerpo (8 floats, ver `descriptor()`).
+##   * Salida   = 6 ESCALAS, cada una clampada a [ESCALA_MIN, ESCALA_MAX].
+##   * Pesos    = JSON (~1 KB) en `RUTA_PESOS`; SIN GPU, SIN dependencias,
+##                determinista; aritmetica en GDScript puro.
+##   * Fallback = si el JSON no existe / no carga / da NaN -> todo 1.0
+##                (los defaults del procedural) y UN aviso.
+##
+## Estado (2026-12-30): M0 (descriptor + 6 parametros + rangos) y M3 (esta
+## clase + JSON + fallback) hechos. M1/M2 (autotune por cuerpo y ajuste del
+## MLP con dataset) PENDIENTES: sin JSON entrenado la red no se enciende.
+## Ver `docs/ragdoll/micro_red_bolsillo.md`. :v
+
+## Arquitectura del MLP.
+const N_ENTRADAS := 8
+const N_OCULTA := 16
+const N_SALIDAS := 6
+## Ruta por defecto de los pesos (dato versionado).
+const RUTA_PESOS := "res://src/ragdoll/rig/micro_red_morfologica.json"
+## Limites de cada escala (los del plan).
+const ESCALA_MIN := 0.6
+const ESCALA_MAX := 1.5
+
+var _w1 := PackedFloat32Array()
+var _b1 := PackedFloat32Array()
+var _w2 := PackedFloat32Array()
+var _b2 := PackedFloat32Array()
+## true cuando hay pesos validos cargados (si no, `predecir` da los defaults).
+var cargada := false
+var _avisado := false
+
+
+## Las 6 escalas por defecto: todo 1.0 = los numeros de siempre. :v
+static func por_defecto() -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for i in N_SALIDAS:
+		out.append(1.0)
+	return out
+
+
+## Carga los pesos del JSON. Devuelve true solo si tiene la forma esperada
+## (las 4 matrices con el tamano de la arquitectura y sin NaN). :v
+func cargar(ruta: String = RUTA_PESOS) -> bool:
+	cargada = false
+	_w1 = PackedFloat32Array()
+	_b1 = PackedFloat32Array()
+	_w2 = PackedFloat32Array()
+	_b2 = PackedFloat32Array()
+	if ruta == "" or not FileAccess.file_exists(ruta):
+		return false
+	var f := FileAccess.open(ruta, FileAccess.READ)
+	if f == null:
+		return false
+	var txt := f.get_as_text()
+	f.close()
+	var dato: Variant = JSON.parse_string(txt)
+	if typeof(dato) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = dato
+	_w1 = _floats(d.get("w1", []), N_ENTRADAS * N_OCULTA)
+	_b1 = _floats(d.get("b1", []), N_OCULTA)
+	_w2 = _floats(d.get("w2", []), N_OCULTA * N_SALIDAS)
+	_b2 = _floats(d.get("b2", []), N_SALIDAS)
+	if _w1.is_empty() or _b1.is_empty() or _w2.is_empty() or _b2.is_empty():
+		return false
+	cargada = true
+	return true
+
+
+static func _floats(v: Variant, n: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if typeof(v) != TYPE_ARRAY:
+		return out
+	var a: Array = v
+	if a.size() != n:
+		return out
+	for x in a:
+		if typeof(x) != TYPE_FLOAT and typeof(x) != TYPE_INT:
+			return out
+		var f := float(x)
+		if is_nan(f) or is_inf(f):
+			return out
+		out.append(f)
+	return out
+
+
+## Predice las 6 escalas para un descriptor. Si no hay pesos validos (o la
+## entrada no mide 8) devuelve `por_defecto()` y avisa UNA vez. :v
+func predecir(descriptor: PackedFloat32Array) -> PackedFloat32Array:
+	if not cargada or descriptor.size() != N_ENTRADAS:
+		if not _avisado:
+			_avisado = true
+			push_warning("[MicroRedMorfologica] sin pesos validos (o descriptor de %d != %d): escalas por defecto" % [
+				descriptor.size(), N_ENTRADAS])
+		return por_defecto()
+	# capa oculta (tanh)
+	var h := PackedFloat32Array()
+	h.resize(N_OCULTA)
+	for j in N_OCULTA:
+		var s := _b1[j]
+		for i in N_ENTRADAS:
+			s += _w1[i * N_OCULTA + j] * descriptor[i]
+		h[j] = tanh(s)
+	# capa de salida (tanh) -> escala en [MIN, MAX]
+	var out := PackedFloat32Array()
+	out.resize(N_SALIDAS)
+	for k in N_SALIDAS:
+		var s := _b2[k]
+		for j in N_OCULTA:
+			s += _w2[j * N_SALIDAS + k] * h[j]
+		var mid := 0.5 * (ESCALA_MIN + ESCALA_MAX)
+		var amp := 0.5 * (ESCALA_MAX - ESCALA_MIN)
+		out[k] = clampf(mid + amp * tanh(s), ESCALA_MIN, ESCALA_MAX)
+	return out
+
+
+## DESCRIPTOR MORFOLOGICO (M0): 8 floats del cuerpo a partir del esqueleto
+## en REPOSO y del rig. Valores FISICOS (m, kg), sin normalizar: la
+## normalizacion de entrada se define en M1 (autotune) y va con los pesos.
+## Orden: [altura, femur, tibia, brazo, torso, masa, altura_com, fuerza]. :v
+static func descriptor(skel: Skeleton3D, rig: RagdollRig) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(N_ENTRADAS)
+	if skel == null or rig == null:
+		return out
+	# 0) altura total: del hueso mas bajo al mas alto en REPOSO.
+	var y_min := INF
+	var y_max := -INF
+	for i in skel.get_bone_count():
+		var y := skel.get_bone_global_rest(i).origin.y
+		y_min = minf(y_min, y)
+		y_max = maxf(y_max, y)
+	out[0] = maxf(0.0, y_max - y_min)
+	# 1-3) pierna y brazo desde las cadenas IK del rig.
+	var leg: Dictionary = rig.ik_leg_left
+	out[1] = _largo_rest(skel, leg.get("root", &""), leg.get("mid", &""))
+	out[2] = _largo_rest(skel, leg.get("mid", &""), leg.get("end", &""))
+	var arm: Dictionary = rig.ik_arm_left
+	out[3] = _largo_rest(skel, arm.get("root", &""), arm.get("end", &""))
+	# 4) torso: de la pelvis al hueso de la cabeza (rest).
+	out[4] = _largo_rest(skel, rig.body_bone_name, rig.head_bone_name)
+	# 5-6) masa total y altura del centro de masas (huesos con cuerpo).
+	var masa := 0.0
+	var mom := 0.0
+	for b in rig.physical_bones:
+		var bi := skel.find_bone(b.bone_name)
+		if bi < 0:
+			continue
+		masa += b.mass
+		mom += b.mass * skel.get_bone_global_rest(bi).origin.y
+	out[5] = masa
+	out[6] = mom / masa if masa > 0.0 else 0.0
+	# 7) fuerza relativa: referencia Shiba = 1.0 (M1 lo redefine con stats).
+	out[7] = 1.0
+	return out
+
+
+static func _largo_rest(skel: Skeleton3D, a: StringName, b: StringName) -> float:
+	if a == &"" or b == &"":
+		return 0.0
+	var ia := skel.find_bone(a)
+	var ib := skel.find_bone(b)
+	if ia < 0 or ib < 0:
+		return 0.0
+	return skel.get_bone_global_rest(ia).origin.distance_to(
+		skel.get_bone_global_rest(ib).origin)

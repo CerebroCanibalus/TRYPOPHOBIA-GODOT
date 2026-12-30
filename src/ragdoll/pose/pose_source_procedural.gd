@@ -1,4 +1,4 @@
-﻿extends PoseSource
+extends PoseSource
 class_name PoseSourceProcedural
 ## GENERADOR DE POSE PROCEDURAL: la pose sale del CODIGO.
 ##
@@ -68,6 +68,38 @@ const PIE_PITCH_ANTES := -6.0
 ## Puntera abajo en el aire (salto/caida).
 const PIE_PITCH_AIRE := 14.0
 
+## --- MICRO-RED (M0/M3): ESCALAS de los numeros del controlador -------------
+## `MicroRedMorfologica` predice 6 multiplicadores (uno por parametro) a
+## partir del descriptor del cuerpo; aqui se aplican. `1.0` = los valores de
+## siempre (los defaults). Orden y rangos en `docs/ragdoll/micro_red_bolsillo.md`
+## (§8, M0): [paso, altura_paso, duty, brazo_abd, brazo_swing, torso]. :v
+var escalas := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+## Limites de cada multiplicador (0.6..1.5 = los del plan).
+const ESCALA_MIN := 0.6
+const ESCALA_MAX := 1.5
+
+## --- SECUNDARIOS: DEDOS (huesos SIN cuerpo) --------------------------------
+## `PoseMirror` copia la pose LOCAL de los huesos sin cuerpo del maestro: si
+## no se escriben, los dedos se quedan en REPOSO (mano abierta y tiesa
+## siempre). Aqui se les da:
+##   * DOBLADO: relajado (nunca rectos) y cerrados al AGARRAR.
+##   * RETARDO (spring-lag): el dedo se queda atras cuando la mano gira.
+## Eje de doblado = Z LOCAL del hueso: medido en shiba_V2.glb (el dedo apunta
+## por su X local y la palma mira a -Y; rotar -angulo sobre Z cierra). :v
+## Angulo de cada falange con la mano relajada (grados).
+const DEDO_RELAJADO := 8.0
+## Angulo de cada falange con la mano CERRADA (agarre).
+const DEDO_AGARRE := 55.0
+## Rapidez con la que se abre/cierra la mano (1/s).
+const DEDO_TAU_CIERRE := 0.06
+## Retardo: segundos de "inercia" (angulo = omega_del_padre * esto).
+const SEC_LAG_ESCALA := 0.06
+## Suavizado del retardo (s) y tope (grados).
+const SEC_LAG_TAU := 0.09
+const SEC_LAG_MAX := 25.0
+## Prefijos de hueso que son dedos (mano). `palm` = metacarpianos.
+const DEDO_TOKENS := ["palm", "f_index", "f_middle", "f_ring", "f_pinky", "thumb"]
+
 ## --- BRAZOS: postura por ANGULOS (grados, marco del personaje) -----------
 ## Abduccion del brazo superior: separa el codo del costado. Medido: el clip
 ## IDLE lo dejaba a 28 grados de la vertical; 24 da la misma silueta.
@@ -127,6 +159,8 @@ var _pivote_pelvis := Vector3.ZERO
 var _piernas := {}
 ## Lado ("L"/"R") -> datos del brazo.
 var _brazos := {}
+## Dedos (huesos sin cuerpo de la mano): lista de dicts con id/rest/lag.
+var _secundarios: Array = []
 ## id de hueso IK -> inversa de la transformada GLOBAL de reposo de su padre.
 var _inv_padre_ik := {}
 
@@ -163,6 +197,7 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 	_t = 0.0
 	_piernas.clear()
 	_brazos.clear()
+	_secundarios.clear()
 	_inv_padre_ik.clear()
 	_rest_local.clear()
 	if rig == null or animated_skel == null:
@@ -234,8 +269,44 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 			_brazos[lado] = brazo
 			_registrar_ik(int(brazo["ik_hand"]))
 			_registrar_ik(int(brazo["ik_elbow"]))
-	_paso = PASO_FACTOR * _largo_pierna
-	_altura_paso = ALTURA_PASO_FACTOR * _largo_pierna
+	# --- secundarios: dedos (huesos SIN cuerpo de la mano) ---------------
+	for i in n:
+		var bn := animated_skel.get_bone_name(i)
+		var es_dedo := false
+		for tok in DEDO_TOKENS:
+			if bn.begins_with(String(tok)):
+				es_dedo = true
+				break
+		if not es_dedo:
+			continue
+		var lado_d := ""
+		if bn.ends_with(".L"):
+			lado_d = "L"
+		elif bn.ends_with(".R"):
+			lado_d = "R"
+		if lado_d == "":
+			continue
+		_secundarios.append({
+			"id": i,
+			"lado": lado_d,
+			"padre": animated_skel.get_bone_parent(i),
+			"rest": animated_skel.get_bone_rest(i).basis.get_rotation_quaternion(),
+			"cierre": 0.0,
+			"lag": Vector3.ZERO,
+			"prev_padre": Quaternion.IDENTITY,
+			"prev_ok": false,
+		})
+	_paso = PASO_FACTOR * _esc(0) * _largo_pierna
+	_altura_paso = ALTURA_PASO_FACTOR * _esc(1) * _largo_pierna
+
+	# --- MICRO-RED (M3): si hay pesos entrenados, ajustar las escalas al
+	# cuerpo. SIN json (hoy) no se llama: las escalas se quedan en 1.0 y no
+	# hay aviso. El descriptor se calcula UNA vez, al montar. :v
+	if ResourceLoader.exists(MicroRedMorfologica.RUTA_PESOS):
+		var red := MicroRedMorfologica.new()
+		if red.cargar():
+			aplicar_escalas(red.predecir(
+				MicroRedMorfologica.descriptor(animated_skel, rig)))
 
 
 ## El pecho es el primer ANCESTRO del hombro que es de la columna (`group_of`
@@ -319,6 +390,30 @@ func _ciclo_dist() -> float:
 	return 2.0 * _paso
 
 
+## Multiplicador i (clampado a ESCALA_MIN..ESCALA_MAX). :v
+func _esc(i: int) -> float:
+	if i < 0 or i >= escalas.size():
+		return 1.0
+	return clampf(escalas[i], ESCALA_MIN, ESCALA_MAX)
+
+
+## Aplica las 6 escalas que predice `MicroRedMorfologica` y recalcula lo
+## derivado (`_paso`, `_altura_paso`). Sin red, `escalas` = todo 1.0. :v
+func aplicar_escalas(e: PackedFloat32Array) -> void:
+	if e.size() < 6:
+		return
+	escalas = PackedFloat32Array([
+		clampf(e[0], ESCALA_MIN, ESCALA_MAX), clampf(e[1], ESCALA_MIN, ESCALA_MAX),
+		clampf(e[2], ESCALA_MIN, ESCALA_MAX), clampf(e[3], ESCALA_MIN, ESCALA_MAX),
+		clampf(e[4], ESCALA_MIN, ESCALA_MAX), clampf(e[5], ESCALA_MIN, ESCALA_MAX)])
+	_paso = PASO_FACTOR * _esc(0) * _largo_pierna
+	_altura_paso = ALTURA_PASO_FACTOR * _esc(1) * _largo_pierna
+
+
+func _duty_v() -> float:
+	return clampf(DUTY * _esc(2), 0.35, 0.80)
+
+
 func update(delta: float, intent: PoseIntent) -> void:
 	if animated_skel == null or rig == null or intent == null:
 		return
@@ -363,7 +458,7 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
 		var en_apoyo := true
 		if quiere_marchar and _w_marcha > UMBRAL_APOYO:
-			en_apoyo = p < DUTY
+			en_apoyo = p < _duty_v()
 		# En SALTO no hay apoyo: si se anclara el pie al suelo, el teleport del
 		# salto subiria el cuerpo con los pies clavados (medido 2026-12-29:
 		# la pelvis solo subia 0,03 m a los 20 frames). :v
@@ -403,12 +498,13 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var despl := Vector3.ZERO
 		var altura := 0.0
 		if _w_marcha > 0.0 and dir_marcha != Vector3.ZERO:
-			var media := DUTY * paso_actual
-			if p < DUTY:
-				var u := p / DUTY
+			var duty := _duty_v()
+			var media := duty * paso_actual
+			if p < duty:
+				var u := p / duty
 				despl = dir_marcha * (media * (1.0 - 2.0 * u))
 			else:
-				var s := (p - DUTY) / (1.0 - DUTY)
+				var s := (p - duty) / (1.0 - duty)
 				despl = dir_marcha * (media * (2.0 * s - 1.0))
 				altura = _altura_paso * sin(PI * s)
 			despl = giro * (despl * _w_marcha)
@@ -451,9 +547,9 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var largo: float = dat["largo"]
 		var hombro: Vector3 = animated_skel.get_bone_global_pose(int(dat["raiz"])).origin
 		var sway := sin(TAU * _phi + (0.0 if lado == "L" else PI)) * BRAZO_SWAY * _w_marcha
-		var abd := BRAZO_ABD + sway + AIRE_BRAZO_ABD * _w_aire
+		var abd := BRAZO_ABD * _esc(3) + sway + AIRE_BRAZO_ABD * _w_aire
 		var flex := BRAZO_FLEX \
-			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _w_marcha
+			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _esc(4) * _w_marcha
 		var codo := BRAZO_CODO
 		if _w_agachar > 0.001:
 			flex += 8.0 * _w_agachar
@@ -487,8 +583,8 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
 		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
 			- TORSO_GOLPE * _golpe)
-		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
-		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
+		var yaw := deg_to_rad(TORSO_YAW * _esc(5)) * sin(TAU * _phi) * _w_marcha
+		var roll := deg_to_rad(TORSO_ROLL * _esc(5)) * sin(TAU * _phi) * _w_marcha
 		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
 			* Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3.RIGHT, resp)
 		_rotar_en_global(_id_pecho, r_pecho)
@@ -499,7 +595,59 @@ func update(delta: float, intent: PoseIntent) -> void:
 	# OJO: el pie va DESPUES de resolver (necesita el basis ya movido de la
 	# espinilla, que es su padre). :v
 	_orientar_pies(giro)
+	# Dedos: van al final (necesitan el basis de la mano ya resuelto por IK).
+	_actualizar_secundarios(delta, intent)
 	_listo = true
+
+
+## DEDOS: doblado (relajado / agarre) + retardo por inercia de la mano.
+## Escribe la rotacion LOCAL del hueso = rest * retardo * cierre (sobre su
+## Z local; ver `DEDO_RELAJADO`). :v
+func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
+	if _secundarios.is_empty():
+		return
+	var k_cierre := 1.0 - exp(-delta / maxf(DEDO_TAU_CIERRE, 0.001))
+	var k_lag := 1.0 - exp(-delta / maxf(SEC_LAG_TAU, 0.001))
+	var tope := deg_to_rad(SEC_LAG_MAX)
+	for d in _secundarios:
+		var lado: String = d["lado"]
+		var agarra: bool = intent.agarre_izq if lado == "L" else intent.agarre_der
+		d["cierre"] = lerpf(float(d["cierre"]), 1.0 if agarra else 0.0, k_cierre)
+		var grados := lerpf(DEDO_RELAJADO, DEDO_AGARRE, float(d["cierre"]))
+		# --- retardo: la mano gira y el dedo se queda atras --------------
+		var padre := int(d["padre"])
+		var q_padre := Quaternion.IDENTITY
+		if padre >= 0:
+			# MUNDO, no solo esqueleto: el cuerpo gira rotando el NODO maestro
+			# (yaw de camara), que no aparece en `get_bone_global_pose`. :v
+			var b_padre: Basis = animated_skel.global_transform.basis \
+				* animated_skel.get_bone_global_pose(padre).basis
+			q_padre = b_padre.orthonormalized().get_rotation_quaternion()
+		var lag: Vector3 = d["lag"]
+		if bool(d["prev_ok"]) and delta > 0.0001:
+			var dq := q_padre * (d["prev_padre"] as Quaternion).inverse()
+			if dq.w < 0.0:
+				dq = -dq
+			var ang := dq.get_angle()
+			if ang > 0.00001:
+				# omega del padre pasada a su espacio LOCAL (el eje del
+				# retardo vive en el espacio del padre, como la pose local).
+				var w_local: Vector3 = Basis(q_padre).inverse() * (dq.get_axis() * (ang / delta))
+				lag = lag.lerp((-w_local * SEC_LAG_ESCALA).limit_length(tope), k_lag)
+			else:
+				lag = lag.lerp(Vector3.ZERO, k_lag)
+		d["lag"] = lag
+		d["prev_padre"] = q_padre
+		d["prev_ok"] = true
+		if lag.length_squared() > 1e-8:
+			lag = lag.limit_length(tope)
+		var q_cierre := Quaternion(Vector3(0.0, 0.0, 1.0), deg_to_rad(-grados))
+		var q_lag := Quaternion.IDENTITY
+		if lag.length() > 0.00001:
+			q_lag = Quaternion(lag.normalized(), lag.length())
+		animated_skel.set_bone_pose_rotation(int(d["id"]),
+			(d["rest"] as Quaternion) * q_lag * q_cierre)
+	animated_skel.force_update_all_bone_transforms()
 
 
 ## Orientacion de la PLANTA de cada pie en el marco del esqueleto.
@@ -521,10 +669,11 @@ func _orientar_pies(giro: Basis) -> void:
 		if _w_marcha > 0.001:
 			var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
 			var pitch_m := 0.0
-			if p >= DUTY:
+			var duty_v := _duty_v()
+			if p >= duty_v:
 				# s = 0 al despegar, 1 al apoyar. Curve CONTINUA en los dos
 				# extremos: 0 -> PIE_PITCH_VUELO (s=0.5) -> PIE_PITCH_ANTES.
-				var s := (p - DUTY) / (1.0 - DUTY)
+				var s := (p - duty_v) / (1.0 - duty_v)
 				if s < 0.5:
 					pitch_m = lerpf(0.0, PIE_PITCH_VUELO, s / 0.5)
 				else:

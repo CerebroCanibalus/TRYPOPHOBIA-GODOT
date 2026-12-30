@@ -1999,3 +1999,12 @@ brazo corregida: era `hombro_L→brazo1_L→mano_L`, ahora `brazo1_L→brazo2_L�
 - **Character.glb**: + huesos IK (`ik_en_modelos.py`, nuevo `CONFIG["Character.glb"]` con cadenas LArm1/LArm2/LArm2.001 y LLeg1/LLeg2/LLeg2.001); `character_rig_config.tres` con `ik_bones` + `ik_leg_*` + `model_path` (MCP).
 - **Medido:** pose_test TODO OK · PG_TEST OK (err max 52.5 hand.R, up_col 0.969) · escaleras 3/3 · ik_test 0 · AGUA_TEST 17/17 (ragdoll_character ya procedural) · coneja procedural de pie (up_col 0.98; sin nodo `Logic` en su escena -> no camina).
 - Doc: `docs/ragdoll/animacion_procedural.md` §14; README actualizado.
+
+
+## P4 (parcial) — SECUNDARIOS (DEDOS) + MICRO-RED M0/M3 (2026-12-30)
+
+- **Dedos (`PoseSourceProcedural._actualizar_secundarios`):** los 38 huesos SIN cuerpo de la mano (`palm*`, `f_index*`, `f_middle*`, `f_ring*`, `f_pinky*`, `thumb*`) se escriben con su rotacion LOCAL = rest * retardo * cierre. Cierre: `DEDO_RELAJADO` 8 grados (mano suelta) -> `DEDO_AGARRE` 55 al agarrar (`intent.agarre_izq/der`), eje Z LOCAL negativo (medido en shiba_V2.glb: el dedo va por su X local, la palma mira a -Y). Retardo (spring-lag): omega del padre desde su cuaternion de MUNDO (el yaw de camara rota el NODO maestro y no aparece en la pose relativa); `SEC_LAG_ESCALA` 0.06, tau 0.09, tope 25 grados.
+- **Medido (pose_test, seccion E):** 38 huesos dedo, relajado 8.0, agarre 55.0 (la otra mano 8.0), retardo max en el giro 4.2 grados. OJO al testear: medir el angulo total de la pose no sirve (retardo perpendicular al cierre daba 1.0); se lee el vector `lag`.
+- **Micro-red morfologica (M0 + M3):** `src/ragdoll/runtime/micro_red_morfologica.gd` (`MicroRedMorfologica`): MLP 8->16->6 tanh, pesos JSON, clamp 0.6..1.5, fallback 1.0 + un aviso. `descriptor(skel, rig)` da 8 floats fisicos (Shiba: altura 1.61, femur 0.386, tibia 0.400, brazo 0.589, torso 0.782, masa 36.6, CoM 1.05, fuerza 1.0). Los 6 parametros se REDEFINIERON a multiplicadores de lo que existe: [paso, altura_paso, duty, brazo_abd, brazo_swing, torso]; `PoseSourceProcedural.aplicar_escalas()` los aplica. `tests/ragdoll/micro_red_test.gd` TODO OK.
+- **PENDIENTE:** M1 (autotune por cuerpo + dataset) y M2 (ajuste del MLP + holdout) — sin JSON entrenado la red no se enciende.
+- Docs: `docs/ragdoll/micro_red_bolsillo.md` 8-9, `docs/ragdoll/animacion_procedural.md` 15, README.

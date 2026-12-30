@@ -185,7 +185,8 @@ Estándar completo, solver y checklist por modelo: [`ik_en_modelos.md`](ik_en_mo
 | **Body debugger** | Tabla por hueso físico vs animado; columna `rest` | `tools/body_debugger/` |
 | **Forge** | Genera rig y escena desde un modelo; imprime informe | `tools/ragdoll_forge/forge.gd` |
 | **IK (P0.5)** | 8 huesos IK en el modelo + `ResolverIK` lleva pata/brazo a objetivo; recorte de alcance | `-s res://tests/ragdoll/ik_test.gd` (Shiba y Coneja, 0 fallos) |
-| **Pose (A/B/C/D)** | postura de brazos, agacharse, salto/aire, agarre por IK tras caminar, **marcha** (cadencia 1.2–3 pasos/s y paso ≥ 0,50 m) y **rumbo** (el cuerpo sigue a la cámara al girar 180°) | `-s res://tests/ragdoll/pose_test.gd` (Shiba, 0 fallos) |
+| **Pose (A/B/C/D/E)** | postura de brazos, agacharse, salto/aire, agarre por IK tras caminar, **marcha** (cadencia 1.2–3 pasos/s y paso ≥ 0,50 m), **rumbo** (el cuerpo sigue a la cámara al girar 180°) y **dedos** (relajado 8°, agarre 55°, retardo 4,2° al girar) | `-s res://tests/ragdoll/pose_test.gd` (Shiba, 0 fallos) |
+| **Micro-red (P4 · M0/M3)** | descriptor de 8 floats del rig + `MicroRedMorfologica` (MLP 8→16→6 en JSON, clamp 0,6..1,5, fallback 1.0) + `aplicar_escalas` | `-s res://tests/ragdoll/micro_red_test.gd` (0 fallos) |
 
 Comandos exactos y sus gotchas (`--path` con comillas, `--quit-after` en frames, `--fixed-fps`) en
 [`docs/arquitectura.md`](../arquitectura.md) §6.

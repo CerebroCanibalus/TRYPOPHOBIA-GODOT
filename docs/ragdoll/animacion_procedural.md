@@ -805,3 +805,36 @@ Medido tras P3 (sin `POSE_MODE` en ningún sitio):
 `uid`s en los `.tscn` (ruido de diff esperado, como pasó con el Shiba en D). Los `.tres` de rig los
 limpió el propio `load` + `ResourceSaver.save` en un worker del editor.
 
+---
+
+## 15. P4 — SECUNDARIOS (DEDOS) + MICRO-RED M0/M3 (2026-12-30)
+
+### 15.1 Secundarios: dedos (hecho)
+
+`PoseSourceProcedural._actualizar_secundarios()` (al final del tick, después de `_orientar_pies`):
+los huesos SIN cuerpo de la mano (`palm*`, `f_index*`, `f_middle*`, `f_ring*`, `f_pinky*`, `thumb*`
+→ 38 huesos en el Shiba) se escriben con su rotación LOCAL = `rest * retardo * cierre`.
+
+- **Cierre**: `DEDO_RELAJADO` 8° con la mano suelta; `DEDO_AGARRE` 55° al agarrar
+  (`intent.agarre_izq/der`), suavizado `DEDO_TAU_CIERRE` 0,06 s. Eje = **Z local** del hueso, ángulo
+  NEGATIVO: medido en `shiba_V2.glb` (el dedo apunta por su X local y la palma mira a −Y).
+- **Retardo (spring-lag)**: el dedo se queda atrás cuando su padre (la mano) gira. ω del padre desde
+  su cuaternión de **MUNDO** (`animated_skel.global_transform * get_bone_global_pose`) — OJO: el yaw
+  de cámara rota el NODO maestro y no aparece en la pose relativa al esqueleto; con solo la pose
+  local el retardo daba 0. `lag += (ω_local · −SEC_LAG_ESCALA − lag)·(1−e^(−dt/τ))`, tope 25°.
+
+Medido (`pose_test`, secciones E): 38 huesos de dedo · relajado 8,0° · agarra 55,0° (la otra mano
+sigue a 8,0°) · retardo máximo durante el giro 4,2°.
+
+> **OJO al testear el retardo:** medir el ángulo total de la pose NO sirve (retardo ⊥ cierre: daba
+> 1,0° cuando el retardo real era 4,2°); se lee el propio vector `lag` del muelle.
+
+### 15.2 Micro-red morfológica — M0 y M3 (hecho; M1/M2 pendientes)
+
+Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + 6 parámetros redefinidos a los
+que existen en el controlador, como multiplicadores 0,6..1,5) y §9 (`MicroRedMorfologica`: MLP
+8→16→6 en GDScript con pesos JSON, clamp, fallback 1.0 + un aviso).
+`PoseSourceProcedural.aplicar_escalas()` consume las 6 escalas. `tests/ragdoll/micro_red_test.gd`
+**TODO OK**. **No hay JSON entrenado**: la red no se enciende hasta M1 (autotune por cuerpo) y M2
+(ajuste del MLP + holdout).
+

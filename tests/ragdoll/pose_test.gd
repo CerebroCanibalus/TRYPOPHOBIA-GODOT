@@ -29,6 +29,27 @@ const T_CAMINAR := 150 ## frames caminando en la fase B (2.5 s a 60 Hz)
 var _pasos := 0
 var _apoyo_l_ant := true
 var _id_pie_l := -1
+## Retardo maximo (grados) visto en un dedo durante el giro de camara (D).
+var _lag_max := 0.0
+## Cuantos huesos de dedo encontro la fuente procedural (E).
+var _dedos := 0
+
+
+## Angulo de la rotacion LOCAL que la pose ha puesto en un hueso (respecto
+## de su rest): es el doblado del dedo (+ retardo). :v
+func _dedo_grados(nombre: String) -> float:
+	var skel: Skeleton3D = _ch.get("animated_skel")
+	if skel == null:
+		return 0.0
+	var i := skel.find_bone(nombre)
+	if i < 0:
+		return 0.0
+	var q_act := skel.get_bone_pose_rotation(i)
+	var q_rest := skel.get_bone_rest(i).basis.get_rotation_quaternion()
+	var dq := q_act * q_rest.inverse()
+	if dq.w < 0.0:
+		dq = -dq
+	return rad_to_deg(dq.get_angle())
 
 
 func _process(_d: float) -> bool:
@@ -45,6 +66,16 @@ func _process(_d: float) -> bool:
 	var t := _f - _f0
 	if _fase == 5:
 		_contar_paso()
+	if _fase == 7:
+		# Retardo de los dedos durante el giro: se lee el propio muelle del
+		# dedo (`lag` = eje*angulo, rad) de la mano DERECHA (nunca agarra).
+		# OJO: medir el angulo total de la pose no sirve: el retardo (eje
+		# vertical) y el cierre (Z local) no se suman; daba 1,0 cuando el
+		# retardo real era 4 grados. :v
+		var sec: Array = _ch.get("pose_source").get("_secundarios")
+		for d in sec:
+			if String(d["lado"]) == "R":
+				_lag_max = maxf(_lag_max, rad_to_deg((d["lag"] as Vector3).length()))
 	match _fase:
 		0:
 			# --- A) reposo 5 s -------------------------------------------
@@ -190,6 +221,12 @@ func _fase_a() -> void:
 	_ok(_error_brazo() <= 8.0, "error del servo del brazo <= 8 grados")
 	_pelvis_rep = _pos("spine").y
 	_ok(_basis("spine").y.dot(Vector3.UP) > 0.85, "de pie (up_col > 0.85)")
+	# --- E) DEDOS relajados (sin agarre) ----------------------------------
+	_dedos = _ch.get("pose_source").get("_secundarios").size()
+	var d_rel := _dedo_grados("f_index.01.L")
+	print("    dedos: huesos=%d  f_index.01.L relajado=%.1f grados" % [_dedos, d_rel])
+	_ok(_dedos >= 30, "el modelo trae los dedos como secundarios (>= 30 huesos)")
+	_ok(d_rel >= 4.0 and d_rel <= 14.0, "dedo RELAJADO a 4..14 grados (nunca en reposo/T)")
 
 
 func _fase_agachar() -> void:
@@ -222,6 +259,12 @@ func _fase_agarre() -> void:
 	_ok(dir_p.length_squared() > 0.01, "el intent trae direccion al puntero")
 	_ok(ang <= 25.0, "el brazo apunta al puntero (angulo <= 25 grados)")
 	_ok(absf(_pos("hand.R").y - _mano_r_rep) < 0.12, "el brazo que NO agarra se queda")
+	# --- E) DEDOS: la mano que agarra CIERRA; la otra sigue relajada ------
+	var dl := _dedo_grados("f_index.01.L")
+	var dr := _dedo_grados("f_index.01.R")
+	print("    dedos agarrando: f_index.01.L=%.1f  f_index.01.R=%.1f grados" % [dl, dr])
+	_ok(dl >= 35.0, "mano que AGARRA: dedo cerrado (>= 35 grados)")
+	_ok(dr <= 14.0, "mano que NO agarra: dedo relajado (<= 14 grados)")
 
 
 ## Cuenta un paso cada vez que el pie L vuelve a estar en APOYO (fase).
@@ -266,6 +309,8 @@ func _fase_giro() -> void:
 		dot_p, _basis("spine").y.dot(Vector3.UP)])
 	_ok(dot_p > 0.9, "el cuerpo gira con la camara (dot > 0.9)")
 	_ok(_basis("spine").y.dot(Vector3.UP) > 0.7, "sigue de pie tras girar")
+	print("    retardo maximo del dedo durante el giro = %.1f grados" % _lag_max)
+	_ok(_lag_max >= 1.5, "el dedo tiene RETARDO (spring-lag) al girar >= 1.5 grados")
 
 
 func _fin() -> void:

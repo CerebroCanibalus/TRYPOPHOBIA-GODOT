@@ -151,3 +151,54 @@ func predecir(descriptor: PackedFloat32Array) -> PackedFloat32Array  # :v
 - ¿`offset_lean` lo aplica el controlador procedural o la capa `Lean` existente?
 - ¿Puede el autotune usar el `tools/ragdoll_playground` tal cual o necesita un modo "solo física sin
   render" más rápido?
+
+---
+
+## 8. M0 — DESCRIPTOR Y PARÁMETROS (medido 2026-12-30)
+
+`MicroRedMorfologica.descriptor(skel, rig)` devuelve 8 floats **físicos** (sin normalizar; la
+normalización de entrada se define en M1 y va con los pesos). Medido en el Shiba:
+
+| # | Dato | De dónde sale | Shiba |
+|---|---|---|---|
+| 0 | altura total | máx−mín Y de los huesos en rest | 1,61 m |
+| 1 | fémur | `|rest(thigh) − rest(shin)|` (`rig.ik_leg_left`) | 0,386 m |
+| 2 | tibia | `|rest(shin) − rest(foot)|` | 0,400 m |
+| 3 | brazo | `|rest(upper_arm) − rest(hand)|` (`rig.ik_arm_left`) | 0,589 m |
+| 4 | torso | `|rest(pelvis) − rest(head)|` | 0,782 m |
+| 5 | masa total | Σ `physical_bones[*].mass` | 36,6 kg |
+| 6 | altura del CoM | Σ masa·y / Σ masa (rest) | 1,05 m |
+| 7 | fuerza relativa | 1,0 = referencia Shiba (M1 la deriva de `stats`) | 1,00 |
+
+**Los 6 parámetros se REDEFINIERON a los que de verdad existen en el controlador** (el plan
+proponía `rigidez_equilibrio`, `amortiguacion`, `umbral_paso`, `fuerza_guardia`, `rigidez_levantarse`
+y `offset_lean`, pero el controlador actual NO tiene capa de balance ni de guardia: el que aguanta de
+pie es el servo). Son **multiplicadores** sobre las constantes, `1.0` = los valores de siempre:
+
+| # | Salida | Qué multiplica (default) | Rango |
+|---|---|---|---|
+| 0 | `paso` | `PASO_FACTOR` (0,80) | 0,6..1,5 |
+| 1 | `altura_paso` | `ALTURA_PASO_FACTOR` (0,13) | 0,6..1,5 |
+| 2 | `duty` | `DUTY` (0,60); el duty resultante se clampa a 0,35..0,80 | 0,6..1,5 |
+| 3 | `brazo_abd` | `BRAZO_ABD` (24°) | 0,6..1,5 |
+| 4 | `brazo_swing` | `BRAZO_SWING` (13°) | 0,6..1,5 |
+| 5 | `torso` | `TORSO_YAW`/`TORSO_ROLL` (3°/2°) | 0,6..1,5 |
+
+`PoseSourceProcedural.aplicar_escalas(PackedFloat32Array)` las aplica (clampa a 0,6..1,5 y
+recalcula `_paso`/`_altura_paso`).
+
+## 9. M3 — `MicroRedMorfologica` (hecho 2026-12-30)
+
+`src/ragdoll/runtime/micro_red_morfologica.gd` (`class_name MicroRedMorfologica`):
+MLP `8 → 16 → 6` con `tanh`, pesos en JSON (`w1` 128, `b1` 16, `w2` 96, `b2` 6 floats), GDScript
+puro sin GPU. `cargar(ruta)` valida forma y NaN; `predecir(descriptor)` devuelve 6 escalas
+**clampeadas** a 0,6..1,5; sin pesos válidos (inexistente, JSON corrupto, descriptor ≠ 8) devuelve
+todo 1.0 y avisa UNA vez. **No hay JSON entrenado todavía**: sin M1/M2 la red no se enciende y el
+personaje usa los defaults.
+
+`tests/ragdoll/micro_red_test.gd` — **TODO OK**: descriptor del Shiba (valores de la tabla),
+sin JSON → 1.0, JSON de juguete (pesos 0) → 1,05 (punto medio), sesgos ±50 → clamp 1,5/0,6, JSON
+corrupto → fallback, descriptor ≠ 8 → fallback, y `aplicar_escalas` clampa y escala `_paso`.
+
+**Estado:** M0 ✅ · M3 ✅ · **M1 (autotune por cuerpo + dataset) y M2 (ajuste del MLP + holdout)
+PENDIENTES.**
