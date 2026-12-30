@@ -1,40 +1,82 @@
-[gd_resource type="Resource" script_class="RagdollRig" load_steps=2 format=3 uid="uid://coneja_rig_001"]
+[gd_resource type="Resource" script_class="RagdollRig" format=3 uid="uid://cbfjyangwelfs"]
 
-[ext_resource type="Script" path="res://src/ragdoll/rig/ragdoll_rig.gd" id="1_rig"]
+[ext_resource type="Script" uid="uid://b5u1in213ft8a" path="res://src/ragdoll/rig/ragdoll_bone.gd" id="1_4k0nw"]
+[ext_resource type="Script" uid="uid://c2ocu6hif13oc" path="res://src/ragdoll/rig/ragdoll_rig.gd" id="1_rig"]
 
 [resource]
 script = ExtResource("1_rig")
+model_path = "res://assets/players/coneja_p/coneja.glb"
+skeleton_path_in_model = "Armature/Skeleton3D"
 body_bone_name = &"espina2"
 head_bone_name = &"cabeza"
-ik_arm_left = {"root": &"hombro_L", "mid": &"brazo1_L", "end": &"mano_L"}
-ik_arm_right = {"root": &"hombro_R", "mid": &"brazo1_R", "end": &"mano_R"}
 grab_bone_left_name = &"brazo2_L"
 grab_bone_right_name = &"brazo2_R"
 on_floor_left_bone_name = &"pie_L"
 on_floor_right_bone_name = &"pie_R"
+ik_arm_left = {
+"end": &"mano_L",
+"mid": &"brazo2_L",
+"root": &"brazo1_L"
+}
+ik_arm_right = {
+"end": &"mano_R",
+"mid": &"brazo2_R",
+"root": &"brazo1_R"
+}
+ik_leg_left = {
+"end": &"pie_L",
+"mid": &"pierna2_L",
+"root": &"pierna1_L"
+}
+ik_leg_right = {
+"end": &"pie_R",
+"mid": &"pierna2_R",
+"root": &"pierna1_R"
+}
+ik_bones = {
+"elbow_l": &"IK_Elbow.L",
+"elbow_r": &"IK_Elbow.R",
+"foot_l": &"IK_Foot.L",
+"foot_r": &"IK_Foot.R",
+"hand_l": &"IK_Hand.L",
+"hand_r": &"IK_Hand.R",
+"knee_l": &"IK_Knee.L",
+"knee_r": &"IK_Knee.R"
+}
 arm_name_token = "brazo"
 leg_name_token = "pierna"
 lean_body_suffix = "espina2"
 lean_head_suffix = "cabeza"
-clip_idle = &"idle"
-clip_walk = &"Walk"
-clip_grab_lower = &"grab_lower"
-clip_grab_middle = &"grab_middle"
-clip_grab_upper = &"grab_upper"
 clip_grab_hold = &"grab_hold"
-idle_filter_bones = PackedStringArray("Armature/Skeleton3D:espina2", "Armature/Skeleton3D:espina1", "Armature/Skeleton3D:espina", "Armature/Skeleton3D:cuello", "Armature/Skeleton3D:cabeza", "Armature/Skeleton3D:hombro_L", "Armature/Skeleton3D:hombro_R", "Armature/Skeleton3D:pierna1_L", "Armature/Skeleton3D:pierna1_R")
-grab_filter_bones = PackedStringArray("Armature/Skeleton3D:pierna1_L", "Armature/Skeleton3D:pierna2_L", "Armature/Skeleton3D:rodilla_L", "Armature/Skeleton3D:pie_L", "Armature/Skeleton3D:pierna1_R", "Armature/Skeleton3D:pierna2_R", "Armature/Skeleton3D:rodilla_R", "Armature/Skeleton3D:pie_R")
-body_shape = {"size": Vector3(0.95, 1.4, 0.55)}
-arm_capsule = {"radius": 0.13, "height": 0.32}
-forearm_capsule = {"radius": 0.11, "height": 0.30}
-thigh_capsule = {"radius": 0.16, "height": 0.42}
-calf_capsule = {"radius": 0.13, "height": 0.50}
-head_capsule = {"radius": 0.18, "height": 0.35}
-grab_sphere = {"radius": 0.16}
-mass_body = 10.0
+head_look_bones = null
+head_look_weights = null
+body_shape = {
+"size": Vector3(0.95, 1.4, 0.55)
+}
+arm_capsule = {
+"height": 0.32,
+"radius": 0.13
+}
+forearm_capsule = {
+"height": 0.3,
+"radius": 0.11
+}
+thigh_capsule = {
+"height": 0.42,
+"radius": 0.16
+}
+calf_capsule = {
+"height": 0.5,
+"radius": 0.13
+}
+head_capsule = {
+"height": 0.35,
+"radius": 0.18
+}
+grab_sphere = {
+"radius": 0.16
+}
 mass_head = 2.5
 mass_arm_root = 0.4
 mass_arm_mid = 0.4
 mass_arm_end = 0.4
-mass_leg_root = 2.0
-mass_leg_mid = 1.0

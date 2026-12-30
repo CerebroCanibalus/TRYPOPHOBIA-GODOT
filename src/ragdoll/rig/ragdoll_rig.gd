@@ -49,10 +49,26 @@ class_name RagdollRig
 ## ---- CADENAS IK ---------------------------------------------------------
 ## -----------------------------------------------------------------------
 
-## Cadenas IK de los brazos (raiz -> medio -> extremo). Se aplican al
-## `TwoBoneIK3D` y se usan para medir el alcance real del brazo.
+## Cadenas IK de los brazos (raiz -> medio -> extremo). Se usan para medir el
+## alcance real del brazo y para el estiron de agarre.
 @export var ik_arm_left := {"root": &"LArm1", "mid": &"LArm2", "end": &"LArm2.001"}
 @export var ik_arm_right := {"root": &"RArm1", "mid": &"RArm2", "end": &"RArm2.001"}
+
+## Cadenas IK de las PIERNAS (cadera -> rodilla -> tobillo). Las usa el
+## `ResolverIK` para resolver la pata contra `IK_Foot`/`IK_Knee`. :v
+@export var ik_leg_left := {"root": &"thigh.L", "mid": &"shin.L", "end": &"foot.L"}
+@export var ik_leg_right := {"root": &"thigh.R", "mid": &"shin.R", "end": &"foot.R"}
+
+## Huesos IK del MODELO (objetivos y polos del solver). Mapeo canonico ->
+## nombre real: `foot_l`, `foot_r`, `knee_l`, `knee_r`, `hand_l`, `hand_r`,
+## `elbow_l`, `elbow_r` (+ `look` opcional). Son huesos auxiliares, NO
+## deformantes y SIN `PhysicalBone3D`. Ver `docs/ragdoll/ik_en_modelos.md`. :v
+@export var ik_bones: Dictionary = {}
+
+## Los 8 slots IK obligatorios (ver `docs/ragdoll/ik_en_modelos.md`). :v
+const IK_REQUERIDOS := [
+	"foot_l", "foot_r", "knee_l", "knee_r",
+	"hand_l", "hand_r", "elbow_l", "elbow_r"]
 
 ## -----------------------------------------------------------------------
 ## ---- FILTROS POR NOMBRE (fallback cuando el hueso no tiene grupo) ------
@@ -190,3 +206,29 @@ func group_of(bone_name: StringName) -> String:
 ## sirve contra el clip, se queda donde esta (ver `_calcular_objetivos`). :v
 func is_foot(bone_name: StringName) -> bool:
 	return foot_name_token != "" and String(bone_name).contains(foot_name_token)
+
+
+## Nombre REAL del hueso IK del slot canonico (`foot_l`, `knee_r`...).
+## Devuelve `&""` si el rig no lo declara. :v
+func ik_bone(clave: String) -> StringName:
+	var v: Variant = ik_bones.get(clave, null)
+	if v == null:
+		return &""
+	return StringName(v)
+
+
+## ¿El rig trae los 8 huesos IK obligatorios declarados? :v
+func tiene_ik() -> bool:
+	for k in IK_REQUERIDOS:
+		if ik_bone(String(k)) == &"":
+			return false
+	return true
+
+
+## Cuantos de los 8 huesos IK obligatorios declara el rig (para informes). :v
+func ik_declarados() -> int:
+	var n := 0
+	for k in IK_REQUERIDOS:
+		if ik_bone(String(k)) != &"":
+			n += 1
+	return n

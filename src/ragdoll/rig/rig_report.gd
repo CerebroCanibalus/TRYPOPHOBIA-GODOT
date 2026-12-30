@@ -52,6 +52,33 @@ static func validate(rig: RagdollRig) -> RigReport:
 		if skel.find_bone(bone.bone_name) < 0:
 			rep.errors.append("el modelo no tiene el hueso '%s' (de la tabla)" % bone.bone_name)
 
+	# --- 1b) Los huesos IK del estandar (docs/ragdoll/ik_en_modelos.md) ----
+	# Son parte FUNDAMENTAL del personaje: objetivos y polos del solver.
+	var ik_ok := 0
+	for k in RagdollRig.IK_REQUERIDOS:
+		var n := rig.ik_bone(String(k))
+		if n == &"":
+			rep.errors.append("el rig no declara el hueso IK '%s' en ik_bones" % k)
+			continue
+		if rig.bone(n) != null:
+			rep.errors.append("el hueso IK '%s' ('%s') esta en la tabla de huesos FISICOS: los IK no llevan PhysicalBone3D" % [k, n])
+		var idx := skel.find_bone(n)
+		if idx < 0:
+			rep.errors.append("el modelo no tiene el hueso IK '%s' ('%s')" % [k, n])
+			continue
+		ik_ok += 1
+	rep.info.append("huesos IK: %d/%d" % [ik_ok, RagdollRig.IK_REQUERIDOS.size()])
+	# Un hueso IK colgando de un hueso con cuerpo envenena la cadena del
+	# rig: `RigForge` mide la longitud de un hueso por su primer hijo.
+	for k in RagdollRig.IK_REQUERIDOS:
+		var n2 := rig.ik_bone(String(k))
+		var i2 := skel.find_bone(n2) if n2 != &"" else -1
+		if i2 < 0:
+			continue
+		var p := skel.get_bone_parent(i2)
+		if p >= 0 and rig.bone(StringName(skel.get_bone_name(p))) != null:
+			rep.warnings.append("el hueso IK '%s' cuelga del hueso fisico '%s' (deberia colgar de un control raiz sin cuerpo)" % [n2, skel.get_bone_name(p)])
+
 	# --- 2) LA CADENA (lo importante) -----------------------------------
 	var con_cuerpo := {}
 	for bone in rig.physical_bones:

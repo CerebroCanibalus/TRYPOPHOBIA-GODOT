@@ -265,6 +265,16 @@ ik_arm_right = {
 "mid": &"forearm.R",
 "root": &"upper_arm.R"
 }
+ik_bones = {
+"elbow_l": &"IK_Elbow.L",
+"elbow_r": &"IK_Elbow.R",
+"foot_l": &"IK_Foot.L",
+"foot_r": &"IK_Foot.R",
+"hand_l": &"IK_Hand.L",
+"hand_r": &"IK_Hand.R",
+"knee_l": &"IK_Knee.L",
+"knee_r": &"IK_Knee.R"
+}
 arm_name_token = "upper_arm"
 leg_name_token = "thigh"
 lean_body_suffix = "spine"

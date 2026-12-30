@@ -30,6 +30,10 @@ signal murio
 @export var jump_timer: Timer
 @export var grab_joint_left: PinJoint3D
 @export var grab_joint_right: PinJoint3D
+## Fuente de pose: `clips` (AnimationDriver, P0) o `procedural` (P1). El
+## entorno `POSE_MODE` (clips|procedural) pisa este valor para las pruebas
+## A/B sin tocar la escena. :v
+@export var modo_pose: String = "clips"
 
 ## === COMPONENTES (se crean en runtime) ==================================
 ##
@@ -39,7 +43,8 @@ signal murio
 var skeleton: RagdollSkeleton       ## Cuerpos fisicos y simulator.
 var motor: RagdollMotor             ## El servo que lleva los cuerpos a la pose.
 var mirror: PoseMirror              ## Copia las poses de la fisica al mesh.
-var driver: AnimationDriver         ## AnimationPlayer + AnimationTree.
+var pose_source: PoseSource         ## Fuente de pose (clips o procedural).
+var intent := PoseIntent.new()      ## Estado del tick que consume la fuente.
 var head_look: HeadLook             ## La cabeza que sigue a la camara.
 var fp_clip: FpClip                 ## El recorte de 1a persona.
 ##
@@ -70,6 +75,22 @@ const JUMP_SPEED := 5.0
 const LEAN_PITCH_REFERENCIA := 30.0
 ## Altura de la capsula sobre el suelo que pisa (evita penetrar el `Floor`).
 const ALTURA_SOBRE_SUELO := 0.05
+## Cuanto baja la capsula al agacharse (m). La pose sube los pies lo mismo
+## (`PoseSourceProcedural`), asi que la rodilla dobla sin pelear con el ancla.
+## MEDIDO: con 0.28 la pelvis bajaba 0.46 m (cuclillas profundas); 0.16 da
+## unos 0.27 m de descenso real. :v
+const ALTURA_AGACHADO := 0.16
+## Cuanto BAJA la pelvis al caminar / sprintar (m). La pierna tiene que
+## alcanzar el paso largo: con paso de 0.63 m (PASO_FACTOR 0.80) la cadera
+## necesita ir a ~0.69 m (con 0.075 la pelvis quedaba a 0.75 y el alcance
+## horizontal era 0.33 < 0.377; medido 2026-12-30). La pose lo compensa
+## subiendo los pies con `intent.caida_pelvis`. :v
+const BAJADA_MARCHA := 0.075
+const BAJADA_SPRINT := 0.09
+## Rapidez del suavizado de la bajada de marcha (1/s).
+const BAJADA_MARCHA_TAU := 8.0
+## Decaimiento de la fuerza del golpe recibido (1/s).
+const GOLPE_DECAIMIENTO := 2.5
 ## Distancia a la que se sondea el suelo por delante (radio de la capsula +
 ## margen): es el STEP ASSIST.
 const STEP_SONDA := 0.32
@@ -77,6 +98,9 @@ const STEP_SONDA := 0.32
 const MAX_PASO := 0.45
 ## Desnivel minimo para que el ragdoll se deje subir (evita micro-tirones).
 const ALTURA_ESCALON_MIN := 0.12
+## Error minimo para bajar la pelvis suave (m). Antes era `ALTURA_ESCALON_MIN`
+## (0.12) y con la bajada de marcha (0.075) no llegaba a reaccionar.
+const UMBRAL_BAJADA := 0.01
 ## Rapidez con la que la capsula BAJA un desnivel (1/s).
 const BAJADA_TAU := 14.0
 ## La amortiguacion horizontal del empuje (la de la referencia: 0,9).
@@ -152,12 +176,6 @@ var logic: CharacterBody3D = null
 ## ragdoll esta de pie. Se calibra sola en el primer apoyo: asi el teleport
 ## vertical sirve para cualquier rig.
 var _offset_pelvis := 0.75
-## Altura (Y, mundo) del objetivo de cada hueso este tick: es la pose del
-## CLIP, asi que sirve para saber en que FASE del paso esta cada pie.
-var _alturas_objetivo := {}
-## Rango deslizante de la altura del pie en el clip (min y max recientes).
-var _pie_h_min := {}
-var _pie_h_max := {}
 ## Punto del mundo donde piso cada pie (`bone_id -> Vector3`). Mientras dura
 ## la fase de apoyo el pie se re-ancla ahi cada tick.
 var _ancla_pie := {}
@@ -165,6 +183,14 @@ var _ancla_pie := {}
 var _objetivos_actuales := {}
 ## Indice del hueso de la pelvis (para trasladar el clip al cuerpo).
 var _id_pelvis := -1
+## Bajada de marcha suavizada que se resta al objetivo de altura de la pelvis.
+var _bajada_marcha := 0.0
+## `_offset_pelvis` se calibra UNA vez en el primer apoyo y se CONGELA.
+## OJO (medido 2026-12-30): recalibrarlo cada tick era una realimentacion:
+## si la pelvis cedia (rodillas dobladas) `p.y - logic.y` bajaba -> el offset
+## bajaba -> el objetivo bajaba -> la pelvis se hundia hasta el suelo
+## (medido: pelvis a 0.22 m caminando con PASO_FACTOR 0.80).
+var _offset_listo := false
 ## Tope de desplazamiento del pie por tick (m). 0.05 a 60 Hz son 3 m/s.
 const PIE_VUELO_MAX := 0.05
 ## Velocidad del salto (m/s) integrada por el TELEPORT: en este rig el motor
@@ -176,6 +202,8 @@ const GRAVEDAD_SALTO := 12.0
 var oxigeno: Oxygen = null
 var _cabeza_fisica: Node3D = null
 var _salto_evento := false
+## Fuerza del ultimo golpe recibido (0..1); decae cada tick (ver `take_damage`).
+var _golpe_fuerza := 0.0
 var _alineado := false
 var _ik_mods := 0
 var on_floor_left: ShapeCast3D = null
@@ -209,9 +237,12 @@ func _inicializar_stats() -> void:
 
 
 ## Dano: baja la salud y, al llegar a 0, suelta el ragdoll.
+## El golpe deja `_golpe_fuerza` (0..1) para que la pose reaccione (el torso
+## se echa atras y los brazos se abren; decae en `GOLPE_DECAIMIENTO`). :v
 func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		return
+	_golpe_fuerza = maxf(_golpe_fuerza, clampf(amount / 15.0, 0.25, 1.0))
 	health = maxf(health - amount, 0.0)
 	if health == 0.0:
 		ragdoll_mode = true
@@ -263,6 +294,11 @@ func _resolver_refs() -> void:
 		physical_skel = _buscar_esqueleto("Physical")
 	if animated_skel == null:
 		animated_skel = _buscar_esqueleto("Animated")
+	# SIN nodo "Animated" (escenas sin clips: el Shiba): el esqueleto MAESTRO
+	# se sintetiza con los mismos huesos del fisico y sin malla. Asi el modelo
+	# (GLB) se instancia UNA sola vez en la escena. :v
+	if animated_skel == null and physical_skel != null:
+		animated_skel = _crear_maestro_de_pose()
 	if camera_pivot == null:
 		camera_pivot = get_node_or_null("CameraPivot") as Node3D
 	if animation_tree == null:
@@ -304,9 +340,7 @@ func _crear_componentes() -> void:
 	mirror = PoseMirror.new()
 	mirror.name = "PoseMirror"
 	add_child(mirror)
-	driver = AnimationDriver.new()
-	driver.name = "AnimationDriver"
-	add_child(driver)
+	pose_source = _crear_pose_source()
 	head_look = HeadLook.new()
 	head_look.name = "HeadLook"
 	add_child(head_look)
@@ -339,9 +373,12 @@ func _crear_componentes() -> void:
 		_id_pelvis = physical_bone_body.get_bone_id()
 	_resolver_colisiones_de_suelo()
 
-	# --- Animacion ------------------------------------------------------
-	driver.setup(rig_config, animation_player, animation_tree, animated_skel,
-		_ruta_del_esqueleto_animado(), self)
+	# --- Pose (clips o procedural) --------------------------------------
+	if pose_source != null:
+		pose_source.player = animation_player
+		pose_source.tree = animation_tree
+		add_child(pose_source)
+		pose_source.setup(rig_config, animated_skel, self)
 	head_look.setup(rig_config, animated_skel, camera_pivot)
 
 	# --- Recorte de 1a persona ------------------------------------------
@@ -363,6 +400,86 @@ func _crear_componente(clase: String) -> Node:
 	n.name = clase
 	add_child(n)
 	return n
+
+
+## Construye la fuente de pose segun `modo_pose` (el entorno `POSE_MODE`
+## pisa el valor de la escena: permite A/B en los tests sin tocar .tscn). :v
+func _crear_pose_source() -> PoseSource:
+	var modo := modo_pose
+	var env := OS.get_environment("POSE_MODE")
+	if env != "":
+		modo = env
+	if modo == "procedural":
+		var p := PoseSourceProcedural.new()
+		p.name = "PoseSourceProcedural"
+		return p
+	var c := PoseSourceClips.new()
+	c.name = "PoseSourceClips"
+	return c
+
+
+## Ultima posicion de `Logic` para medir la rapidez REAL de marcha (m/s).
+var _logic_anterior := Vector3.ZERO
+var _logic_anterior_ok := false
+
+
+## Rellena el `PoseIntent` del tick (se reutiliza: no se aloca). :v
+func _actualizar_intent(dir: Vector3, delta: float) -> void:
+	intent.limpiar()
+	intent.delta = delta
+	intent.dir_movimiento = dir
+	var v := Vector3.ZERO
+	var en_agua := agua != null and agua.sumergido
+	if logic != null and not en_agua:
+		# La autoridad es `Logic`: la rapidez REAL es su desplazamiento.
+		if _logic_anterior_ok:
+			var d := logic.global_position - _logic_anterior
+			v = Vector3(d.x / maxf(delta, 0.0001), 0.0, d.z / maxf(delta, 0.0001))
+		_logic_anterior = logic.global_position
+		_logic_anterior_ok = true
+	elif physical_bone_body != null:
+		v = RagdollMotor.body_linear_velocity(physical_bone_body)
+		_logic_anterior_ok = false
+	intent.velocidad = v
+	intent.rapidez = Vector2(v.x, v.z).length()
+	if animated_skel != null:
+		var v_loc := animated_skel.global_transform.basis.inverse() * v
+		intent.velocidad_local = Vector2(v_loc.x, v_loc.z)
+	intent.velocidad_deseada = _velocidad_deseada()
+	intent.caminando = walking
+	intent.esprintando = is_sprinting
+	intent.agachado = Input.is_action_pressed("crouch")
+	intent.en_suelo = is_on_floor
+	intent.en_agua = en_agua
+	intent.cabeza_en_agua = agua != null and agua.cabeza_sumergida
+	intent.velocidad_vertical = _salto_v if _salto_v != 0.0 else v.y
+	intent.en_salto = _salto_v > 0.0 or not is_on_floor
+	if camera_pivot != null:
+		intent.pitch_camara = camera_pivot.rotation.x
+		intent.yaw_camara = camera_pivot.global_rotation.y
+	intent.pitch_norm = clampf(intent.pitch_camara
+		/ deg_to_rad(LEAN_PITCH_REFERENCIA), -1.0, 1.0)
+	intent.agarre_izq = active_arm_left
+	intent.agarre_der = active_arm_right
+	intent.punto_puntero = _puntero_punto
+	intent.agachar_bajada = ALTURA_AGACHADO if intent.agachado else 0.0
+	# Caida DESEADA de la pelvis (la que manda el control: bajada de marcha +
+	# agacharse). La pose sube los pies lo mismo para que el IK doble la
+	# rodilla. NO se mide la pelvis REAL: es un lazo positivo (pelvis baja ->
+	# pie objetivo sube -> rodilla mas doblada -> la pelvis cae mas; medido
+	# 2026-12-30: oscilaba y se hundia a 0.32 m). :v
+	intent.caida_pelvis = _bajada_marcha \
+		+ (ALTURA_AGACHADO if intent.agachado else 0.0)
+	intent.golpe_fuerza = _golpe_fuerza
+	# Direccion al puntero en el marco del ESQUELETO (ver `_dir_puntero`).
+	if active_arm_left:
+		intent.puntero_dir_izq = _dir_puntero("L")
+	if active_arm_right:
+		intent.puntero_dir_der = _dir_puntero("R")
+	if stats != null:
+		intent.stamina_ratio = current_stamina / maxf(stats.max_stamina, 0.001)
+		intent.salud_ratio = health / maxf(stats.max_health, 0.001)
+	intent.modo_ragdoll = ragdoll_mode
 
 
 
@@ -452,6 +569,7 @@ func _physics_process(delta: float) -> void:
 	if physical_bone_body != null:
 		_actualizar_logic(dir, delta)
 		_mover_cuerpo(dir, delta)
+	_golpe_fuerza = maxf(0.0, _golpe_fuerza - GOLPE_DECAIMIENTO * delta)
 	_calcular_suelo()
 	_actualizar_agua()
 	# Salto: lo lleva el RAGDOLL (la capsula es solo horizontal). El
@@ -471,14 +589,13 @@ func _physics_process(delta: float) -> void:
 		if jump_timer:
 			jump_timer.start()
 		can_jump = false
-	driver.set_walking(walking, _velocidad_deseada())
-	# LEAN por CLIP: el BlendSpace `grab_dir` mezcla lean_back (-1) / IDLE (0)
-	# / lean_forward (+1) y NADIE escribia su blend_position, asi que los tres
-	# clips existian y no se veian nunca. El pitch de la camara los mueve:
-	# mirar abajo inclina el torso adelante, arriba lo inclina atras.
-	if driver != null and camera_pivot != null:
-		driver.set_direction(clampf(camera_pivot.rotation.x
-			/ deg_to_rad(LEAN_PITCH_REFERENCIA), -1.0, 1.0))
+	# La pose la escribe la FUENTE DE POSE (clips o procedural) con el
+	# estado del tick: `PoseIntent`. El lean por pitch va en el intent
+	# (`pitch_norm`): en clips mueve el BlendSpace `grab_dir` y en
+	# procedural lo aplica `_aplicar_lean` sobre el objetivo del servo.
+	_actualizar_intent(dir, delta)
+	if pose_source != null:
+		pose_source.update(delta, intent)
 	_actualizar_rumbo_del_cuerpo(dir, delta)
 	head_look.update(delta)
 	# El PD (y el espejo de las poses) van en el tick de FISICA: es donde
@@ -490,7 +607,7 @@ func _physics_process(delta: float) -> void:
 	# grados de golpe: con el tope de torque tarda una eternidad y sin tope
 	# los dispara por los aires (medido: caia 3 m en 6 frames). Colocarlos
 	# ya en la pose del clip deja al spring solo MANTENERLA.
-	if not _alineado and driver.animation_started():
+	if not _alineado and pose_source != null and pose_source.is_ready():
 		_alineado = true
 		_alinear_con_la_animacion()
 		# La regla de colision por POSE (la que excluye los pares de
@@ -594,7 +711,12 @@ func _actualizar_logic(dir: Vector3, delta: float) -> void:
 		if not is_inf(delante) and delante > suelo and delante - suelo <= MAX_PASO:
 			suelo = delante
 	if not is_inf(suelo):
-		var objetivo_y := suelo + ALTURA_SOBRE_SUELO
+		# Agachado: la capsula baja; el ragdoll la sigue por `_seguir_logic` y
+		# la pose sube los objetivos de pie lo mismo (rodilla doblada).
+		var altura := ALTURA_SOBRE_SUELO
+		if Input.is_action_pressed("crouch"):
+			altura -= ALTURA_AGACHADO
+		var objetivo_y := suelo + altura
 		if objetivo_y > logic.global_position.y:
 			# Subir un peldano: de golpe (es un plano, no hay rampa).
 			logic.global_position.y = objetivo_y
@@ -634,19 +756,32 @@ func _suelo_logic(punto: Vector3 = Vector3.INF) -> float:
 ## veia como pasitos en el aire. Excluir de la traslacion el pie que el CLIP
 ## tiene en apoyo le da tiempo a tocar y a quedarse quieto mientras el cuerpo
 ## pasa por encima.
-func _seguir_logic(delta: float) -> void:
+func _seguir_logic(delta: float, dir: Vector3) -> void:
 	if logic == null or physical_bone_body == null:
 		return
 	var p := RagdollMotor.body_transform(physical_bone_body).origin
 	var d := Vector3(logic.global_position.x - p.x, 0.0,
 		logic.global_position.z - p.z)
-	# SUBIR (escalones): si la capsula ha ganado altura, el ragdoll se queda
-	# abajo y acaba con los pies dentro del peldano. Se sube SOLO, nunca se
-	# baja (caer es cosa de la gravedad) y se topa a `MAX_PASO` por tick.
-	if is_on_floor and p.y - logic.global_position.y > 0.0:
-		_offset_pelvis = lerpf(_offset_pelvis,
-			p.y - logic.global_position.y, 0.05)
-	var objetivo_y := logic.global_position.y + _offset_pelvis
+	# OFFSET PELVIS-CAPSULA: se calibra UNA vez, con la pose ya asentada
+	# (`_alineado` + `_colocar_en_el_suelo`), y despues SE CONGELA.
+	# OJO (medido 2026-12-30): recalibrarlo cada tick era una realimentacion
+	# inestable: si la pelvis cedia (rodillas dobladas) el `p.y - logic.y`
+	# bajaba -> el offset bajaba -> el objetivo bajaba -> la pelvis se hundia
+	# hasta el suelo (medido: 0.22 m). Y calibrar a los N ticks del arranque
+	# congela el valor de una pelvis aun cayendo (medido: 0.45 m).
+	if not _offset_listo and _alineado and is_on_floor:
+		var off := p.y - logic.global_position.y
+		if off > 0.5:
+			_offset_pelvis = off
+			_offset_listo = true
+	# BAJADA DE MARCHA: el paso largo exige la cadera mas baja (ver
+	# `BAJADA_MARCHA`); suavizada con `BAJADA_TAU` para no dar tiron.
+	var bajada_obj := 0.0
+	if is_on_floor and dir.length_squared() > 1e-4:
+		bajada_obj = BAJADA_SPRINT if is_sprinting else BAJADA_MARCHA
+	_bajada_marcha = lerpf(_bajada_marcha, bajada_obj,
+		1.0 - exp(-BAJADA_MARCHA_TAU * delta))
+	var objetivo_y := logic.global_position.y + _offset_pelvis - _bajada_marcha
 	var delta_y := objetivo_y - p.y
 	if _salto_v != 0.0:
 		# SALTO: se integra aqui, con la misma autoridad que el teleport. En
@@ -661,9 +796,9 @@ func _seguir_logic(delta: float) -> void:
 	elif delta_y > ALTURA_ESCALON_MIN:
 		# Peldano arriba: sube hasta el tope por tick.
 		d.y = minf(delta_y, MAX_PASO)
-	elif delta_y < -ALTURA_ESCALON_MIN and is_on_floor:
-		# Peldano abajo: se baja SUAVE y solo apoyado (si va por el aire,
-		# la gravedad ya lo trae y forzarlo seria un tiron).
+	elif delta_y < -UMBRAL_BAJADA and is_on_floor:
+		# Peldano abajo y bajada de marcha: se baja SUAVE y solo apoyado (si
+		# va por el aire, la gravedad ya lo trae y forzarlo seria un tiron).
 		d.y = maxf(delta_y, -MAX_PASO) * 0.25
 	if d.length_squared() < 1e-10:
 		return
@@ -677,7 +812,7 @@ func _seguir_logic(delta: float) -> void:
 		# cuerpo, asi que los pies se veian trabados. Re-anclar es
 		# determinista: su posicion la fija el ancla, no el servo.
 		if rig_config != null and rig_config.is_foot(b.bone_name) \
-				and _pie_en_apoyo_por_clip(id):
+				and pose_source != null and pose_source.stance_of(id):
 			var xf_pie := RagdollMotor.body_transform(b)
 			if not _ancla_pie.has(id):
 				_ancla_pie[id] = xf_pie.origin
@@ -695,11 +830,18 @@ func _seguir_logic(delta: float) -> void:
 		if rig_config != null and rig_config.is_foot(b.bone_name):
 			var obj := _objetivo_de_pie_en_cuerpo(id)
 			if obj != Vector3.INF:
-				# TOPE por tick: sin el, un objetivo lejano mueve el pie
-				# 0.35 x la distancia de golpe (medido: 21 m/s de catapulta y
-				# el pie arrastraba el cuerpo entero a 6.85 m/s).
-				var paso := (obj - xf.origin).limit_length(PIE_VUELO_MAX)
-				xf.origin += paso
+				# TOPE por tick SOLO en el plano XZ: sin el, un objetivo
+				# lejano mueve el pie 0.35 x la distancia de golpe (medido:
+				# 21 m/s de catapulta y el pie arrastraba el cuerpo entero a
+				# 6.85 m/s).
+				#
+				# La Y va DIRECTA al objetivo (el arco de vuelo es suave):
+				# con el tope sobre el vector 3D, el avance en Z se comia el
+				# presupuesto y el pie solo subia 2 cm (medido 2026-12-29:
+				# objetivo y=0.249, pie y=0.165). :v
+				var dif := obj - xf.origin
+				var plano := Vector3(dif.x, 0.0, dif.z).limit_length(PIE_VUELO_MAX)
+				xf.origin += Vector3(plano.x, dif.y, plano.z)
 				PhysicsServer3D.body_set_state(b.get_rid(),
 					PhysicsServer3D.BODY_STATE_TRANSFORM, xf)
 				continue
@@ -708,41 +850,26 @@ func _seguir_logic(delta: float) -> void:
 			PhysicsServer3D.BODY_STATE_TRANSFORM, xf)
 
 
-## Objetivo del pie del CLIP trasladado al cuerpo actual.
+## Objetivo del pie de la FUENTE DE POSE trasladado al cuerpo actual.
 ##
 ## El maestro de animacion esta FIJO en el mundo (no sigue al personaje), asi
 ## que su pose no sirve como destino absoluto. Lo que se usa es el
-## DESPLAZAMIENTO: la diferencia entre la pelvis fisica y la pelvis del clip
-## se suma al pie del clip.
+## DESPLAZAMIENTO: la diferencia entre la pelvis fisica y la pelvis de la
+## fuente se suma al pie de la fuente.
+##
+## OJO (medido 2026-12-29): se lee de `pose_source.pose_of()` y NO de
+## `_objetivos_actuales`, porque ahi el foot-lock de `_calcular_objetivos`
+## puede haber sobrescrito el pie con su propia pose fisica (cuando toca el
+## suelo) -> el vuelo perseguia su propia posicion y el pie no se levantaba
+## nunca (arco de vuelo inexistente). :v
 func _objetivo_de_pie_en_cuerpo(id: int) -> Vector3:
-	if not _objetivos_actuales.has(id) or _id_pelvis < 0 \
-			or not _objetivos_actuales.has(_id_pelvis):
+	if pose_source == null or animated_skel == null or _id_pelvis < 0:
 		return Vector3.INF
-	var pie_clip: Vector3 = (_objetivos_actuales[id] as Transform3D).origin
-	var pelvis_clip: Vector3 = (_objetivos_actuales[_id_pelvis] as Transform3D).origin
+	var w := animated_skel.global_transform
+	var pie_clip: Vector3 = (w * pose_source.pose_of(id)).origin
+	var pelvis_clip: Vector3 = (w * pose_source.pose_of(_id_pelvis)).origin
 	var pelvis_fisica := _posicion_fisica(physical_bone_body)
 	return pie_clip + (pelvis_fisica - pelvis_clip)
-
-
-## Fase de apoyo del pie SEGUN EL CLIP, con un rango deslizante de su altura.
-##
-## Se usa el CLIP y no el suelo a proposito: un pie clavado por la traslacion
-## toca el suelo siempre, asi que el suelo no informa de la fase. La altura
-## del pie en la animacion si: apoyo = cerca del minimo del ciclo.
-func _pie_en_apoyo_por_clip(id: int) -> bool:
-	if id < 0 or not _alturas_objetivo.has(id):
-		return false
-	var h := float(_alturas_objetivo[id])
-	var mn := float(_pie_h_min.get(id, h))
-	var mx := float(_pie_h_max.get(id, h))
-	# El minimo baja rapido y sube lento; el maximo al reves. Asi el rango se
-	# adapta solo al clip (no hay que conocer su amplitud).
-	mn = minf(h, lerpf(mn, h, 0.02))
-	mx = maxf(h, lerpf(mx, h, 0.02))
-	_pie_h_min[id] = mn
-	_pie_h_max[id] = mx
-	var rango := maxf(mx - mn, 0.02)
-	return (h - mn) < 0.35 * rango
 
 
 func _mover_cuerpo(dir: Vector3, delta: float) -> void:
@@ -752,7 +879,7 @@ func _mover_cuerpo(dir: Vector3, delta: float) -> void:
 	# En tierra, si hay `Logic` (CharacterBody3D), la autoridad es el: el
 	# ragdoll solo lo sigue. Sin `Logic` (escenas viejas) se usa el empuje.
 	if not en_agua and logic != null:
-		_seguir_logic(delta)
+		_seguir_logic(delta, dir)
 		return
 	# La velocidad sale de las STATS del personaje (3 m/s andando, 5,5
 	# esprintando).
@@ -904,7 +1031,7 @@ func _calibrar_rumbo() -> void:
 ## modelo y el personaje no andaba). Ademas, aplicar torque en el frame y no
 ## en el tick de fisica descuadra el PD de la simulacion.
 func _actualizar_pd() -> void:
-	if ragdoll_mode or skeleton == null or driver == null:
+	if ragdoll_mode or skeleton == null or pose_source == null:
 		return
 	var objetivos := _calcular_objetivos()
 	# El balance (upright + centro de masas + muelle de altura) esta
@@ -918,8 +1045,49 @@ func _actualizar_pd() -> void:
 	# pelvis giraba a 40 rad/s y el personaje se volcaba).
 	motor.drive(skeleton.bones, objetivos, _grupos(), get_physics_process_delta_time(),
 		physical_skel)
+	_anclar_pies_en_apoyo()
 	_objetivos_actuales = objetivos
 	mirror.mirror(physical_skel, animated_skel, skeleton.bones, physical_bone_body)
+
+
+## PIE EN APOYO = CINEMATICO: planta PLANA y sin giro.
+##
+## OJO (medido 2026-12-30): el servo calcula el error de un HIJO relativo al
+## padre, y el pie plantado no puede seguir al shin (el suelo lo sujeta). El
+## resultado era que el pie se volteaba hasta 110 grados (punta arriba) en
+## mitad del apoyo y el playground marcaba `error max 112 grados en foot.L`.
+## Se hace lo mismo que con la POSICION (que ya se ancla en `_seguir_logic`):
+## se le escribe la planta de la POSE (plana, pitch 0 en apoyo) y se le pone
+## velocidad angular 0. Va DESPUES del `drive`: el servo acababa de mandarle
+## un omega que era el del shin. Al despegar arranca PLANO (el objetivo de
+## vuelo tambien empieza en 0 grados), asi que no hay salto. :v
+func _anclar_pies_en_apoyo() -> void:
+	# Solo la pose PROCEDURAL: es la que trae la planta explicita (plana). En
+	# modo `clips` se deja el comportamiento de siempre (lock a su propia
+	# pose) para no cambiar la coneja / el ragdoll_character. :v
+	if not (pose_source is PoseSourceProcedural):
+		return
+	if animated_skel == null or rig_config == null:
+		return
+	for b in skeleton.bones:
+		if not rig_config.is_foot(b.bone_name):
+			continue
+		var id := b.get_bone_id()
+		if id < 0:
+			continue
+		# POR CONTACTO, no por la fase: la fase y el suelo no coinciden (en el
+		# arranque del vuelo el pie sigue en el suelo; medido 2026-12-30: en
+		# ese hueco el servo lo giraba 58 grados). :v
+		if not _pie_en_suelo(b):
+			continue
+		var boff: Transform3D = b.get("body_offset")
+		var xf := RagdollMotor.body_transform(b)
+		var obj := animated_skel.global_transform * pose_source.pose_of(id)
+		xf.basis = obj.basis.orthonormalized() * boff.basis
+		PhysicsServer3D.body_set_state(b.get_rid(),
+			PhysicsServer3D.BODY_STATE_TRANSFORM, xf)
+		PhysicsServer3D.body_set_state(b.get_rid(),
+			PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 
 
 ## Pose objetivo de cada cuerpo: la de la ANIMACION (con el IK si esta
@@ -930,8 +1098,8 @@ func _calcular_objetivos() -> Dictionary:
 		var id := b.get_bone_id()
 		if id < 0:
 			continue
-		# La pose objetivo es la de la ANIMACION (el esqueleto ANIMADO).
-		var pose := driver.pose_of(id)
+		# La pose objetivo es la de la fuente de pose (esqueleto ANIMADO).
+		var pose := pose_source.pose_of(id)
 		# OJO â€” DOS REGLAS DE MARCO (medidas y documentadas por Godot):
 		#   * `get_bone_global_pose()` es RELATIVA AL ESQUELETO, no al
 		#     mundo ("it is not the actual global/world transform of the
@@ -943,19 +1111,30 @@ func _calcular_objetivos() -> Dictionary:
 		var objetivo: Transform3D = animated_skel.global_transform * pose
 		objetivo = _aplicar_lean(b, objetivo)
 		objetivo = head_look.apply(b, objetivo)
-		# Altura del pie SEGUN EL CLIP: es la fase del paso (ver
-		# `_pie_en_apoyo_por_clip`). Se guarda ANTES del foot lock, que la
-		# sustituye por la pose fisica cuando el pie ya toca.
-		_alturas_objetivo[id] = objetivo.origin.y
+		# Altura del objetivo ANTES del foot lock: la usa la fuente de pose
+		# para inferir la fase del paso cuando trabaja con clips.
+		if pose_source != null:
+			pose_source.observar_altura(id, objetivo.origin.y)
 		# PIE PLANTADO: si el pie toca el suelo, el objetivo es su PROPIA pose
 		# fisica. Asi el servo no pelea con el suelo (medido: 96 grados de
-		# error en foot.R y omega desperdiciada). En el aire vuelve al clip.
+		# error en foot.R y omega desperdiciada). En el aire vuelve a la pose
+		# de la fuente.
+		#
+		# OJO (medido 2026-12-29): este lock es de ORIENTACION y se mantiene
+		# SIEMPRE que el pie toque (el servo no pelea con el suelo ni fuerza
+		# la rotacion del pie en el aire). Para que el arco de vuelo funcione,
+		# `_objetivo_de_pie_en_cuerpo()` lee la POSICION de la fuente de pose
+		# y NO de este diccionario (que puede estar lockeado).
 		if rig_config != null and rig_config.is_foot(b.bone_name) \
 				and _pie_en_suelo(b):
 			var boff: Transform3D = b.get("body_offset")
 			objetivo = RagdollMotor.body_transform(b) * boff.affine_inverse()
 		out[id] = objetivo
-	_estirar_brazo_agarrado(out)
+	# El estiron del brazo por SERVO es solo del modo `clips` (legacy,
+	# `ragdoll_character.tscn`). El procedural mueve `IK_Hand`/`IK_Elbow` y
+	# resuelve la cadena en su propia fuente de pose. :v
+	if pose_source is PoseSourceClips:
+		_estirar_brazo_agarrado(out)
 	return out
 
 
@@ -1135,6 +1314,35 @@ func _alinear_con_la_animacion() -> void:
 		PhysicsServer3D.body_set_state(b.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 
 
+## Direccion al puntero en el marco del ESQUELETO ANIMADO, medida desde el
+## hombro FISICO. ZERO si no hay direccion util. :v
+##
+## OJO (medido 2026-12-29): el maestro NO sigue al cuerpo. Restar el hombro
+## del maestro a un punto del mundo da basura tras caminar (3,27 m de
+## desfase). Por eso el vector se mide en MUNDO y solo se le aplica la
+## ROTACION del maestro. :v
+func _dir_puntero(lado: String) -> Vector3:
+	if rig_config == null or animated_skel == null:
+		return Vector3.ZERO
+	var punto := _puntero_punto
+	if Time.get_ticks_msec() / 1000.0 - _puntero_momento > 0.5:
+		punto = _punto_de_mano_por_defecto()
+	var cadena: Dictionary = rig_config.ik_arm_left if lado == "L" \
+		else rig_config.ik_arm_right
+	var raiz := animated_skel.find_bone(StringName(cadena.get("root", &"")))
+	var hombro := global_position
+	if raiz >= 0:
+		hombro = animated_skel.global_transform \
+			* animated_skel.get_bone_global_pose(raiz).origin
+		var cuerpo := _cuerpo_de(raiz)
+		if cuerpo != null:
+			hombro = _posicion_fisica(cuerpo)
+	var d := punto - hombro
+	if d.length() < 0.05:
+		return Vector3.ZERO
+	return (animated_skel.global_transform.basis.inverse() * d).normalized()
+
+
 ## El PUNTERO avisa aqui (duck typing: `root.has_method("update_hand_targets")`).
 ##
 ## El punto es el que decide: con el raton pulsado el brazo se estira hacia
@@ -1295,6 +1503,41 @@ func _desplazar(d: Vector3) -> void:
 
 
 ## === RESOLUCION DE NODOS ===============================================
+## MAESTRO DE POSE sintetico: un `Skeleton3D` con los MISMOS huesos que el
+## esqueleto fisico (nombres, padres, rest y ORDEN) pero SIN malla ni segunda
+## instancia del GLB.
+##
+## Sustituye al nodo `Animated` cuando la escena ya no reproduce clips: la
+## fuente de pose escribe la pose OBJETIVO aqui y el servo lleva los cuerpos
+## fisicos a ella. El contrato se conserva tal cual:
+##   * mismo orden de huesos -> los `bone_id` del fisico valen en el maestro;
+##   * el nodo padre `MaestroPose` lleva el transform de la instancia del
+##     modelo (el giro de 180 en Y), y el `Skeleton3D` queda con local
+##     identidad -> `rotation.y` sigue siendo el yaw LOCAL (ver
+##     `_actualizar_rumbo_del_cuerpo` y `_calibrar_rumbo`). :v
+func _crear_maestro_de_pose() -> Skeleton3D:
+	if physical_skel == null:
+		return null
+	var pose_padre := Node3D.new()
+	pose_padre.name = "MaestroPose"
+	add_child(pose_padre)
+	pose_padre.global_transform = physical_skel.global_transform
+	var sk := Skeleton3D.new()
+	sk.name = "Skeleton3D"
+	pose_padre.add_child(sk)
+	var n := physical_skel.get_bone_count()
+	# 1) todos los huesos (el nombre lo lee `find_bone` y el indice lo usan los
+	#    `bone_id` de los `PhysicalBone3D`, que se copian en el mismo orden).
+	for i in n:
+		sk.add_bone(physical_skel.get_bone_name(i))
+	# 2) jerarquia y rest (despues: un padre puede tener indice mayor).
+	for i in n:
+		sk.set_bone_parent(i, physical_skel.get_bone_parent(i))
+		sk.set_bone_rest(i, physical_skel.get_bone_rest(i))
+	sk.reset_bone_poses()
+	return sk
+
+
 func _buscar_esqueleto(prefijo: String) -> Skeleton3D:
 	var n := get_node_or_null(prefijo)
 	if n == null:
@@ -1324,22 +1567,6 @@ func _resolver_camara() -> void:
 	if cabeza:
 		camera_pivot.set("target_node", cabeza)
 		camera_pivot.set("physical_skel", physical_skel)
-
-
-## Ruta del esqueleto animado DESDE el personaje (para las pistas del
-## AnimationTree: "Animated/metag/Skeleton3D:spine").
-##
-## Es RELATIVA al personaje y no a la escena: el `root_node` del AnimationMixer
-## apunta al personaje, asi que las pistas tienen que ser relativas a el.
-func _ruta_del_esqueleto_animado() -> String:
-	if animated_skel == null:
-		return ""
-	var partes: Array[String] = []
-	var n: Node = animated_skel
-	while n != null and n != self:
-		partes.push_front(n.name)
-		n = n.get_parent()
-	return "/".join(partes)
 
 
 ## Busca los ShapeCast3D de suelo y las Area3D de agarre en los cuerpos.

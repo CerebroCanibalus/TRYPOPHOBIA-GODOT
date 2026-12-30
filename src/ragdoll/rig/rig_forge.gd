@@ -89,6 +89,10 @@ class Options extends RefCounted:
 	## (mano -> antebrazo -> brazo).
 	var ik_arm_left := {}
 	var ik_arm_right := {}
+	## Cadenas IK de las piernas. Si se dejan vacias se deducen de los pies
+	## (pie -> espinilla -> muslo).
+	var ik_leg_left := {}
+	var ik_leg_right := {}
 	## Token de nombre que marca los huesos de brazo y de pierna (para los
 	## filtros del PD de los huesos que no declaran grupo).
 	var arm_name_token := ""
@@ -263,6 +267,22 @@ static func forge(opts: Options) -> Result:
 	else:
 		rig.ik_arm_left = opts.ik_arm_left
 		rig.ik_arm_right = opts.ik_arm_right
+
+	# --- 4b bis) Huesos IK del MODELO (estandar obligatorio) ------------
+	# Ver `docs/ragdoll/ik_en_modelos.md`: cada modelo jugable trae
+	# `IK_Foot.L/R`, `IK_Knee.L/R`, `IK_Hand.L/R`, `IK_Elbow.L/R`. Aqui solo
+	# se DETECTAN (los huesos los pone el modelo); si falta alguno se avisa.
+	rig.ik_bones = _detectar_ik_bones(skel)
+	for k in RagdollRig.IK_REQUERIDOS:
+		if not rig.ik_bones.has(String(k)):
+			res.warnings.append("el modelo no trae el hueso IK '%s' (ver docs/ragdoll/ik_en_modelos.md)" % k)
+	if opts.ik_leg_left.is_empty() or opts.ik_leg_right.is_empty():
+		var deducidas_p := _deducir_cadena_ik(skel, opts.feet)
+		rig.ik_leg_left = opts.ik_leg_left if not opts.ik_leg_left.is_empty() else deducidas_p[0]
+		rig.ik_leg_right = opts.ik_leg_right if not opts.ik_leg_right.is_empty() else deducidas_p[1]
+	else:
+		rig.ik_leg_left = opts.ik_leg_left
+		rig.ik_leg_right = opts.ik_leg_right
 
 	# --- 4c) Mirada de cabeza ------------------------------------------
 	if opts.head_look_bones.size() > 0:
@@ -477,7 +497,37 @@ static func _clips_de(path: String) -> PackedStringArray:
 	return out
 
 
-## Deduce la cadena IK de un brazo: mano -> antebrazo -> brazo.
+## Detecta los huesos IK estandar del modelo (nombre canonico o alias).
+## Devuelve `{ "foot_l": &"IK_Foot.L", ... }`. :v
+static func _detectar_ik_bones(skel: Skeleton3D) -> Dictionary:
+	var out := {}
+	for i in skel.get_bone_count():
+		var n := skel.get_bone_name(i)
+		var k := _slot_ik_de(n)
+		if k != "" and not out.has(k):
+			out[k] = StringName(n)
+	return out
+
+
+## Traduce el nombre de un hueso del modelo al slot IK canonico (o "").
+## Acepta `IK_Foot.L`, `ik_foot_l`, `IK_FootL`... :v
+static func _slot_ik_de(nombre: String) -> String:
+	var norm := nombre.to_lower().replace(".", "").replace("_", "") \
+		.replace("-", "").replace(" ", "")
+	match norm:
+		"ikfootl": return "foot_l"
+		"ikfootr": return "foot_r"
+		"ikkneel": return "knee_l"
+		"ikkneer": return "knee_r"
+		"ikhandl": return "hand_l"
+		"ikhandr": return "hand_r"
+		"ikelbowl": return "elbow_l"
+		"ikelbowr": return "elbow_r"
+		"iklook": return "look"
+	return ""
+
+
+## Deduce la cadena IK de un brazo (o pierna): extremo -> medio -> raiz.
 static func _deducir_cadena_ik(skel: Skeleton3D, manos: Array[StringName]) -> Array:
 	var out: Array = [{}, {}]
 	for lado in 2:

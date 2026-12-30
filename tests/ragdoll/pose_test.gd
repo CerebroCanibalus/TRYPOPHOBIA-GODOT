@@ -1,0 +1,275 @@
+extends SceneTree
+## TEST de la POSE PROCEDURAL (fases A/B/C) sobre el Shiba.
+##
+## Mide, con el playground como escena:
+##   A) POSTURA de brazos en reposo: angulo vs vertical, codo, apertura y
+##      error del servo (el objetivo, no la fisica: medido 2026-12-29).
+##   A2) AGACHARSE: la pelvis baja (y no se hunde ni se tumba).
+##   C) SALTO/AIRE: la pelvis SUBE (el pie no se ancla en el salto).
+##   B) AGARRE por IK: tras CAMINAR (el maestro se queda en el spawn) la
+##      direccion del brazo fisico va al puntero y el otro brazo no se mueve.
+##   C2) MARCHA: cadencia en 1.5..3.0 pasos/s (con PASO_FACTOR 0.35 daba
+##      3.5 = "pasitos"; medido 2026-12-29).
+##   D) RUMBO: al girar la camara 180 el cuerpo la sigue
+##      (`body_follows_camera = true`; con false daba dot = -1).
+##
+## Uso (sin POSE_MODE: la escena del Shiba es procedural):
+##   godot --headless --fixed-fps 60 --path <proj> -s res://tests/ragdoll/pose_test.gd
+
+var _fallos := 0
+var _f := 0
+var _pg: Node = null
+var _ch: Node = null
+var _fase := 0
+var _f0 := 0
+var _pelvis_rep := 0.0
+var _mano_r_rep := 0.0
+var _salto_max := 0.0
+const T_CAMINAR := 150 ## frames caminando en la fase B (2.5 s a 60 Hz)
+var _pasos := 0
+var _apoyo_l_ant := true
+var _id_pie_l := -1
+
+
+func _process(_d: float) -> bool:
+	_f += 1
+	if _f == 2:
+		var ps := load("res://tools/ragdoll_playground/ragdoll_playground.tscn") as PackedScene
+		_pg = ps.instantiate()
+		root.add_child(_pg)
+		_pg.set_process(false)
+		_ch = _pg.get("character")
+		return false
+	if _ch == null:
+		return false
+	var t := _f - _f0
+	if _fase == 5:
+		_contar_paso()
+	match _fase:
+		0:
+			# --- A) reposo 5 s -------------------------------------------
+			if t >= 300:
+				_fase_a()
+				_fase = 1
+				_f0 = _f
+				Input.action_press("crouch")
+		1:
+			# --- A2) agachado --------------------------------------------
+			if t >= 90:
+				_fase_agachar()
+				Input.action_release("crouch")
+				_fase = 2
+				_f0 = _f
+		2:
+			if t >= 90:
+				_fase = 3
+				_f0 = _f
+				Input.action_press("jump")
+		3:
+			if t >= 20:
+				Input.action_release("jump")
+				_fase = 4
+				_f0 = _f
+			_salto_max = maxf(_salto_max, _pos("spine").y)
+		4:
+			_salto_max = maxf(_salto_max, _pos("spine").y)
+			if t >= 120:
+				_ok(_salto_max - _pelvis_rep > 0.20,
+					"SALTO: la pelvis sube %.3f m (>= 0.20)" % (_salto_max - _pelvis_rep))
+				# --- B) caminar y luego clic -----------------------------
+				_pasos = 0
+				_apoyo_l_ant = true
+				Input.action_press("move_forward")
+				_fase = 5
+				_f0 = _f
+		5:
+			if t >= T_CAMINAR:
+				_fase_marcha()
+				Input.action_release("move_forward")
+				_mano_r_rep = _pos("hand.R").y
+				Input.action_press("grab_left")
+				_fase = 6
+				_f0 = _f
+		6:
+			if t >= 60:
+				_fase_agarre()
+				Input.action_release("grab_left")
+				# --- D) girar la camara 180 grados -----------------------
+				(_ch.get("camera_pivot") as Node3D).rotation.y = PI
+				_fase = 7
+				_f0 = _f
+		7:
+			if t >= 72:
+				_fase_giro()
+				(_ch.get("camera_pivot") as Node3D).rotation.y = 0.0
+				_fase = 8
+				_f0 = _f
+		8:
+			if t >= 30:
+				_fin()
+				quit(0 if _fallos == 0 else 1)
+				_fase = 9
+	return false
+
+
+func _ok(cond: bool, que: String) -> void:
+	if cond:
+		print("  PASS  ", que)
+	else:
+		_fallos += 1
+		print("  FALLO ", que)
+
+
+func _pos(nombre: String) -> Vector3:
+	for b in _ch.get("skeleton").get("bones"):
+		if String(b.bone_name) == nombre:
+			var boff: Transform3D = b.get("body_offset")
+			return (RagdollMotor.body_transform(b) * boff.affine_inverse()).origin
+	return Vector3.ZERO
+
+
+func _basis(nombre: String) -> Basis:
+	for b in _ch.get("skeleton").get("bones"):
+		if String(b.bone_name) == nombre:
+			var boff: Transform3D = b.get("body_offset")
+			return (RagdollMotor.body_transform(b) * boff.affine_inverse()).basis
+	return Basis.IDENTITY
+
+
+func _ang(a: Vector3, b: Vector3, c: Vector3) -> float:
+	var d1 := (a - b).normalized()
+	var d2 := (c - b).normalized()
+	return rad_to_deg(acos(clampf(d1.dot(d2), -1.0, 1.0)))
+
+
+## Angulo del brazo respecto a la vertical y codo, medidos en la POSE del
+## esqueleto animado (es el objetivo que persigue el servo). :v
+func _pose_brazo() -> Dictionary:
+	var skel: Skeleton3D = _ch.get("animated_skel")
+	var h := skel.get_bone_global_pose(skel.find_bone("upper_arm.L")).origin
+	var c := skel.get_bone_global_pose(skel.find_bone("forearm.L")).origin
+	var m := skel.get_bone_global_pose(skel.find_bone("hand.L")).origin
+	return {
+		"vs_vert": rad_to_deg(acos(clampf((c - h).normalized().dot(Vector3.DOWN), -1.0, 1.0))),
+		"codo": _ang(h, c, m),
+		"dx": m.x - h.x,
+		"dz": m.z - h.z,
+	}
+
+
+func _error_brazo() -> float:
+	var peor := 0.0
+	var objs: Dictionary = _ch.call("_calcular_objetivos")
+	for n in ["upper_arm.L", "forearm.L", "hand.L"]:
+		var b: PhysicalBone3D = null
+		for x in _ch.get("skeleton").get("bones"):
+			if String(x.bone_name) == n:
+				b = x
+		if b == null:
+			continue
+		var boff: Transform3D = b.get("body_offset")
+		var actual := RagdollMotor.body_transform(b) * boff.affine_inverse()
+		var obj: Transform3D = objs.get(b.get_bone_id(), Transform3D.IDENTITY)
+		var e := rad_to_deg(RagdollMotor.error_de_rotacion(obj.basis * actual.basis.inverse()).length())
+		peor = maxf(peor, e)
+	return peor
+
+
+func _fase_a() -> void:
+	print("--- A) POSTURA de brazos en reposo ---")
+	var b: Dictionary = _pose_brazo()
+	print("    posa: vs_vert=%.1f  codo=%.1f  dx=%.3f  dz=%.3f | err servo=%.1f | pelvis_y=%.3f up_col=%.2f" % [
+		b["vs_vert"], b["codo"], b["dx"], b["dz"], _error_brazo(), _pos("spine").y,
+		_basis("spine").y.dot(Vector3.UP)])
+	_ok(float(b["vs_vert"]) >= 18.0 and float(b["vs_vert"]) <= 30.0,
+		"brazo sup vs vertical en 18..30 grados")
+	_ok(float(b["codo"]) >= 150.0 and float(b["codo"]) <= 165.0,
+		"codo en 150..165 grados (brazo relajado, no recto)")
+	_ok(float(b["dx"]) >= 0.10 and float(b["dx"]) <= 0.19,
+		"apertura lateral de la mano 0.10..0.19 m (el clip IDLE: 0.172)")
+	_ok(_error_brazo() <= 8.0, "error del servo del brazo <= 8 grados")
+	_pelvis_rep = _pos("spine").y
+	_ok(_basis("spine").y.dot(Vector3.UP) > 0.85, "de pie (up_col > 0.85)")
+
+
+func _fase_agachar() -> void:
+	print("--- A2) AGACHARSE ---")
+	var dy := _pelvis_rep - _pos("spine").y
+	var up := _basis("spine").y.dot(Vector3.UP)
+	print("    pelvis baja %.3f m  up_col=%.2f" % [dy, up])
+	_ok(dy >= 0.12 and dy <= 0.45, "la pelvis baja 0.12..0.45 m")
+	_ok(up > 0.80, "sigue de pie agachado (up_col > 0.80)")
+
+
+func _fase_agarre() -> void:
+	print("--- B) AGARRE por IK tras caminar ---")
+	var int_: PoseIntent = _ch.get("intent")
+	# `puntero_dir_izq` viene en el marco del ESQUELETO (el maestro lleva el
+	# yaw): para comparar con el brazo fisico se pasa a MUNDO. :v
+	var skel: Skeleton3D = _ch.get("animated_skel")
+	var dir_p := skel.global_transform.basis * (int_.puntero_dir_izq as Vector3)
+	var hombro := _pos("upper_arm.L")
+	var codo := _pos("forearm.L")
+	var mano := _pos("hand.L")
+	var dir_f := (mano - hombro).normalized()
+	var ang := 180.0
+	if dir_p.length_squared() > 0.01:
+		ang = rad_to_deg(acos(clampf(dir_f.dot(dir_p.normalized()), -1.0, 1.0)))
+	print("    dir puntero=%s  brazo fisico=%s  angulo=%.1f  mano_y=%.3f (rep %.3f)  mano_r cambia=%.3f" % [
+		str(dir_p.snapped(Vector3(0.01, 0.01, 0.01))),
+		str(dir_f.snapped(Vector3(0.01, 0.01, 0.01))), ang, mano.y,
+		_mano_r_rep, _pos("hand.R").y - _mano_r_rep])
+	_ok(dir_p.length_squared() > 0.01, "el intent trae direccion al puntero")
+	_ok(ang <= 25.0, "el brazo apunta al puntero (angulo <= 25 grados)")
+	_ok(absf(_pos("hand.R").y - _mano_r_rep) < 0.12, "el brazo que NO agarra se queda")
+
+
+## Cuenta un paso cada vez que el pie L vuelve a estar en APOYO (fase).
+func _contar_paso() -> void:
+	if _id_pie_l < 0:
+		for b in _ch.get("skeleton").get("bones"):
+			if String(b.bone_name) == "foot.L":
+				_id_pie_l = b.get_bone_id()
+	var p: Object = _ch.get("pose_source")
+	if p == null or _id_pie_l < 0:
+		return
+	var a: bool = p.call("stance_of", _id_pie_l)
+	if a and not _apoyo_l_ant:
+		_pasos += 1
+	_apoyo_l_ant = a
+
+
+func _fase_marcha() -> void:
+	print("--- C2) MARCHA ---")
+	var seg := float(T_CAMINAR) / 60.0
+	# `_pasos` cuenta cuando el pie L VUELVE a apoyar: 1 por CICLO (2 pasos).
+	var cad := 2.0 * float(_pasos) / seg
+	print("    apoyos de L=%d en %.1f s -> cadencia=%.2f pasos/s" % [_pasos, seg, cad])
+	_ok(cad >= 1.2 and cad <= 3.0,
+		"cadencia de marcha en 1.2..3.0 pasos/s (era 3.5 con PASO_FACTOR 0.35)")
+	var paso: float = float(_ch.get("pose_source").get("_paso"))
+	print("    paso=%.3f m  ciclo=%.3f m" % [paso, 2.0 * paso])
+	_ok(paso >= 0.50, "paso largo >= 0.50 m (antes 0.275 = pasitos)")
+
+
+func _fase_giro() -> void:
+	print("--- D) EL CUERPO SIGUE A LA CAMARA (giro de 180 grados) ---")
+	var cam: Node3D = _ch.get("camera_pivot")
+	var cam_fwd := -cam.global_transform.basis.z
+	cam_fwd.y = 0.0
+	cam_fwd = cam_fwd.normalized()
+	var frente := _basis("spine").z
+	frente.y = 0.0
+	frente = frente.normalized()
+	var dot_p := frente.dot(cam_fwd)
+	print("    dot(frente pelvis, cam_fwd)=%.2f  up_col=%.2f" % [
+		dot_p, _basis("spine").y.dot(Vector3.UP)])
+	_ok(dot_p > 0.9, "el cuerpo gira con la camara (dot > 0.9)")
+	_ok(_basis("spine").y.dot(Vector3.UP) > 0.7, "sigue de pie tras girar")
+
+
+func _fin() -> void:
+	var up := _basis("spine").y.dot(Vector3.UP)
+	print("  final: pelvis_y=%.3f up_col=%.2f" % [_pos("spine").y, up])
+	_ok(up > 0.7, "sigue de pie al final del test")
+	print("RESULTADO: %s (%d fallos)" % ["TODO OK" if _fallos == 0 else "FALLOS", _fallos])

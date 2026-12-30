@@ -1,0 +1,563 @@
+﻿extends PoseSource
+class_name PoseSourceProcedural
+## GENERADOR DE POSE PROCEDURAL: la pose sale del CODIGO.
+##
+## No hay clips: cada tick se parte del REPOSO del esqueleto, se colocan los
+## huesos IK del modelo (`IK_Foot`, `IK_Knee`, `IK_Hand`, `IK_Elbow`) segun
+## el estado del jugador y el `ResolverIK` escribe las rotaciones de las
+## cadenas (piernas y brazos). Ver `docs/ragdoll/animacion_procedural.md`.
+##
+## CAPAS:
+##   * Postura base  â€” respiracion, claviculas y brazos por ANGULOS (no por un
+##                     punto al limite del alcance: medido 2026-12-29).
+##   * Marcha        â€” fase por DESPLAZAMIENTO, apoyo explicito (`stance_of`),
+##                     arco de vuelo, balanceo frontal + sway lateral de brazos,
+##                     contragiro y balanceo lateral del pecho.
+##   * Aire          â€” piernas recogidas al subir, brazos mas abiertos.
+##   * Agacharse     â€” la cadera fisica baja (`intent.agachar_bajada`): la pose
+##                     sube los objetivos de pie (rodillas dobladas) e inclina
+##                     el pecho.
+##   * Nado          â€” el cuerpo se tumba (`giro`), brazada y pataleo alternos.
+##   * Sprint        â€” zancada/balanceo mayores e inclinacion adelante.
+##   * Golpe         â€” offset de torso/brazos que decae.
+##   * Agarre        â€” `IK_Hand` al puntero (direccion ya en espacio esqueleto,
+##                     `intent.puntero_dir_*`), sustituye al estiron por servo.
+##   * ResolverIK    â€” piernas y brazos con objetivo + polo.
+##
+## LO QUE NO HACE: secundarios (dedos/cola/orejas; quedan en reposo) y la
+## micro-red morfologica (P4).
+##
+## Contrato: escribe SOLO `set_bone_pose_*` del esqueleto ANIMADO; no toca
+## cuerpos fisicos, joints, `body_offset` ni `RagdollMotor`. :v
+
+## Zancada (paso) como fraccion del largo de pierna del rig.
+##
+## OJO (medido 2026-12-29): con 0.35 el paso era de 0.275 m y a 0.96 m/s salian
+## 3.5 pasos/s ("pasitos"). 0.60 da 0.472 m y ~2.0 pasos/s (cadencia humana).
+const PASO_FACTOR := 0.80
+## Fraccion del ciclo en que el pie esta APOYADO (duty factor).
+const DUTY := 0.6
+## Altura del arco de vuelo como fraccion del largo de pierna.
+const ALTURA_PASO_FACTOR := 0.13
+## Suavizado del peso de marcha (s): arrancar/parar no da tiron.
+const TAU_MARCHA := 0.18
+## Por debajo de esta rapidez horizontal no se camina (m/s).
+const UMBRAL_VELOCIDAD := 0.12
+## Peso de marcha a partir del cual el apoyo es por FASE (si no, los dos pies).
+const UMBRAL_APOYO := 0.5
+## Frecuencia de la respiracion en reposo (Hz).
+const RESP_HZ := 0.25
+## Grados de respiracion (pecho) en reposo.
+const RESP_GRADOS := 0.8
+
+## --- PIE (orientacion de la PLANTA; grados, + = puntera abajo) -------------
+## El `ResolverIK` solo orienta thigh y shin: el hueso del pie (`foot.L/R`,
+## el extremo de la cadena) se quedaba con la rotacion de REPOSO respecto a
+## la espinilla. Al doblarse la rodilla en el vuelo el pie apuntaba para
+## atras y el servo tenia que girarlo hasta 148,9 grados (medido en el
+## playground 2026-12-30). Ahora se le da una orientacion GLOBAL en el marco
+## del esqueleto: planta plana en apoyo, puntera abajo al despegar y
+## dorsiflexion justo antes de apoyar. :v
+## Puntera abajo en la MITAD del vuelo (el maximo del balanceo del pie).
+## El pitch ARRANCA en 0 al despegar y TERMINA en `PIE_PITCH_ANTES` al apoyar:
+## empezar en 26 hacia un SALTO de 26 grados en el objetivo justo al levantar
+## el pie (medido 2026-12-30). :v
+const PIE_PITCH_VUELO := 26.0
+## Puntera arriba justo antes de apoyar (s = 1 del vuelo).
+const PIE_PITCH_ANTES := -6.0
+## Puntera abajo en el aire (salto/caida).
+const PIE_PITCH_AIRE := 14.0
+
+## --- BRAZOS: postura por ANGULOS (grados, marco del personaje) -----------
+## Abduccion del brazo superior: separa el codo del costado. Medido: el clip
+## IDLE lo dejaba a 28 grados de la vertical; 24 da la misma silueta.
+const BRAZO_ABD := 24.0
+## Antepulsion del hombro: el brazo va ligeramente adelantado.
+const BRAZO_FLEX := 5.0
+## Flexion extra del antebrazo (grados): un brazo relajado NO va recto (el
+## anterior iba al 94 % del alcance y se veia "muerto": medido 2026-12-29).
+const BRAZO_CODO := 15.0
+## Cuanto CIERRA el antebrazo hacia la vertical respecto del brazo (grados):
+## el brazo cuelga abierto y el antebrazo vuelve casi recto (el clip IDLE
+## tenia 28 grados de brazo y el antebrazo a 7).
+const BRAZO_CIERRE := 15.0
+## Amplitud del balanceo frontal al andar (grados de hombro).
+const BRAZO_SWING := 13.0
+## Balanceo LATERAL (grados de abduccion) al andar.
+const BRAZO_SWAY := 3.0
+## Depresion de la clavicula: que el hombro acompanie al brazo caido sin
+## quedar en la T-pose del reposo.
+const CLAVICULA_DEPRESION := 3.0
+## Proyeccion de la clavicula hacia adelante (grados).
+const CLAVICULA_PROTRACCION := 5.0
+
+## --- TORSO ----------------------------------------------------------------
+## Contragiro del pecho al andar (grados).
+const TORSO_YAW := 3.0
+## Balanceo lateral del pecho al andar (grados).
+const TORSO_ROLL := 2.0
+## Inclinacion adelante al sprintar (grados).
+const TORSO_SPRINT := 5.0
+## Inclinacion adelante agachado (grados).
+const TORSO_AGACHAR := 16.0
+## Inclinacion ATRAS al recibir un golpe (grados).
+const TORSO_GOLPE := 18.0
+
+## --- AIRE / NADO / GOLPE --------------------------------------------------
+## Recogida de piernas al subir en el salto (fraccion del largo de pierna).
+const AIRE_RECOGER := 0.12
+## Abduccion extra de brazos en el aire (grados).
+const AIRE_BRAZO_ABD := 10.0
+## Tumbado del cuerpo al nadar (grados desde la vertical).
+const NADO_TUMBO := 70.0
+## Frecuencia de la brazada (Hz).
+const NADO_BRAZADA_HZ := 0.7
+## Frecuencia del pataleo (Hz).
+const NADO_PATALEO_HZ := 1.4
+## Amplitud del pataleo (fraccion del largo de pierna).
+const NADO_PATALEO := 0.07
+
+var _resolver: ResolverIK
+var _rest_local: Array[Transform3D] = []
+var _id_pecho := -1
+var _id_pelvis := -1
+var _pivote_pelvis := Vector3.ZERO
+
+## Lado ("L"/"R") -> datos de la pierna.
+var _piernas := {}
+## Lado ("L"/"R") -> datos del brazo.
+var _brazos := {}
+## id de hueso IK -> inversa de la transformada GLOBAL de reposo de su padre.
+var _inv_padre_ik := {}
+
+var _largo_pierna := 0.786
+var _largo_brazo := 0.589
+var _paso := 0.275
+var _altura_paso := 0.086
+
+var _phi := 0.0
+var _w_marcha := 0.0
+var _w_aire := 0.0
+var _w_agachar := 0.0
+var _w_sprint := 0.0
+var _w_nado := 0.0
+var _golpe := 0.0
+var _apoyo := {"L": true, "R": true}
+var _t := 0.0
+var _listo := false
+var _avisado_ik := false
+
+
+func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) -> void:
+	rig = p_rig
+	animated_skel = p_animated_skel
+	root_node = p_root_node
+	_listo = false
+	_phi = 0.0
+	_w_marcha = 0.0
+	_w_aire = 0.0
+	_w_agachar = 0.0
+	_w_sprint = 0.0
+	_w_nado = 0.0
+	_golpe = 0.0
+	_t = 0.0
+	_piernas.clear()
+	_brazos.clear()
+	_inv_padre_ik.clear()
+	_rest_local.clear()
+	if rig == null or animated_skel == null:
+		return
+	var n := animated_skel.get_bone_count()
+	for i in n:
+		_rest_local.append(animated_skel.get_bone_rest(i))
+	_id_pelvis = animated_skel.find_bone(rig.body_bone_name)
+	if _id_pelvis >= 0:
+		_pivote_pelvis = animated_skel.get_bone_global_rest(_id_pelvis).origin
+	_id_pecho = _hueso_pecho()
+	_resolver = ResolverIK.new()
+	_resolver.setup(animated_skel, rig)
+	if _resolver.cadenas.is_empty() and not _avisado_ik:
+		_avisado_ik = true
+		push_warning("[PoseSourceProcedural] el rig no trae huesos IK: la pose saldra en reposo (T-pose)")
+	for lado in ["L", "R"]:
+		var lc := String(lado).to_lower()
+		# --- pierna ------------------------------------------------------
+		var dp: Dictionary = rig.ik_leg_left if lado == "L" else rig.ik_leg_right
+		var pierna := {
+			"raiz": animated_skel.find_bone(StringName(dp.get("root", &""))),
+			"medio": animated_skel.find_bone(StringName(dp.get("mid", &""))),
+			"extremo": animated_skel.find_bone(StringName(dp.get("end", &""))),
+			"ik_foot": animated_skel.find_bone(rig.ik_bone("foot_" + lc)),
+			"ik_knee": animated_skel.find_bone(rig.ik_bone("knee_" + lc)),
+		}
+		if int(pierna["raiz"]) >= 0 and int(pierna["medio"]) >= 0 \
+				and int(pierna["extremo"]) >= 0:
+			var r := animated_skel.get_bone_global_rest(int(pierna["raiz"])).origin
+			var m := animated_skel.get_bone_global_rest(int(pierna["medio"])).origin
+			var e := animated_skel.get_bone_global_rest(int(pierna["extremo"])).origin
+			pierna["rest_cadera"] = r
+			pierna["rest_pie"] = e
+			pierna["l1"] = r.distance_to(m)
+			pierna["l2"] = m.distance_to(e)
+			pierna["largo"] = r.distance_to(m) + m.distance_to(e)
+			_largo_pierna = float(pierna["largo"])
+			_piernas[lado] = pierna
+			_registrar_ik(int(pierna["ik_foot"]))
+			_registrar_ik(int(pierna["ik_knee"]))
+		# --- brazo -------------------------------------------------------
+		var db: Dictionary = rig.ik_arm_left if lado == "L" else rig.ik_arm_right
+		var brazo := {
+			"raiz": animated_skel.find_bone(StringName(db.get("root", &""))),
+			"medio": animated_skel.find_bone(StringName(db.get("mid", &""))),
+			"extremo": animated_skel.find_bone(StringName(db.get("end", &""))),
+			"ik_hand": animated_skel.find_bone(rig.ik_bone("hand_" + lc)),
+			"ik_elbow": animated_skel.find_bone(rig.ik_bone("elbow_" + lc)),
+		}
+		if int(brazo["raiz"]) >= 0 and int(brazo["medio"]) >= 0 \
+				and int(brazo["extremo"]) >= 0:
+			var hr := animated_skel.get_bone_global_rest(int(brazo["raiz"])).origin
+			var hm := animated_skel.get_bone_global_rest(int(brazo["medio"])).origin
+			var he := animated_skel.get_bone_global_rest(int(brazo["extremo"])).origin
+			brazo["rest_hombro"] = hr
+			brazo["l1"] = hr.distance_to(hm)
+			brazo["l2"] = hm.distance_to(he)
+			brazo["largo"] = hr.distance_to(hm) + hm.distance_to(he)
+			brazo["signo"] = 1.0 if hr.x >= 0.0 else -1.0
+			# La clavicula es el padre del hombro SI no es ya un hueso de la
+			# columna (si el modelo no tiene clavicula, el padre es el pecho y
+			# rotarlo ahi seria doblar el torso entero).
+			var clav := animated_skel.get_bone_parent(int(brazo["raiz"]))
+			if clav >= 0 and rig.group_of(animated_skel.get_bone_name(clav)) == "column":
+				clav = -1
+			brazo["clavicula"] = clav
+			_largo_brazo = float(brazo["largo"])
+			_brazos[lado] = brazo
+			_registrar_ik(int(brazo["ik_hand"]))
+			_registrar_ik(int(brazo["ik_elbow"]))
+	_paso = PASO_FACTOR * _largo_pierna
+	_altura_paso = ALTURA_PASO_FACTOR * _largo_pierna
+
+
+## El pecho es el primer ANCESTRO del hombro que es de la columna (`group_of`
+## "column"). Antes se tomaba el padre directo del hombro, que en el Shiba es
+## la CLAVICULA `shoulder.L`: la respiracion iba a la clavicula y el pecho no
+## se movia (medido 2026-12-29). :v
+func _hueso_pecho() -> int:
+	if rig == null or animated_skel == null:
+		return -1
+	var db: Dictionary = rig.ik_arm_left
+	var hr := animated_skel.find_bone(StringName(db.get("root", &"")))
+	if hr < 0:
+		return -1
+	var p := animated_skel.get_bone_parent(hr)
+	while p >= 0:
+		if rig.group_of(animated_skel.get_bone_name(p)) == "column":
+			return p
+		p = animated_skel.get_bone_parent(p)
+	return -1
+
+
+func _registrar_ik(bone_id: int) -> void:
+	if bone_id < 0 or _inv_padre_ik.has(bone_id):
+		return
+	var padre := animated_skel.get_bone_parent(bone_id)
+	var g := Transform3D.IDENTITY
+	if padre >= 0:
+		g = animated_skel.get_bone_global_rest(padre)
+	_inv_padre_ik[bone_id] = g.affine_inverse()
+
+
+## escribe la posicion (en espacio del esqueleto) de un hueso IK. :v
+func _poner_ik(bone_id: int, pos_skel: Vector3) -> void:
+	if bone_id < 0 or animated_skel == null:
+		return
+	var inv: Transform3D = _inv_padre_ik.get(bone_id, Transform3D.IDENTITY)
+	animated_skel.set_bone_pose_position(bone_id, inv * pos_skel)
+
+
+## Aplica una rotacion `R` (en el marco de REPOSO del esqueleto: X lateral,
+## Y arriba, Z adelante) al hueso `id`, escribiendo la rotacion local. :v
+func _rotar_en_global(id: int, R: Basis) -> void:
+	if id < 0 or animated_skel == null:
+		return
+	var g_hijo := animated_skel.get_bone_global_rest(id).basis
+	var padre := animated_skel.get_bone_parent(id)
+	var g_padre := Basis.IDENTITY
+	if padre >= 0:
+		g_padre = animated_skel.get_bone_global_rest(padre).basis
+	var local := g_padre.inverse() * R * g_hijo
+	animated_skel.set_bone_pose_rotation(id, local.get_rotation_quaternion())
+
+
+## Direccion de un segmento de brazo a partir de dos angulos (grados):
+## `abd` = abduccion respecto a la vertical (hacia el lado `signo`),
+## `flex` = antepulsion (hacia +Z delante). Devuelve el vector unitario. :v
+func _dir_brazo(signo: float, abd: float, flex: float) -> Vector3:
+	var b_abd := Basis(Vector3(0.0, 0.0, 1.0), signo * deg_to_rad(abd))
+	var b_flex := Basis(Vector3(1.0, 0.0, 0.0), -deg_to_rad(flex))
+	return (b_flex * b_abd * Vector3.DOWN).normalized()
+
+
+## Gira un punto de reposo respecto a la pelvis (tumbado del nado). :v
+func _girar(p: Vector3, giro: Basis, pivote: Vector3) -> Vector3:
+	if giro == Basis.IDENTITY:
+		return p
+	return pivote + giro * (p - pivote)
+
+
+## Devuelve TODO el esqueleto a su reposo (para no arrastrar rotaciones del
+## tick anterior). :v
+func _reset_pose() -> void:
+	var n := mini(_rest_local.size(), animated_skel.get_bone_count())
+	for i in n:
+		var t := _rest_local[i]
+		animated_skel.set_bone_pose_position(i, t.origin)
+		animated_skel.set_bone_pose_rotation(i, t.basis.get_rotation_quaternion())
+
+
+func _ciclo_dist() -> float:
+	return 2.0 * _paso
+
+
+func update(delta: float, intent: PoseIntent) -> void:
+	if animated_skel == null or rig == null or intent == null:
+		return
+	_t += delta
+	_reset_pose()
+
+	# --- pesos de estado (suavizados) --------------------------------------
+	var a := 1.0 - exp(-delta / maxf(TAU_MARCHA, 0.001))
+	_w_aire = lerpf(_w_aire, 1.0 if (not intent.en_suelo and not intent.en_agua) else 0.0, a)
+	_w_nado = lerpf(_w_nado, 1.0 if intent.en_agua else 0.0, a)
+	_w_agachar = lerpf(_w_agachar,
+		1.0 if (intent.agachado and intent.en_suelo) else 0.0, a)
+	_w_sprint = lerpf(_w_sprint,
+		1.0 if (intent.esprintando and intent.en_suelo) else 0.0, a)
+	_golpe = maxf(0.0, _golpe - delta * 2.5)
+	if intent.golpe_fuerza > _golpe:
+		_golpe = clampf(intent.golpe_fuerza, 0.0, 1.0)
+
+	# --- velocidad de marcha (en el marco del esqueleto) -----------------
+	var vel_esq: Vector3 = animated_skel.global_transform.basis.inverse() * intent.velocidad
+	vel_esq.y = 0.0
+	var rapidez := maxf(vel_esq.length(), intent.rapidez)
+	var dir_marcha := Vector3.ZERO
+	if vel_esq.length() > 0.05:
+		dir_marcha = vel_esq.normalized()
+	elif intent.dir_movimiento.length_squared() > 0.001:
+		var d2: Vector3 = animated_skel.global_transform.basis.inverse() * intent.dir_movimiento
+		d2.y = 0.0
+		if d2.length() > 0.05:
+			dir_marcha = d2.normalized()
+
+	# --- fase: AVANZA CON EL DESPLAZAMIENTO, no con el tiempo -----------
+	var quiere_marchar := intent.en_suelo and not intent.en_agua \
+		and rapidez > UMBRAL_VELOCIDAD
+	_w_marcha = lerpf(_w_marcha, 1.0 if quiere_marchar else 0.0, a)
+	var paso_actual := _paso * (1.0 + 0.25 * _w_sprint)
+	if quiere_marchar:
+		_phi = fposmod(_phi + rapidez * delta / maxf(2.0 * paso_actual, 0.01), 1.0)
+
+	# --- apoyo explicito de cada pie --------------------------------------
+	for lado in ["L", "R"]:
+		var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
+		var en_apoyo := true
+		if quiere_marchar and _w_marcha > UMBRAL_APOYO:
+			en_apoyo = p < DUTY
+		# En SALTO no hay apoyo: si se anclara el pie al suelo, el teleport del
+		# salto subiria el cuerpo con los pies clavados (medido 2026-12-29:
+		# la pelvis solo subia 0,03 m a los 20 frames). :v
+		_apoyo[lado] = en_apoyo and intent.en_suelo and not intent.en_agua \
+			and not intent.en_salto
+
+	# --- giro del cuerpo (nado): la pelvis tumba todo el esqueleto --------
+	var giro := Basis.IDENTITY
+	if _w_nado > 0.001:
+		giro = Basis(Vector3.RIGHT, deg_to_rad(NADO_TUMBO * _w_nado))
+		_rotar_en_global(_id_pelvis, giro)
+
+	# --- claviculas: acompanan al brazo caido (no T-pose) ------------------
+	for lado in ["L", "R"]:
+		var dat_c: Dictionary = _brazos.get(lado, {})
+		if dat_c.is_empty():
+			continue
+		var clav: int = int(dat_c.get("clavicula", -1))
+		if clav < 0:
+			continue
+		var signo_c: float = dat_c["signo"]
+		var dep := deg_to_rad(CLAVICULA_DEPRESION + 4.0 * _w_agachar)
+		var prot := deg_to_rad(CLAVICULA_PROTRACCION)
+		var r_clav := Basis(Vector3.UP, -signo_c * prot) \
+			* Basis(Vector3(0.0, 0.0, 1.0), -signo_c * dep)
+		_rotar_en_global(clav, r_clav)
+	animated_skel.force_update_all_bone_transforms()
+
+	# --- piernas: IK_Foot (objetivo) e IK_Knee (polo) ---------------------
+	for lado in ["L", "R"]:
+		var dat: Dictionary = _piernas.get(lado, {})
+		if dat.is_empty() or int(dat.get("ik_foot", -1)) < 0:
+			continue
+		var cadera: Vector3 = _girar(dat["rest_cadera"], giro, _pivote_pelvis)
+		var rest_pie: Vector3 = _girar(dat["rest_pie"], giro, _pivote_pelvis)
+		var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
+		var despl := Vector3.ZERO
+		var altura := 0.0
+		if _w_marcha > 0.0 and dir_marcha != Vector3.ZERO:
+			var media := DUTY * paso_actual
+			if p < DUTY:
+				var u := p / DUTY
+				despl = dir_marcha * (media * (1.0 - 2.0 * u))
+			else:
+				var s := (p - DUTY) / (1.0 - DUTY)
+				despl = dir_marcha * (media * (2.0 * s - 1.0))
+				altura = _altura_paso * sin(PI * s)
+			despl = giro * (despl * _w_marcha)
+			altura *= _w_marcha
+		var objetivo := rest_pie + despl + giro * Vector3.UP * altura
+		# AIRE: piernas recogidas al subir (el pie no apoya).
+		if _w_aire > 0.001:
+			var sub := clampf(intent.velocidad_vertical / 3.0, 0.0, 1.0) * _w_aire
+			objetivo += giro * Vector3.UP * (AIRE_RECOGER * _largo_pierna * sub)
+		# CAIDA DE LA PELVIS (marcha, agacharse, aterrizar): el objetivo del
+		# pie SUBE en la pose lo mismo que la pelvis fisica ha bajado
+		# respecto al rest. El IK resuelve con la cadera en su rest (0.922):
+		# subir el pie equivale a bajar la cadera -> la rodilla dobla lo
+		# justo y el pie objetivo queda a su altura real (el maestro NO se
+		# mueve; `_objetivo_de_pie_en_cuerpo` compensa la pelvis). Sin esto,
+		# caminando la pelvis baja ~0.07-0.09 m y la pierna queda bloqueada
+		# estirada: el pie se arrastra por el suelo (medido 2026-12-30). :v
+		if not intent.en_agua:
+			objetivo += Vector3.UP * clampf(intent.caida_pelvis, -0.10, 0.40)
+		# NADO: pataleo alterno.
+		if _w_nado > 0.001:
+			var pata := sin(TAU * _t * NADO_PATALEO_HZ + (PI if lado == "R" else 0.0))
+			objetivo += giro * Vector3(0.0, 0.0, -1.0) \
+				* (NADO_PATALEO * _largo_pierna * pata * _w_nado)
+		_poner_ik(int(dat["ik_foot"]), objetivo)
+		# polo de rodilla: delante (+Z del modelo) de la rodilla nominal
+		var rodilla := cadera + (objetivo - cadera) * 0.5
+		var polo := rodilla + giro * Vector3(0.0, 0.0, 0.9 * float(dat["l1"]))
+		_poner_ik(int(dat["ik_knee"]), polo)
+
+	# --- brazos: postura por ANGULOS + IK_Hand/IK_Elbow -------------------
+	var cos_fase := cos(TAU * _phi)
+	for lado in ["L", "R"]:
+		var dat: Dictionary = _brazos.get(lado, {})
+		if dat.is_empty() or int(dat.get("ik_hand", -1)) < 0:
+			continue
+		var signo: float = dat["signo"]
+		var l1: float = dat["l1"]
+		var l2: float = dat["l2"]
+		var largo: float = dat["largo"]
+		var hombro: Vector3 = animated_skel.get_bone_global_pose(int(dat["raiz"])).origin
+		var sway := sin(TAU * _phi + (0.0 if lado == "L" else PI)) * BRAZO_SWAY * _w_marcha
+		var abd := BRAZO_ABD + sway + AIRE_BRAZO_ABD * _w_aire
+		var flex := BRAZO_FLEX \
+			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _w_marcha
+		var codo := BRAZO_CODO
+		if _w_agachar > 0.001:
+			flex += 8.0 * _w_agachar
+		if _w_nado > 0.001:
+			var brazada := sin(TAU * _t * NADO_BRAZADA_HZ + (PI if lado == "R" else 0.0))
+			flex += (30.0 + 25.0 * brazada) * _w_nado
+			codo += (25.0 + 20.0 * brazada) * _w_nado
+		if _golpe > 0.001:
+			abd += 18.0 * _golpe
+			flex -= 20.0 * _golpe
+		var dir_sup: Vector3 = giro * _dir_brazo(signo, abd, flex)
+		var dir_ant: Vector3 = giro \
+			* _dir_brazo(signo, abd - BRAZO_CIERRE, flex + codo)
+		var punto_codo := hombro + dir_sup * l1
+		var mano := punto_codo + dir_ant * l2
+		# AGARRE: el brazo que agarra apunta al PUNTERO. La direccion llega ya
+		# en el marco del esqueleto (`intent.puntero_dir_*`): el maestro no
+		# sigue al cuerpo, asi que la direccion se mide en MUNDO desde el
+		# hombro FISICO y solo se le aplica la ROTACION del maestro.
+		var agarra := intent.agarre_izq if lado == "L" else intent.agarre_der
+		var dir_p: Vector3 = intent.puntero_dir_izq if lado == "L" else intent.puntero_dir_der
+		if agarra and dir_p.length_squared() > 0.01:
+			mano = hombro + dir_p.normalized() * (0.95 * largo)
+		_poner_ik(int(dat["ik_hand"]), mano)
+		var polo := punto_codo + giro \
+			* Vector3(signo * 0.30, 0.0, -0.90).normalized() * l1
+		_poner_ik(int(dat["ik_elbow"]), polo)
+
+	# --- pecho: respiracion + inclinacion + contragiro/balanceo ----------
+	if _id_pecho >= 0:
+		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
+		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
+			- TORSO_GOLPE * _golpe)
+		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
+		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
+		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
+			* Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3.RIGHT, resp)
+		_rotar_en_global(_id_pecho, r_pecho)
+
+	# --- resolver cadenas --------------------------------------------------
+	animated_skel.force_update_all_bone_transforms()
+	_resolver.resolver_todo()
+	# OJO: el pie va DESPUES de resolver (necesita el basis ya movido de la
+	# espinilla, que es su padre). :v
+	_orientar_pies(giro)
+	_listo = true
+
+
+## Orientacion de la PLANTA de cada pie en el marco del esqueleto.
+##
+## En APOYO la planta va plana (el `basis` de reposo del hueso). En el VUELO
+## va girada segun la fase: puntera abajo al despegar (`PIE_PITCH_ATRAS`) y
+## dorsiflexion antes de apoyar (`PIE_PITCH_ANTES`). En el aire puro, un
+## poco de puntera (`PIE_PITCH_AIRE`). `giro` es el tumbado del nado. :v
+func _orientar_pies(giro: Basis) -> void:
+	animated_skel.force_update_all_bone_transforms()
+	for lado in ["L", "R"]:
+		var dat: Dictionary = _piernas.get(lado, {})
+		if dat.is_empty():
+			continue
+		var pie := int(dat.get("extremo", -1))
+		if pie < 0:
+			continue
+		var pitch := PIE_PITCH_AIRE * _w_aire
+		if _w_marcha > 0.001:
+			var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
+			var pitch_m := 0.0
+			if p >= DUTY:
+				# s = 0 al despegar, 1 al apoyar. Curve CONTINUA en los dos
+				# extremos: 0 -> PIE_PITCH_VUELO (s=0.5) -> PIE_PITCH_ANTES.
+				var s := (p - DUTY) / (1.0 - DUTY)
+				if s < 0.5:
+					pitch_m = lerpf(0.0, PIE_PITCH_VUELO, s / 0.5)
+				else:
+					pitch_m = lerpf(PIE_PITCH_VUELO, PIE_PITCH_ANTES, (s - 0.5) / 0.5)
+			pitch += pitch_m * _w_marcha
+		var g_rest := animated_skel.get_bone_global_rest(pie).basis
+		var deseada := giro * Basis(Vector3.RIGHT, deg_to_rad(pitch)) * g_rest
+		var padre := animated_skel.get_bone_parent(pie)
+		var base_padre := Basis.IDENTITY
+		if padre >= 0:
+			base_padre = animated_skel.get_bone_global_pose(padre).basis
+		animated_skel.set_bone_pose_rotation(pie,
+			(base_padre.inverse() * deseada).get_rotation_quaternion())
+	animated_skel.force_update_all_bone_transforms()
+
+
+func pose_of(bone_id: int) -> Transform3D:
+	if animated_skel == null:
+		return Transform3D.IDENTITY
+	return animated_skel.get_bone_global_pose(bone_id)
+
+
+func is_ready() -> bool:
+	return _listo
+
+
+func stance_of(bone_id: int) -> bool:
+	if not _listo:
+		return false
+	for lado in ["L", "R"]:
+		var dat: Dictionary = _piernas.get(lado, {})
+		if dat.is_empty():
+			continue
+		if int(dat.get("extremo", -1)) == bone_id or int(dat.get("ik_foot", -1)) == bone_id:
+			return bool(_apoyo.get(lado, true))
+	return false
