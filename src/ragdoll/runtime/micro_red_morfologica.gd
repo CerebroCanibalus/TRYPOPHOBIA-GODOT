@@ -22,6 +22,10 @@ class_name MicroRedMorfologica
 const N_ENTRADAS := 8
 const N_OCULTA := 16
 const N_SALIDAS := 6
+## Referencia del DESCRIPTOR (Shiba, medido en M0): la entrada a la red se
+## normaliza como `x_i = descriptor[i] / DESC_REF[i] - 1` (la referencia = 0).
+## Tiene que coincidir con `desc_ref` del JSON (M2). :v
+const DESC_REF: Array[float] = [1.61, 0.386, 0.400, 0.589, 0.782, 36.6, 1.05, 1.0]
 ## Ruta por defecto de los pesos (dato versionado).
 const RUTA_PESOS := "res://src/ragdoll/rig/micro_red_morfologica.json"
 ## Limites de cada escala (los del plan).
@@ -100,13 +104,14 @@ func predecir(descriptor: PackedFloat32Array) -> PackedFloat32Array:
 			push_warning("[MicroRedMorfologica] sin pesos validos (o descriptor de %d != %d): escalas por defecto" % [
 				descriptor.size(), N_ENTRADAS])
 		return por_defecto()
-	# capa oculta (tanh)
+	# capa oculta (tanh) — entrada NORMALIZADA con `DESC_REF`
 	var h := PackedFloat32Array()
 	h.resize(N_OCULTA)
 	for j in N_OCULTA:
 		var s := _b1[j]
 		for i in N_ENTRADAS:
-			s += _w1[i * N_OCULTA + j] * descriptor[i]
+			var x := descriptor[i] / DESC_REF[i] - 1.0
+			s += _w1[i * N_OCULTA + j] * x
 		h[j] = tanh(s)
 	# capa de salida (tanh) -> escala en [MIN, MAX]
 	var out := PackedFloat32Array()

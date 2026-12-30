@@ -2008,3 +2008,13 @@ brazo corregida: era `hombro_L→brazo1_L→mano_L`, ahora `brazo1_L→brazo2_L�
 - **Micro-red morfologica (M0 + M3):** `src/ragdoll/runtime/micro_red_morfologica.gd` (`MicroRedMorfologica`): MLP 8->16->6 tanh, pesos JSON, clamp 0.6..1.5, fallback 1.0 + un aviso. `descriptor(skel, rig)` da 8 floats fisicos (Shiba: altura 1.61, femur 0.386, tibia 0.400, brazo 0.589, torso 0.782, masa 36.6, CoM 1.05, fuerza 1.0). Los 6 parametros se REDEFINIERON a multiplicadores de lo que existe: [paso, altura_paso, duty, brazo_abd, brazo_swing, torso]; `PoseSourceProcedural.aplicar_escalas()` los aplica. `tests/ragdoll/micro_red_test.gd` TODO OK.
 - **PENDIENTE:** M1 (autotune por cuerpo + dataset) y M2 (ajuste del MLP + holdout) — sin JSON entrenado la red no se enciende.
 - Docs: `docs/ragdoll/micro_red_bolsillo.md` 8-9, `docs/ragdoll/animacion_procedural.md` 15, README.
+
+
+## P4 · M1 + M2 — BANCO DE AUTO-AJUSTE, DATASET Y MLP (2026-12-30)
+
+- **Banco:** `tools/ragdoll_autotune/autoajuste.gd` (headless, `--fixed-fps 60`). Cuerpos sinteticos = se escalan los DATOS del Shiba (rest del esqueleto, `PhysicalBone3D` transform/body_offset/joint_offset, colliders, ShapeCasts, masa x s^3). NO se escala el nodo: Godot ignora `scale` en cuerpos fisicos (medido: 1.25 -> todo igual). 9 cuerpos: s = 0.75, 0.85, 0.95, 1.00, 1.10, 1.25, 1.40 + masa_ligera (0.6) y masa_pesada (1.6).
+- **Autotune:** descenso por coordenadas (0.8 / 1.25 por coordenada desde 1.0), 13 corridas/cuerpo (asentar 100 + caminar 180 ticks). score = up_min + up_end + clamp(v/v_obj,0,1) - 2*max(0, sigma/media - 0.15) - 0.02*||esc-1||^2. Resultado: `tools/ragdoll_autotune/dataset_m1.json`, **117 filas en 34 s**, determinista (2 corridas: mismas 13 filas, dif max 0.003). Ganancia sobre 1.0: +0.011..+0.097 (0.4-3.5 %) y SIN patron entre cuerpos; masa_ligera/pesada = identico a s1.00 (escalar masa uniforme no cambia la dinamica).
+- **M2:** `tools/ragdoll_autotune/entrenar_micro_red.py` (numpy, MLP 8->16->6 tanh, Adam+L2, entrada normalizada `d/DESC_REF - 1`, `DESC_REF` tambien en `MicroRedMorfologica.DESC_REF`). Holdout LOO: error max medio 0.288 / peor 0.385. Validacion (`AUTO_VALIDAR=1`, `validacion_m2.json`): delta medio **-0.018** (s0.75 -0.219; s1.00 +0.017).
+- **Decision: NO se activa la red.** El JSON entrenado queda en `tools/ragdoll_autotune/micro_red_m2_entrenada.json`; `src/ragdoll/rig/micro_red_morfologica.json` NO existe -> escalas 1.0 (fallback). Para activar: copiar a `RUTA_PESOS`.
+- Bateria tras P4/M1-M2: pose_test OK, micro_red_test OK, escaleras 3/3, PG_TEST OK (up_col 0.969, error max 52.5 hand.R, salto PASS), AGUA_TEST 17/17.
+- Docs: `docs/ragdoll/micro_red_bolsillo.md` 10-11.

@@ -202,3 +202,69 @@ corrupto → fallback, descriptor ≠ 8 → fallback, y `aplicar_escalas` clampa
 
 **Estado:** M0 ✅ · M3 ✅ · **M1 (autotune por cuerpo + dataset) y M2 (ajuste del MLP + holdout)
 PENDIENTES.**
+
+---
+
+## 10. M1 — BANCO DE AUTO-AJUSTE Y DATASET (hecho 2026-12-30)
+
+`tools/ragdoll_autotune/autoajuste.gd` (`SceneTree` headless con `--fixed-fps 60`).
+
+- **Cuerpos sintéticos** = se escalan los **DATOS** del rig del Shiba: rest del esqueleto
+  (`set_bone_rest`), `PhysicalBone3D` (`transform`, `body_offset`, `joint_offset`), colliders
+  (`BoxShape3D.size`, `CapsuleShape3D.radius/height`, `SphereShape3D.radius`, ShapeCasts) y masa
+  (`× s³`). **NO se escala el nodo**: medido que Godot ignora `scale` en los cuerpos físicos (a
+  `scale=1.25` el cuerpo queda exactamente igual).
+  - 9 cuerpos: `s` = 0,75 · 0,85 · 0,95 · 1,00 · 1,10 · 1,25 · 1,40 (masa `s³`) +
+    `masa_ligera` (m = 0,6) y `masa_pesada` (m = 1,6) con longitudes de Shiba.
+  - Medido: a ×1,25 pelvis 1,020 m, `_largo_pierna` 0,983, camina 4,37 m en 4 s; a ×0,8 pelvis
+    0,712, pierna 0,629, `_paso` 0,503. De pie (`up_col` 0,95) en todos.
+- **Autotune**: descenso por coordenadas sobre las 6 escalas (0,8 / 1,25 por coordenada desde 1,0),
+  13 corridas por cuerpo. Una corrida = asentar 100 ticks + caminar 180 ticks (3 s) → `up_min`,
+  `up_end`, `v_media`, `sigma`, `sigma/media` y
+  `score = up_min + up_end + clamp(v/v_obj,0,1) − 2·max(0, σ/media − 0,15) − 0,02·‖esc−1‖²`
+  (−2 si acaba con `up_end < 0,6`).
+- **Resultado**: **117 filas en 34 s** (`dataset_m1.json`, 70 KB). Determinista (misma corrida dos
+  veces: mismas 13 filas, Δscore máx 0,003).
+  - Mejora sobre 1,0: **+0,011 … +0,097** (≈ 0,4 %–3,5 % de un score ~2,8) y **sin patrón** entre
+    cuerpos: s0.95 y s1.00 → `[1, .8, .8, 1, 1, 1]`; s0.85 → `[1, 1.25, 1, .8, 1, 1]`;
+    s1.10 → `[.8, 1.25, 1, 1, .8, 1]`; s1.25 → `[1, 1.25, 1, 1, 1, 1]`;
+    s1.40 → `[1.25, 1, 1, 1, .8, 1]`; s0.75 → `[.8, 1, 1, 1, 1.25, .8]`.
+  - `masa_ligera` y `masa_pesada` dan **exactamente** lo mismo que s1.00 (métricas idénticas):
+    escalar la masa uniformemente no cambia la dinámica (la gravedad es aceleración y el servo
+    manda velocidad angular).
+  - Lectura: el controlador **ya es proporcional a la pierna** (`PASO_FACTOR × largo_pierna`; lo
+    único no proporcional es `caida_pelvis` en metros) → los defaults quedan a ≤1,5 % del mejor
+    encontrado.
+
+## 11. M2 — MLP ajustado, validado y **NO activado** (hecho 2026-12-30)
+
+- `tools/ragdoll_autotune/entrenar_micro_red.py` (numpy): MLP 8→16→6 tanh, Adam + L2 (0,03), 3000
+  épocas, 12 reinicios, semilla 1234. Entrada normalizada `x_i = d_i / DESC_REF_i − 1`
+  (`DESC_REF` = Shiba de M0, también `MicroRedMorfologica.DESC_REF`); salida
+  `1,05 + 0,45·tanh(z)`.
+- **Holdout LOO** (dejar un cuerpo fuera): error máx medio **0,288**, peor **0,385** (rango
+  0,6–1,5) → la red no generaliza un «óptimo» que además es plano/ruido.
+- JSON entrenado: `tools/ragdoll_autotune/micro_red_m2_entrenada.json` (3,2 KB; 22,7 s de Python).
+- **Validación** (`AUTO_VALIDAR=1` en el banco, 18 corridas, 5,7 s → `validacion_m2.json`):
+
+| cuerpo | base (1,0) | pred | delta |
+|---|---|---|---|
+| s0.75 | 2,678 | 2,459 | **−0,219** |
+| s0.85 | 2,790 | 2,771 | −0,019 |
+| s0.95 | 2,763 | 2,734 | −0,029 |
+| s1.00 | 2,768 | 2,786 | +0,017 |
+| s1.10 | 2,695 | 2,725 | +0,030 |
+| s1.25 | 2,794 | 2,785 | −0,009 |
+| s1.40 | 2,777 | 2,827 | +0,049 |
+| masa_ligera | 2,768 | 2,776 | +0,008 |
+| masa_pesada | 2,768 | 2,780 | +0,011 |
+| **media** | | | **−0,018** |
+
+→ **NO se activa**: el JSON se queda en `tools/`; `src/ragdoll/rig/micro_red_morfologica.json` NO
+existe → `PoseSourceProcedural.setup` no aplica nada y las escalas quedan en 1,0 (el fallback que
+ya exige el diseño). Para activarlo: copiar el JSON a `MicroRedMorfologica.RUTA_PESOS`.
+
+**Estado final de P4:** M0 ✅ · M1 ✅ · M2 ✅ (entrenado + LOO + validado) · M3 ✅ · **M4**: los 9
+cuerpos se sostienen y caminan con los defaults (sin regresión en el Shiba: batería verde) → el
+criterio «los mismos que el Shiba en todos» se cumple **sin** la red; **M5** (reflejos) no hace
+falta.
