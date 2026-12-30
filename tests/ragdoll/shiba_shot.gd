@@ -5,7 +5,8 @@ extends Node3D
 ## NUNCA hace una rafaga: una foto por ejecucion. El nombre y la vista se
 ## pasan por entorno:
 ##   SHOT_NOMBRE=pasos1   -> tests/ragdoll/shots/pasos1.png
-##   SHOT_VISTA=derecha   -> frente | derecha | atras | izquierda
+##   SHOT_VISTA=fp        -> la vista de PRIMERA PERSONA del propio personaje
+##   SHOT_VISTA=derecha   -> frente | derecha | atras | izquierda (3a persona)
 ##   VISTAS DE CERCA (siguen al hueso en el mundo):
 ##     mano        -> la mano izquierda desde delante-izquierda (fov 32)
 ##     mano_lado   -> la mano izquierda desde el lado +X
@@ -14,6 +15,8 @@ extends Node3D
 ##     torso       -> el pecho de frente
 ##   SHOT_T=1.5           -> momento de la foto (s)
 ##   SHOT_ANDAR=1         -> camina hasta la foto
+##   SHOT_AGARRE=1        -> mantiene pulsados los dos botones de agarre
+##                           (los brazos apuntan al puntero, como al hacer click)
 ##
 ## Uso: Godot --path <proj> res://tests/ragdoll/shiba_shot.tscn
 ##      (sin --headless para que renderice de verdad)
@@ -26,6 +29,7 @@ var _nombre := "shiba"
 var _vista := "frente"
 var _momento := 1.5
 var _andar := false
+var _agarre := false
 var _hecha := false
 
 
@@ -40,6 +44,7 @@ func _ready() -> void:
 	if t != "":
 		_momento = float(t)
 	_andar = OS.get_environment("SHOT_ANDAR") == "1"
+	_agarre = OS.get_environment("SHOT_AGARRE") == "1"
 	# El rig del Shiba tiene el pie en el suelo con el nodo en y=0.
 	shiba.global_position = Vector3(0.0, 0.05, 0.0)
 	_cam = Camera3D.new()
@@ -53,7 +58,11 @@ func _ready() -> void:
 	_colocar_camara()
 	if _andar:
 		Input.action_press("move_forward")
-	print("[shot] %s | vista=%s | t=%.2f | andar=%s" % [_nombre, _vista, _momento, str(_andar)])
+	if _agarre:
+		Input.action_press("grab_left")
+		Input.action_press("grab_right")
+	print("[shot] %s | vista=%s | t=%.2f | andar=%s | agarre=%s" % [
+		_nombre, _vista, _momento, str(_andar), str(_agarre)])
 
 
 func _process(delta: float) -> void:
@@ -92,6 +101,16 @@ func _colocar_camara() -> void:
 			off = Vector3(0.0, 0.55, 2.4)
 		"izquierda":
 			off = Vector3(-2.4, 0.55, 0.0)
+		"fp":
+			# Primera persona: la MISMA transformada que usa el personaje (es la
+			# vista del jugador, la que hay que juzgar). :v
+			var piv: Node3D = shiba.get("camera_pivot")
+			if piv != null:
+				var c3 := piv.get_node_or_null("SpringArm3D/Camera3D") as Camera3D
+				if c3 != null:
+					_cam.global_transform = c3.global_transform
+					_cam.fov = c3.fov
+					return
 		"mano", "mano_lado", "mano_atras", "manos", "torso":
 			return _colocar_cercana()
 	_cam.fov = 50.0
@@ -132,4 +151,7 @@ func _capturar() -> void:
 	print("[shot] ", ruta, " err=", err)
 	if _andar:
 		Input.action_release("move_forward")
+	if _agarre:
+		Input.action_release("grab_left")
+		Input.action_release("grab_right")
 	get_tree().quit()

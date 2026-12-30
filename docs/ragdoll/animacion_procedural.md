@@ -873,14 +873,11 @@ Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + **6 salid
   espejado con error 0,0 grados, up_col caminando 0,94-0,95.
 
 **Manos (palma al cuerpo + dedos).**
-- En el GLB la palma IZQUIERDA mira a -Z y la DERECHA a +Z (el marco de la mano derecha esta girado
-  180 grados); con el brazo colgando el giro minimo del IK dejaba una palma atras y la otra
-  adelante. `_aplicar_twist_brazo()` reparte un giro interno (hombro 40, codo 20, muneca 20 — los
-  topes del rig) sobre el Y local antes del IK (el IK conserva el twist). Medido: palma L a 22-24
-  grados y R a 3-7 grados de "hacia el cuerpo".
 - `_actualizar_secundarios`: el retardo (`q_lag`, omega del padre en su marco) va **pre**-multiplicado
   (`q_lag * rest * q_cierre`); antes iba entre `rest` y el cierre y giraba los dedos en un eje que no
   era (se veian torcidos al moverse).
+- ~~`_aplicar_twist_brazo()` (giro interno fijo 40/20/20)~~ **ELIMINADO en §17**: estaba calibrado
+  sobre un supuesto equivocado de la palma izquierda.
 
 **Agarre y puntero en 3a persona.**
 - `RagdollPointer`: el rayo nacia en la camara con 0,9 m; en 3a la camara esta ~3,6 m DETRAS -> el
@@ -901,4 +898,46 @@ Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + **6 salid
   cada frame (en `_ready` el esqueleto aun esta en T) y **sin capturar el raton**.
 - `tests/ragdoll/pose_test.gd`: seccion **F** — vaiven lateral de la camara <= 0,05 m y palmas a
   <= 45 grados de "hacia el cuerpo" caminando.
+
+### 17. MANOS: la palma es +Z LOCAL en LAS DOS manos (2026-12-30, correccion)
+
+El General seguia viendo las manos **torcidas** (dedos retorcidos y pulgar raro) al mantener el
+click en 1a persona. La causa NO era el angulo de cierre: era la **convencion de la palma**.
+
+**Medido en `shiba_V2.glb` (sonda `sonda_dedos_ejes` / `sonda_mano_click`):**
+- En LAS DOS manos el origen del hueso de la mano queda **0,04 m DETRAS** de las raices de los dedos
+  **y del pulgar** → tanto los nudillos como el pulgar estan al lado del **+Z local**. **La palma es
+  +Z local en las dos**.
+- Antes se suponia la palma izquierda en **-Z local** ("marco girado 180 grados"). Con eso:
+  - la palma IZQUIERDA se puso mirando **afuera** (el pulgar sobresalia por el lado externo, visible
+    en la captura desde el frente);
+  - los dedos izquierdos cerraban **por el DORSO** (`q_cierre` -grados sobre Z) → mano de papel
+    arrugado al Agarrar;
+  - el PULGAR giraba de lado: su Z local queda casi **paralelo** a la palma (`|Z.palma| = 0.84..0.90`),
+    mientras en los dedos es perpendicular (`0.05`).
+
+**Lo que se hizo:**
+- `palma_mundo[lado]` = `+Z` del hueso de la mano *para los dos lados*.
+- **Eje de cierre por geometria** (en `setup`, por hueso): `eje = (Y local = direccion del hueso) x
+  (normal de la palma en el marco local)`; girar `+grados` mueve la punta HACIA la palma. Vale igual
+  para dedos y pulgar (antes habia un eje fijo `-Z local` con signo, que en el pulgar era otro eje).
+- Cierre escalado por familia: `CIERRE_PALM = 0.18` (los metacarpianos `palm.*` con 55 grados plegaban
+  la palma entera) y `CIERRE_THUMB = 0.75`.
+- **`_orientar_manos()`** (tras `ResolverIK`, antes de pies/dedos): fija el **roll** de la mano para
+  que la palma mire a la **linea media** (`p = (inward - y·(y·inward)).normalized()`), sea cual sea
+  la direccion del brazo. Antes el roll lo daba un twist fijo 40/20/20: con el brazo colgando la
+  palma miraba al cuerpo, pero al **apuntar al frente** (click) la rotacion minima del IK la dejaba
+  mirando ABAJO (medido: palma L `F=+0.64 U=-0.77`). **`_aplicar_twist_brazo` y sus constantes
+  borrados.**
+- **`MANO_SEPARACION = 0.08`** m: cada mano va al puntero **separada hacia su lado** (las dos al mismo
+  punto se solapaban en un bulto delante del pecho).
+- **Medido tras el arreglo** (sonda `sonda_mano_click`, mundo, `F/U/R`): palmas simetricas
+  (reposo L `R=+0.97` / R `R=-0.98`; click L `R=+0.90` / R `R=-0.91`), dedos y pulgar simetricos
+  (`punta_pulgar` L `R=+0.92` / R `R=-0.93`). `pose_test` F: **L=8° R=8°** (antes 173/6 con la
+  convencion vieja — el test leia `basis.x` del indice, que en la izquierda es el DORSO; ahora lee el
+  `+Z` del hueso `hand`).
+- Capturas: `shiba_shot` con **`SHOT_VISTA=fp`** (la camara del propio personaje, la vista del
+  jugador) y **`SHOT_AGARRE=1`** (mantiene pulsados los dos botones de agarre).
+- Bateria tras el cambio: `pose_test` OK (0), `micro_red_test` OK, `escaleras` 3/3, `ik_test` 0,
+  `PG_TEST` OK (up_col 0.945 peor 0.921, err max 51.0 `foot.L`, salto 0.35 PASS), `AGUA_TEST` 17/17.
 

@@ -85,12 +85,26 @@ const ESCALA_MAX := 1.5
 ## siempre). Aqui se les da:
 ##   * DOBLADO: relajado (nunca rectos) y cerrados al AGARRAR.
 ##   * RETARDO (spring-lag): el dedo se queda atras cuando la mano gira.
-## Eje de doblado = Z LOCAL del hueso: medido en shiba_V2.glb (el dedo apunta
-## por su X local y la palma mira a -Y; rotar -angulo sobre Z cierra). :v
+## Eje de doblado: sale de la GEOMETRIA de cada hueso, no de un eje fijo.
+## MEDIDO en shiba_V2.glb (2026-12-30):
+##   * la PALMA es el +Z LOCAL en LAS DOS manos (el origen de la mano queda
+##     0,04 m detras de las raices de los dedos y del pulgar);
+##   * en los dedos el Z local es perpendicular a la palma, pero en el PULGAR
+##     queda casi PARALELO (|Z.palma| = 0.84..0.90) -> giraba de lado: pulgar
+##     "raro".
+## Con el eje `(direccion del hueso) x (normal de la palma)` en el marco LOCAL
+## del hueso el giro mueve la punta HACIA la palma en todos (dedos y pulgar).
+## Antes se suponia la palma en -Z local para la IZQUIERDA: la palma izquierda
+## miraba AFUERA y sus dedos cerraban por el dorso. :v
 ## Angulo de cada falange con la mano relajada (grados).
 const DEDO_RELAJADO := 8.0
 ## Angulo de cada falange con la mano CERRADA (agarre).
 const DEDO_AGARRE := 55.0
+## Los metacarpianos (`palm.*`) y el pulgar NO se doblan como una falange:
+## con 55 grados los metacarpianos plegaban la PALMA entera (la mano parecia
+## una bola de papel). Se escala el cierre por familia. :v
+const CIERRE_PALM := 0.18
+const CIERRE_THUMB := 0.75
 ## Rapidez con la que se abre/cierra la mano (1/s).
 const DEDO_TAU_CIERRE := 0.06
 ## Retardo: segundos de "inercia" (angulo = omega_del_padre * esto).
@@ -124,21 +138,19 @@ const BRAZO_CIERRE := 15.0
 const BRAZO_SWING := 13.0
 ## Balanceo LATERAL (grados de abduccion) al andar.
 const BRAZO_SWAY := 3.0
+## Separacion lateral (m) de cada mano respecto al puntero cuando agarra:
+## las dos apuntando al MISMO punto se solapaban en un bulto. :v
+const MANO_SEPARACION := 0.08
 ## Depresion de la clavicula: que el hombro acompanie al brazo caido sin
 ## quedar en la T-pose del reposo.
 const CLAVICULA_DEPRESION := 3.0
 ## Proyeccion de la clavicula hacia adelante (grados).
 const CLAVICULA_PROTRACCION := 5.0
 
-## Giro interno del brazo (grados) repartido hombro / codo / muneca.
-## En la pose de REPOSO la palma mira ATRAS (medido: los dedos cierran hacia
-## -Z del modelo) y con el brazo colgando el giro minimo del IK la deja igual
-## de mal -> la mano parecia "torcida". Se reparte un giro interno dentro de
-## los topes del rig (hombro 40, codo 20, muneca 20) para que la palma mire
-## al cuerpo. :v
-const BRAZO_TWIST_HOMBRO := 40.0
-const BRAZO_TWIST_CODO := 20.0
-const BRAZO_TWIST_MUNECA := 20.0
+## OJO: ya NO hay "twist" fijo del brazo. Existia un giro interno 40/20/20 que
+## hacia mirar al cuerpo la palma IZQUIERDA, pero estaba calibrado sobre un
+## supuesto equivocado (se creia que su palma miraba a -Z local). Ahora el roll
+## de la mano lo resuelve `_orientar_manos` desde la geometria. :v
 
 ## --- TORSO ----------------------------------------------------------------
 ## Contragiro del pecho al andar (grados).
@@ -293,6 +305,19 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 			_registrar_ik(int(brazo["ik_hand"]))
 			_registrar_ik(int(brazo["ik_elbow"]))
 	# --- secundarios: dedos (mano) y dedos del pie / otros (solo retardo) ---
+	# Normal de la palma en REPOSO (mundo): es el +Z LOCAL en LAS DOS manos.
+	# MEDIDO (2026-12-30): el origen de la mano esta 0,04 m detras de las
+	# raices de los dedos Y del pulgar -> los dos elementos estan al lado del
+	# +Z local, que es el lado de la palma. (Antes se suponia -Z en la
+	# izquierda por el "marco girado 180 grados" de la mano derecha: era al
+	# reves -- la palma IZQUIERDA miraba afuera y sus dedos cerraban por el
+	# DORSO.) :v
+	var palma_mundo := {}
+	for lado_p in ["L", "R"]:
+		var h := animated_skel.find_bone("hand." + String(lado_p))
+		if h < 0:
+			continue
+		palma_mundo[lado_p] = animated_skel.get_bone_global_rest(h).basis.z.normalized()
 	for i in n:
 		var bn := animated_skel.get_bone_name(i)
 		var es_dedo := false
@@ -316,10 +341,29 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 			lado_d = "R"
 		if lado_d == "":
 			continue
+		# Eje de cierre LOCAL: (Y local = direccion del hueso) x (normal de la
+		# palma en el marco del hueso). Girar +grados sobre ese eje mueve la
+		# punta hacia la palma; vale igual para dedos y PULGAR. :v
+		var eje_c := Vector3(0.0, 0.0, -1.0)
+		var factor_c := 1.0
+		if cierra:
+			if palma_mundo.has(lado_d):
+				var g_rest := animated_skel.get_bone_global_rest(i)
+				var pn_loc: Vector3 = (g_rest.basis.inverse()
+					* (palma_mundo[lado_d] as Vector3)).normalized()
+				var a := Vector3.UP.cross(pn_loc)
+				if a.length_squared() > 0.0001:
+					eje_c = a.normalized()
+			if bn.begins_with("palm"):
+				factor_c = CIERRE_PALM
+			elif bn.begins_with("thumb"):
+				factor_c = CIERRE_THUMB
 		_secundarios.append({
 			"id": i,
 			"lado": lado_d,
 			"cierra": cierra,
+			"eje": eje_c,
+			"factor": factor_c,
 			"padre": animated_skel.get_bone_parent(i),
 			"rest": animated_skel.get_bone_rest(i).basis.get_rotation_quaternion(),
 			"cierre": 0.0,
@@ -380,27 +424,6 @@ func _rotar_en_global(id: int, R: Basis) -> void:
 		g_padre = animated_skel.get_bone_global_rest(padre).basis
 	var local := g_padre.inverse() * R * g_hijo
 	animated_skel.set_bone_pose_rotation(id, local.get_rotation_quaternion())
-
-
-## TWIST del brazo (hombro -> codo -> muneca) alrededor del eje longitudinal
-## del hueso (su Y local, que apunta hacia la mano). Se aplica sobre la pose de
-## REPOSO antes del `ResolverIK`: el giro minimo que usa para alinear el hueso
-## con el objetivo CONSERVA el twist.
-## OJO con el signo: en el GLB la palma IZQUIERDA mira a -Z (atras) pero la
-## DERECHA mira a +Z (adelante) -- el marco de la mano derecha esta girado
-## 180 grados respecto al de la izquierda (medido). Por eso las dos giran
-## IGUAL (-grados sobre su Y local) para mirar al cuerpo. :v
-func _aplicar_twist_brazo(dat: Dictionary) -> void:
-	if animated_skel == null:
-		return
-	for par in [["raiz", BRAZO_TWIST_HOMBRO], ["medio", BRAZO_TWIST_CODO],
-			["extremo", BRAZO_TWIST_MUNECA]]:
-		var id := int(dat.get(par[0], -1))
-		if id < 0:
-			continue
-		var rest_q := animated_skel.get_bone_rest(id).basis.get_rotation_quaternion()
-		var q := Quaternion(Vector3(0.0, 1.0, 0.0), deg_to_rad(-float(par[1])))
-		animated_skel.set_bone_pose_rotation(id, rest_q * q)
 
 
 ## Direccion de un segmento de brazo a partir de dos angulos (grados):
@@ -630,9 +653,6 @@ func update(delta: float, intent: PoseIntent) -> void:
 		if dat.is_empty() or int(dat.get("ik_hand", -1)) < 0:
 			continue
 		var signo: float = dat["signo"]
-		# TWIST: la palma mira al cuerpo (ver `_aplicar_twist_brazo`); va antes
-		# del IK y el IK conserva el twist. :v
-		_aplicar_twist_brazo(dat)
 		var l1: float = dat["l1"]
 		var l2: float = dat["l2"]
 		var largo: float = dat["largo"]
@@ -663,7 +683,10 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var agarra := intent.agarre_izq if lado == "L" else intent.agarre_der
 		var dir_p: Vector3 = intent.puntero_dir_izq if lado == "L" else intent.puntero_dir_der
 		if agarra and dir_p.length_squared() > 0.01:
-			mano = hombro + dir_p.normalized() * (0.95 * largo)
+			# Cada mano va al puntero separada hacia SU lado: si las dos van
+			# al mismo punto se solapan en un solo bulto delante del pecho. :v
+			var sep := giro * Vector3(signo * MANO_SEPARACION, 0.0, 0.0)
+			mano = hombro + dir_p.normalized() * (0.95 * largo) + sep
 		_poner_ik(int(dat["ik_hand"]), mano)
 		var polo := punto_codo + giro \
 			* Vector3(signo * 0.30, 0.0, -0.90).normalized() * l1
@@ -672,6 +695,10 @@ func update(delta: float, intent: PoseIntent) -> void:
 	# --- resolver cadenas --------------------------------------------------
 	animated_skel.force_update_all_bone_transforms()
 	_resolver.resolver_todo()
+	# Roll de la MANO: la palma mira al cuerpo sea cual sea la direccion del
+	# brazo (ver `_orientar_manos`). Va antes de los secundarios porque los
+	# dedos cuelgan de la cadena de la mano. :v
+	_orientar_manos()
 	# OJO: el pie va DESPUES de resolver (necesita el basis ya movido de la
 	# espinilla, que es su padre). :v
 	_orientar_pies(giro)
@@ -696,7 +723,8 @@ func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
 		# Los de SOLO retardo (dedos del pie, cola, orejas) no cierran. :v
 		var grados := 0.0
 		if bool(d["cierra"]):
-			grados = lerpf(DEDO_RELAJADO, DEDO_AGARRE, float(d["cierre"]))
+			grados = lerpf(DEDO_RELAJADO, DEDO_AGARRE, float(d["cierre"])) \
+				* float(d["factor"])
 		# --- retardo: la mano gira y el dedo se queda atras --------------
 		var padre := int(d["padre"])
 		var q_padre := Quaternion.IDENTITY
@@ -724,7 +752,7 @@ func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
 		d["prev_ok"] = true
 		if lag.length_squared() > 1e-8:
 			lag = lag.limit_length(tope)
-		var q_cierre := Quaternion(Vector3(0.0, 0.0, 1.0), deg_to_rad(-grados))
+		var q_cierre := Quaternion(d["eje"] as Vector3, deg_to_rad(grados))
 		var q_lag := Quaternion.IDENTITY
 		if lag.length() > 0.00001:
 			q_lag = Quaternion(lag.normalized(), lag.length())
@@ -734,6 +762,64 @@ func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
 		# los dedos en un eje equivocado (se veian TORCIDOS al andar). :v
 		animated_skel.set_bone_pose_rotation(int(d["id"]),
 			q_lag * (d["rest"] as Quaternion) * q_cierre)
+	animated_skel.force_update_all_bone_transforms()
+
+
+## ROLL DE LA MANO: el eje de la mano sigue al antebrazo (lo que ya dejo el
+## `ResolverIK`) y aqui solo se le da el GIRO para que la PALMA MIRE AL CUERPO
+## (hacia la linea media, perpendicular al brazo) sea cual sea la direccion de
+## este: colgando, al frente (apuntar al puntero), en el aire...
+##
+## POR QUE: con un twist fijo (40/20/20) la palma miraba al cuerpo con el
+## brazo COLGANDO (palma L R=+0.92, R R=-0.98), pero al APUNTAR AL FRENTE
+## (click) la rotacion minima del IK la dejaba mirando ABAJO (medido
+## 2026-12-30: palma L F=+0.64 U=-0.77) -> el puno se veia del reves y el
+## pulgar colgaba por debajo de la mano.
+##
+## En LAS DOS manos la palma es su +Z local (medido 2026-12-30: el origen del
+## hueso de la mano queda 0,04 m DETRAS de las raices de los dedos y del
+## pulgar -> los dos estan al lado del +Z local). El roll se impone con el
+## mismo signo logico en los dos lados: Z del hueso = hacia la linea media.
+## Se usa el `signo` de la abduccion (`+X` = izquierda del esqueleto). :v
+func _orientar_manos() -> void:
+	if animated_skel == null:
+		return
+	for lado in ["L", "R"]:
+		var dat: Dictionary = _brazos.get(lado, {})
+		if dat.is_empty():
+			continue
+		var id := int(dat.get("extremo", -1))
+		if id < 0:
+			continue
+		var signo: float = dat["signo"]
+		var g := animated_skel.get_bone_global_pose(id)
+		var y := g.basis.y.normalized()
+		# "hacia dentro" = al lado contrario del brazo en el marco del esqueleto
+		var dentro := Vector3(-signo, 0.0, 0.0)
+		var p := dentro - y * dentro.dot(y)
+		if p.length() < 0.2:
+			# brazo apuntando de lado: se elige abajo (agarre/relajado en el aire)
+			var alt := Vector3(0.0, -1.0, 0.0)
+			p = alt - y * alt.dot(y)
+			if p.length() < 0.2:
+				alt = Vector3(0.0, 0.0, 1.0)
+				p = alt - y * alt.dot(y)
+		if p.length() < 0.01:
+			continue
+		p = p.normalized()
+		# La palma es el +Z local en LAS DOS manos (ver `palma_mundo` en setup),
+		# asi que el eje local de la mano va hacia la palma en ambos lados.
+		var zt := p
+		var xt := y.cross(zt).normalized()
+		var m := Basis(xt, y, zt)
+		var padre := animated_skel.get_bone_parent(id)
+		var base_padre := Basis.IDENTITY
+		if padre >= 0:
+			base_padre = animated_skel.get_bone_global_pose(padre).basis
+		animated_skel.set_bone_pose_rotation(id,
+			(base_padre.inverse() * m).get_rotation_quaternion())
+	# Necesario para que los dedos (que leen el basis del padre) y el espejo
+	# vean el roll ya aplicado. :v
 	animated_skel.force_update_all_bone_transforms()
 
 
