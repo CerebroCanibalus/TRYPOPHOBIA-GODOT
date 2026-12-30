@@ -899,45 +899,88 @@ Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + **6 salid
 - `tests/ragdoll/pose_test.gd`: seccion **F** — vaiven lateral de la camara <= 0,05 m y palmas a
   <= 45 grados de "hacia el cuerpo" caminando.
 
-### 17. MANOS: la palma es +Z LOCAL en LAS DOS manos (2026-12-30, correccion)
+### 17. MANOS: la palma es `+X` LOCAL (L) / `-X` LOCAL (R) (2026-12-30, correccion x2)
 
-El General seguia viendo las manos **torcidas** (dedos retorcidos y pulgar raro) al mantener el
-click en 1a persona. La causa NO era el angulo de cierre: era la **convencion de la palma**.
+El General seguia viendo las manos **torcidas** ("ahora las manos miran hacia mi") al mantener el
+click en 1a persona. La primera correccion (§17 viejo: "palma = +Z local en las dos") era **otra
+convencion equivocada**; esta es la medida definitiva.
 
-**Medido en `shiba_V2.glb` (sonda `sonda_dedos_ejes` / `sonda_mano_click`):**
-- En LAS DOS manos el origen del hueso de la mano queda **0,04 m DETRAS** de las raices de los dedos
-  **y del pulgar** → tanto los nudillos como el pulgar estan al lado del **+Z local**. **La palma es
-  +Z local en las dos**.
-- Antes se suponia la palma izquierda en **-Z local** ("marco girado 180 grados"). Con eso:
-  - la palma IZQUIERDA se puso mirando **afuera** (el pulgar sobresalia por el lado externo, visible
-    en la captura desde el frente);
-  - los dedos izquierdos cerraban **por el DORSO** (`q_cierre` -grados sobre Z) → mano de papel
-    arrugado al Agarrar;
-  - el PULGAR giraba de lado: su Z local queda casi **paralelo** a la palma (`|Z.palma| = 0.84..0.90`),
-    mientras en los dedos es perpendicular (`0.05`).
+**Medido en `shiba_V2.glb` (sondas `sonda_dedos_ejes` / `sonda_mano_click` / sonda de ejes por
+hueso, en la T-pose):**
+- En la T-pose **la palma mira ABAJO** (-Y mundo) y el cierre de los dedos va hacia -Y en el
+  nudillo: metacarpiano `(0.98, -0.08, 0.19)` -> falange `(0.94, -0.32, 0.16)` (medido en el plano
+  del dedo). El pulgar apunta +Z abajo-delante, coherente con "palma abajo".
+- En el marco LOCAL de `hand`: **la palma es `+X` en la IZQUIERDA y `-X` en la DERECHA** (el eje X
+  local del hueso apunta hacia abajo en T-pose con signos opuestos por lado).
+- `+Z` local **NO** es la palma (era la suposicion anterior): era la direccion a lo largo de la
+  mano; con eso el cierre giraba alrededor de un eje falso y la mano salia torcida.
 
-**Lo que se hizo:**
-- `palma_mundo[lado]` = `+Z` del hueso de la mano *para los dos lados*.
-- **Eje de cierre por geometria** (en `setup`, por hueso): `eje = (Y local = direccion del hueso) x
-  (normal de la palma en el marco local)`; girar `+grados` mueve la punta HACIA la palma. Vale igual
-  para dedos y pulgar (antes habia un eje fijo `-Z local` con signo, que en el pulgar era otro eje).
-- Cierre escalado por familia: `CIERRE_PALM = 0.18` (los metacarpianos `palm.*` con 55 grados plegaban
-  la palma entera) y `CIERRE_THUMB = 0.75`.
-- **`_orientar_manos()`** (tras `ResolverIK`, antes de pies/dedos): fija el **roll** de la mano para
-  que la palma mire a la **linea media** (`p = (inward - y·(y·inward)).normalized()`), sea cual sea
-  la direccion del brazo. Antes el roll lo daba un twist fijo 40/20/20: con el brazo colgando la
-  palma miraba al cuerpo, pero al **apuntar al frente** (click) la rotacion minima del IK la dejaba
-  mirando ABAJO (medido: palma L `F=+0.64 U=-0.77`). **`_aplicar_twist_brazo` y sus constantes
-  borrados.**
-- **`MANO_SEPARACION = 0.08`** m: cada mano va al puntero **separada hacia su lado** (las dos al mismo
-  punto se solapaban en un bulto delante del pecho).
-- **Medido tras el arreglo** (sonda `sonda_mano_click`, mundo, `F/U/R`): palmas simetricas
-  (reposo L `R=+0.97` / R `R=-0.98`; click L `R=+0.90` / R `R=-0.91`), dedos y pulgar simetricos
-  (`punta_pulgar` L `R=+0.92` / R `R=-0.93`). `pose_test` F: **L=8° R=8°** (antes 173/6 con la
-  convencion vieja — el test leia `basis.x` del indice, que en la izquierda es el DORSO; ahora lee el
-  `+Z` del hueso `hand`).
-- Capturas: `shiba_shot` con **`SHOT_VISTA=fp`** (la camara del propio personaje, la vista del
-  jugador) y **`SHOT_AGARRE=1`** (mantiene pulsados los dos botones de agarre).
+**Lo que se hizo (`pose_source_procedural.gd`):**
+- `palma_mundo[lado]` (reposo, mundo) = `basis.x` del hueso `hand` en el `rest` * **`* +1.0` (L) /
+  `-1.0` (R)**.
+- **Eje de cierre por geometria** (por hueso, en `setup`): `eje = Y_local x normal_palma_en_local`;
+  girar `+grados` mueve la punta **hacia la palma**. Vale igual para dedos y pulgar.
+  `CIERRE_PALM = 0.18` (los metacarpianos `palm.*` con 55 grados plegaban la palma entera) y
+  `CIERRE_THUMB = 0.75`.
+- **`_orientar_manos()`** (tras `ResolverIK`, antes de pies/dedos): el roll de la mano se fija con
+  `xt = p * s_palma` (p = inward perpendicular a la direccion `y` del hueso; `s_palma = +1` L /
+  `-1` R) y `zt = xt.cross(y)`. Resultado: la palma mira a la **linea media** sea cual sea la
+  direccion del brazo (colgando o apuntando al puntero). **`_aplicar_twist_brazo` y sus constantes
+  BORRADOS** (con un twist fijo la palma quedaba mirando ABAJO al apuntar al frente: `F=+0.64
+  U=-0.77`).
+- **`MANO_SEPARACION = 0.08`** m: cada mano va al puntero **separada hacia su lado** (las dos al
+  mismo punto se solapaban en un bulto delante del pecho).
+- `pose_test.gd` seccion **F**: lee la palma como `hand.basis.x * signo` (antes leia `basis.z`, y
+  la `basis.x` del indice = DORSO en la izquierda: daba 173 grados falsos).
+- Capturas que lo confirman: `shiba_shot` **`SHOT_VISTA=fp`** (vista del jugador) y
+  **`SHOT_AGARRE=1`** (mantiene pulsados los dos botones de agarre) -> `manos` con click: dos
+  punos simetricos, dedos cerrando hacia la palma, pulgares por dentro.
 - Bateria tras el cambio: `pose_test` OK (0), `micro_red_test` OK, `escaleras` 3/3, `ik_test` 0,
   `PG_TEST` OK (up_col 0.945 peor 0.921, err max 51.0 `foot.L`, salto 0.35 PASS), `AGUA_TEST` 17/17.
+
+### 18. MODELO NUEVO (`shiba_V3` con skin) — 2026-12-30
+
+El `shiba_V3.glb` que trajo `main` es **estatico** (1 `MeshInstance3D`, 0 `Skeleton3D`, sin skin:
+export de VoxelArc sin pesos). El `.bbmodel` simetrico (`shiba_symmetric.bbmodel`) SI tiene los
+pesos. Se reconstruye el GLB con skin y **se sobrescribe `assets/players/shiba/shiba_V2.glb`**
+(mismo path/uid: ninguna escena cambia).
+
+**Herramienta nueva:** `tools/ragdoll/bbmodel_a_glb.py`
+```
+python tools/ragdoll/bbmodel_a_glb.py --bbmodel assets/players/shiba/shiba_symmetric.bbmodel \
+    --esqueleto assets/players/shiba/shiba_V3.glb --salida <tmp>/shiba_V2.glb \
+    --textura assets/players/shiba/shiba_V3_shiba.png
+python tools/ragdoll/ik_en_modelos.py <tmp>/shiba_V2.glb
+```
+- Copia el **esqueleto** de `shiba_V3.glb` (marcos identicos al V2: dR=0, dPos=0) renombrado a la
+  nomenclatura canonica (`hand.L`, `f_index.01.L`, `spine.003`...) y lo valida contra `ESPERADOS`.
+- Reconstruye la **malla** desde el bbmodel (6754 tris == `shiba_V3.glb`, 9 mallas unidas en 1,
+  20262 vertices, 0 sin peso): triangula, normales planas, UV = `uv/256`, `JOINTS_0/WEIGHTS_0`.
+- Estructura: `metarig -> [Shiba (malla), spine, neutral_bone]` (Godot: `metarig -> Skeleton3D ->
+  Shiba`). Textura embebida = `shiba_V3_shiba.png` (la del V3). `ik_en_modelos.py` anade los 9 IK.
+- Al importar, Godot extrae la textura a `assets/players/shiba/shiba_V2_shiba.png` (el png viejo
+  `shiba_V2_Pluma dorada...png` queda sin uso y se borro).
+
+**GOTA medida (la que hacia salir el modelo "explotado" al posar):** `mat_inversa_rigida` de la
+script usaba las **columnas** de la rotacion donde iba la **fila** al trasladar: la traslacion de
+la inversa es `-R^T·t` y `(R^T·t)[r]` usa la **columna r de R** (con `rt` column-major:
+`m0*t0+m1*t1+m2*t2`, `m4*...`, `m8*...`). Mezclado, `G_rest · IBM != I` en **62 de 77 joints**
+(error 2.8 en los brazos): en reposo no se nota (casi) y en cuanto se posa -> sabanas negras
+gigantes. Verificado en Python tras el fix: peor error **5.6e-7**, y en Godot el GLB posado
+(rotando `upper_arm`/`thigh`/`head` a mano) se deforma limpio.
+Ademas el nodo `neutral_bone` de la plantilla trae **rotacion (-90 grados en X)** y no se puede
+reescribir el nodo a pelo: la capa (`Cube.011`) se apoya en el y se deformaba. Se conserva su TRS.
+**Regla: tras generar, comprobar `G_rest · IBM = I` para TODOS los joints en Python.**
+
+**Escena:** `shiba_player.tscn` tenia el override `capa_001 = visible false` de la instancia VIEJA
+(la malla nueva es UNA, ya no existe `capa_001`). Quitado con el editor 4.7.1 headless + `heren`
+(`run_script` con `scene_path` + `save: true`): el re-guardado elimino los 2 warnings de carga
+(`node has vanished` / `recovery needs to take place`) y materializo `Skeleton3D` con sus 77
+`bones/N/skin_scale = Vector3(1,1,1)` (ruido del guardado de MCP, valores por defecto) y
+reindijo los `PhysicalBone3D` (`index=1..15`, `parent_id_path` nuevo).
+
+**Bateria tras el cambio de modelo + fix IBM:** `pose_test` 0 fallos (palmas caminando L=5 R=6),
+`micro_red_test` OK, `ik_test` 0, `escaleras` 3/3, `PG_TEST` OK (up_col 0.945 peor 0.921, err max
+51.0 `foot.L`, salto 0.35), `AGUA_TEST` 17/17. Capturas: `f_frente`, `f_manos_click`, `f_fp_click`
+(modelo nuevo con sus texturas, punos simetricos en 1a persona).
 

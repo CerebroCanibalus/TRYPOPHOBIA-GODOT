@@ -36,6 +36,7 @@ envían huesos**.
 | Escena canónica | `src/player/shiba_player.tscn` (config: `src/ragdoll/rig/shiba_rig_config.tres`). **Sin clips** (ni `Anim/` ni `shiba_anim.tres`) y **sin nodo `Animated`**: el esqueleto maestro se sintetiza en runtime (`_crear_maestro_de_pose`). `body_follows_camera = true` (el cuerpo gira con la cámara) |
 | Pose objetivo (hoy) | **UNA sola fuente**: `PoseSourceProcedural` (postura por ángulos + marcha + `ResolverIK` + pie con planta explícita y apoyo cinemático). **P3 (2026-12-30): el sistema de clips se retiró** (`PoseSourceClips`, `AnimationDriver`, `ArmIK`, `clip_*`, `modo_pose`, `POSE_MODE` ya no existen) |
 | Huesos IK del modelo | **8 + `IK_Root`** en `shiba_V2.glb` (77 huesos), `coneja.glb` (62) y `src/ragdoll/models/Character.glb` (31): `IK_Foot/Knee/Hand/Elbow .L/.R`; `RagdollRig.ik_bones` + `RigReport` los exige |
+| Modelo Shiba (2026-12-30) | `assets/players/shiba/shiba_V2.glb` se **sobrescribe** con el look `shiba_V3` **con skin**: lo genera `tools/ragdoll/bbmodel_a_glb.py` desde `shiba_symmetric.bbmodel` (malla + pesos) + esqueleto de `shiba_V3.glb` (mismos marcos) + textura `shiba_V3_shiba.png`, y luego `ik_en_modelos.py`. **Invariante a comprobar: `G_rest · IBM = I` en los 77 joints** (si no, el modelo sale "explotado" al posar) |
 
 > **Desfase documental a tener en cuenta:** `Sistema_Animacion_Ragdoll.md` menciona `k=3000`, un
 > `ArmIK` en uso y clips. El código vigente usa `stiffness = 4000` y **no hay clips ni TwoBoneIK3D**:
@@ -109,13 +110,13 @@ Shiba (Node3D, ragdoll_character.gd)
 | `runtime/ragdoll_skeleton.gd` | `RagdollSkeleton` | Cuerpos físicos ya presentes, simulator, arranque de simulación, excepciones por pose | ✅ |
 | `runtime/ragdoll_motor.gd` | `RagdollMotor` | **El servo**: lleva cada cuerpo a la orientación objetivo | ✅ |
 | `runtime/pose_mirror.gd` | `PoseMirror` | Física → esqueleto visible; pelvis y huesos sin cuerpo | ✅ |
-| `runtime/animation_driver.gd` | `AnimationDriver` | `AnimationPlayer` + `AnimationTree`: clips, mezcla, `pose_of` | ⚠️ **a retirar en P3** |
+| ~~`runtime/animation_driver.gd`~~ | ~~`AnimationDriver`~~ | ~~`AnimationPlayer` + `AnimationTree`: clips, mezcla, `pose_of`~~ | ❌ **borrado en P3** (2026-12-30) |
 | `runtime/head_look.gd` | `HeadLook` | La cabeza sigue a la cámara (modifica el objetivo) | ✅ se queda |
-| `runtime/arm_ik.gd` | `ArmIK` | IK de brazos (resto de la librería) | ⚠️ **no usado** por `RagdollCharacter` |
+| ~~`runtime/arm_ik.gd`~~ | ~~`ArmIK`~~ | ~~IK de brazos~~ | ❌ **borrado en P3** (2026-12-30) |
 | `runtime/resolver_ik.gd` | `ResolverIK` | **IK analítico de 2 huesos** (objetivo + polo, recorte de alcance) sobre los huesos IK del modelo | ✅ P0.5 |
 | `pose/pose_intent.gd` | `PoseIntent` | Estado del tick que consume la fuente de pose | ✅ P0 |
 | `pose/pose_source.gd` | `PoseSource` | Contrato de fuente de pose (`setup/update/pose_of/is_ready/stance_of`) | ✅ P0 |
-| `pose/pose_source_clips.gd` | `PoseSourceClips` | Envoltura de `AnimationDriver` (modo `clips`) | ✅ P0 |
+| ~~`pose/pose_source_clips.gd`~~ | ~~`PoseSourceClips`~~ | ~~Envoltura de `AnimationDriver` (modo `clips`)~~ | ❌ **borrado en P3** (2026-12-30) |
 | `pose/pose_source_procedural.gd` | `PoseSourceProcedural` | Pose por código: brazos por ángulos + clavícula, marcha por distancia, aire, agacharse, nado, sprint, golpe y agarre por IK | ✅ P1 + A/B/C |
 | `runtime/fp_clip.gd` | `FpClip` | Recorte de 1ª persona (shader) | ✅ |
 | `character/ragdoll_character.gd` | `RagdollCharacter` | Raíz: input, movimiento, PD, agarre, agua, esqueleto | ✅ |
@@ -159,6 +160,8 @@ Estándar completo, solver y checklist por modelo: [`ik_en_modelos.md`](ik_en_mo
 3. `joint_type = 2` (ConeJoint). **Nunca `5`** (Generic6DOF → error de Box3D).
 4. **60 Hz** de física para el ragdoll.
 5. `CollisionShape3D` debe ser **hijo directo** del `CollisionObject3D`.
+5b. **Skin de un GLB propio: `G_rest · IBM = I` en todos los joints** antes de usarlo (ver
+    `animacion_procedural.md` §18; en repose casi no se nota y al posar explota).
 6. La ley del servo es **velocidad angular con error en quaternion**; el tope de velocidad angular
    es de decenas (`40`), no `6`. No se vuelve al PD por torque ni al error relativo sin medir (T21–T27).
 7. La masa es del **volumen**; lo que el hueso soporta es ganancia del servo.

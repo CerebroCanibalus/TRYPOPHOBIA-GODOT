@@ -9,7 +9,8 @@ extends Node3D
 ##   SHOT_VISTA=derecha   -> frente | derecha | atras | izquierda (3a persona)
 ##   VISTAS DE CERCA (siguen al hueso en el mundo):
 ##     mano        -> la mano izquierda desde delante-izquierda (fov 32)
-##     mano_lado   -> la mano izquierda desde el lado +X
+##     mano_lado   -> la mano izquierda desde el lado EXTERIOR (-X)
+##     mano_in     -> la mano izquierda desde el lado del CUERPO (+X)
 ##     mano_atras  -> la mano izquierda desde atras
 ##     manos       -> las dos manos de frente
 ##     torso       -> el pecho de frente
@@ -111,7 +112,7 @@ func _colocar_camara() -> void:
 					_cam.global_transform = c3.global_transform
 					_cam.fov = c3.fov
 					return
-		"mano", "mano_lado", "mano_atras", "manos", "torso":
+		"mano", "mano_lado", "mano_in", "mano_atras", "manos", "torso":
 			return _colocar_cercana()
 	_cam.fov = 50.0
 	_cam.global_position = p + off
@@ -128,6 +129,10 @@ func _colocar_cercana() -> void:
 	match _vista:
 		"mano_lado":
 			despl = Vector3(-0.75, 0.05, 0.0)
+		"mano_in":
+			# desde el lado del CUERPO (+X) de la mano izquierda: aqui se ve la
+			# PALMA si el roll es correcto (mira a la linea media). :v
+			despl = Vector3(0.75, 0.05, 0.0)
 		"mano_atras":
 			despl = Vector3(-0.30, 0.12, 0.65)
 		"manos":

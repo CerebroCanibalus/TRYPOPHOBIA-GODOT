@@ -52,15 +52,14 @@ func _muestrear_estab() -> void:
 	if sk == null:
 		return
 	for lado in ["L", "R"]:
-		# La palma es el +Z LOCAL del hueso de la MANO en los dos lados
-		# (medido 2026-12-30; el hueso de la mano queda detras de las raices
-		# de dedos y pulgar). Antes se leia el X del indice, que en la
-		# izquierda apunta al DORSO. :v
+		# La palma es +X local (L) / -X local (R) del hueso de la MANO
+		# (medido 2026-12-30: en la T-pose la palma mira ABAJO, y el X local
+		# de hand.L es (0,-1,0) mientras el de hand.R es (0,+1,0)). :v
 		var i := sk.find_bone("hand." + lado)
 		if i < 0:
 			continue
 		var g: Transform3D = sk.global_transform * sk.get_bone_global_pose(i)
-		var palma := g.basis.z.normalized()
+		var palma := g.basis.x.normalized() * (1.0 if lado == "L" else -1.0)
 		var dentro := Vector3(1.0 if lado == "L" else -1.0, 0.0, 0.0)
 		var ph := Vector3(palma.x, 0.0, palma.z)
 		if ph.length() < 0.01:

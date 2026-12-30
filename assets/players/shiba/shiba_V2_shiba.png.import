@@ -2,25 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwp5rh0i535l0"
-path.s3tc="res://.godot/imported/shiba_V2_Pluma dorada texturizada sobre transparencia.png-25ebdbdf0be8ea1da0e5493d1a5804e4.s3tc.ctex"
+uid="uid://ccvowtnt3ugrf"
+path.s3tc="res://.godot/imported/shiba_V2_shiba.png-bb9071f3e0866ef01001a90f28b3652b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "488d2870f2733c3f08c50d7045ca878d"
+"md5": "19f7a92c546594df6bd98d0094b0ac30"
 }
 
 [deps]
 
-source_file="res://assets/players/shiba/shiba_V2_Pluma dorada texturizada sobre transparencia.png"
-dest_files=["res://.godot/imported/shiba_V2_Pluma dorada texturizada sobre transparencia.png-25ebdbdf0be8ea1da0e5493d1a5804e4.s3tc.ctex"]
+source_file="res://assets/players/shiba/shiba_V2_shiba.png"
+dest_files=["res://.godot/imported/shiba_V2_shiba.png-bb9071f3e0866ef01001a90f28b3652b.s3tc.ctex"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -29,6 +30,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

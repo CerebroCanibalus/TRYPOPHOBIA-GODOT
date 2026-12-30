@@ -6,6 +6,28 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
 
 ---
 
+## 2026-12-30 - Modelo nuevo del Shiba (shiba_V3 con skin) + manos (palma +X/-X)
+
+**Que:**
+- El `shiba_V3.glb` (estatico, sin skin) se convierte al modelo jugable **con skin**:
+  `tools/ragdoll/bbmodel_a_glb.py` reconstruye la malla desde `shiba_symmetric.bbmodel`
+  (6754 tris, 20262 verts, pesos) con el esqueleto de `shiba_V3.glb` renombrado a la
+  nomenclatura canonica y la textura `shiba_V3_shiba.png`; `ik_en_modelos.py` anade los 9 IK.
+  Se **sobrescribe `assets/players/shiba/shiba_V2.glb`** (mismo path/uid: ninguna escena cambia).
+- **Bug del skin resuelto:** la inversa rigida de la conversion usaba columnas donde iban
+  filas (`-R^T * t`) -> `G_rest * IBM != I` en 62/77 joints -> el modelo salia "explotado"
+  al posar. Fix + verificacion (peor error 5.6e-7). `neutral_bone` conserva su rotacion.
+- **Manos:** la palma es **+X local en L / -X local en R** (medido: en T-pose la palma mira
+  abajo). `palma_mundo`, `_orientar_manos` y el eje de cierre por geometria actualizados;
+  puños simetricos en `shiba_shot` (`SHOT_VISTA=manos|fp`, `SHOT_AGARRE=1`).
+- `shiba_player.tscn`: quitado el override obsoleto `capa_001` (re-guardado por MCP; sin
+  warnings de carga).
+
+**Evidencia:** pose_test 0, micro_red OK, escaleras 3/3, ik_test 0, PG_TEST OK (up_col 0.945
+peor 0.921, err max 51.0 foot.L, salto 0.35), AGUA_TEST 17/17.
+
+---
+
 ## 2026-11-03 - Ragdoll: los huesos fisicos pasan a la ESCENA (regla dura)
 
 **Que:** el `RagdollSkeleton` ya **no crea ni un solo `PhysicalBone3D`**. Los 21

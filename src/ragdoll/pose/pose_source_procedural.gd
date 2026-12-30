@@ -85,17 +85,17 @@ const ESCALA_MAX := 1.5
 ## siempre). Aqui se les da:
 ##   * DOBLADO: relajado (nunca rectos) y cerrados al AGARRAR.
 ##   * RETARDO (spring-lag): el dedo se queda atras cuando la mano gira.
-## Eje de doblado: sale de la GEOMETRIA de cada hueso, no de un eje fijo.
+## Eje de doblado: sale de la GEOMETRIA de la mano, no de un eje fijo.
 ## MEDIDO en shiba_V2.glb (2026-12-30):
-##   * la PALMA es el +Z LOCAL en LAS DOS manos (el origen de la mano queda
-##     0,04 m detras de las raices de los dedos y del pulgar);
-##   * en los dedos el Z local es perpendicular a la palma, pero en el PULGAR
-##     queda casi PARALELO (|Z.palma| = 0.84..0.90) -> giraba de lado: pulgar
-##     "raro".
-## Con el eje `(direccion del hueso) x (normal de la palma)` en el marco LOCAL
-## del hueso el giro mueve la punta HACIA la palma en todos (dedos y pulgar).
-## Antes se suponia la palma en -Z local para la IZQUIERDA: la palma izquierda
-## miraba AFUERA y sus dedos cerraban por el dorso. :v
+##   * la PALMA mira ABAJO en la T-pose (los dedos se doblan hacia -Y en el
+##     nudillo) -> en el hueso de la mano es +X local (L) / -X local (R);
+##   * en los dedos la flexion es sobre el X local (no el Z: el Z de la
+##     falange es la normal de la palma, girar ahi los abre/cierra de LADO);
+##   * en el PULGAR el eje no coincide con el de los dedos (su cadena va
+##     diagonal).
+## Por eso el eje se calcula POR HUESO: `(Y local = direccion) x (normal de
+## la palma en el marco local del hueso)`; girar +grados mueve la punta hacia
+## la palma. Vale igual para dedos y pulgar. :v
 ## Angulo de cada falange con la mano relajada (grados).
 const DEDO_RELAJADO := 8.0
 ## Angulo de cada falange con la mano CERRADA (agarre).
@@ -305,19 +305,20 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 			_registrar_ik(int(brazo["ik_hand"]))
 			_registrar_ik(int(brazo["ik_elbow"]))
 	# --- secundarios: dedos (mano) y dedos del pie / otros (solo retardo) ---
-	# Normal de la palma en REPOSO (mundo): es el +Z LOCAL en LAS DOS manos.
-	# MEDIDO (2026-12-30): el origen de la mano esta 0,04 m detras de las
-	# raices de los dedos Y del pulgar -> los dos elementos estan al lado del
-	# +Z local, que es el lado de la palma. (Antes se suponia -Z en la
-	# izquierda por el "marco girado 180 grados" de la mano derecha: era al
-	# reves -- la palma IZQUIERDA miraba afuera y sus dedos cerraban por el
-	# DORSO.) :v
+	# Normal de la palma en REPOSO (mundo). MEDIDO en shiba_V2.glb:
+	# la cadena de dedos se dobla hacia ABAJO (-Y) en la T-pose (flexion de
+	# nudillo: metacarpiano (0.98,-0.08,0.19) -> falange (0.94,-0.32,0.16)) ->
+	# en la T-pose la palma mira ABAJO. En el hueso de la mano eso es su
+	# +X local en la IZQUIERDA (X = (0,-1,0.07)) y su -X en la DERECHA
+	# (X = (0,+1,-0.07)). (Antes se tomo el +Z local, que en la T-pose mira
+	# ADELANTE: los dedos cerraban de lado y el puno salia retorcido.) :v
 	var palma_mundo := {}
 	for lado_p in ["L", "R"]:
 		var h := animated_skel.find_bone("hand." + String(lado_p))
 		if h < 0:
 			continue
-		palma_mundo[lado_p] = animated_skel.get_bone_global_rest(h).basis.z.normalized()
+		var s_p: float = 1.0 if lado_p == "L" else -1.0
+		palma_mundo[lado_p] = animated_skel.get_bone_global_rest(h).basis.x.normalized() * s_p
 	for i in n:
 		var bn := animated_skel.get_bone_name(i)
 		var es_dedo := false
@@ -776,11 +777,10 @@ func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
 ## 2026-12-30: palma L F=+0.64 U=-0.77) -> el puno se veia del reves y el
 ## pulgar colgaba por debajo de la mano.
 ##
-## En LAS DOS manos la palma es su +Z local (medido 2026-12-30: el origen del
-## hueso de la mano queda 0,04 m DETRAS de las raices de los dedos y del
-## pulgar -> los dos estan al lado del +Z local). El roll se impone con el
-## mismo signo logico en los dos lados: Z del hueso = hacia la linea media.
-## Se usa el `signo` de la abduccion (`+X` = izquierda del esqueleto). :v
+## En el hueso de la mano la palma es +X local en la IZQUIERDA y -X en la
+## DERECHA (medido: en la T-pose la palma mira ABAJO y el X local de hand.L
+## es (0,-1,0) mientras el de hand.R es (0,+1,0)). Se pone ese eje hacia la
+## linea media (`p`) y la Y sigue al brazo. :v
 func _orientar_manos() -> void:
 	if animated_skel == null:
 		return
@@ -807,10 +807,11 @@ func _orientar_manos() -> void:
 		if p.length() < 0.01:
 			continue
 		p = p.normalized()
-		# La palma es el +Z local en LAS DOS manos (ver `palma_mundo` en setup),
-		# asi que el eje local de la mano va hacia la palma en ambos lados.
-		var zt := p
-		var xt := y.cross(zt).normalized()
+		# La palma es el +X local (L) / -X local (R): ese eje va a `p`; la Z
+		# sale de X x Y para que la base siga siendo dextrogira. :v
+		var s_palma: float = 1.0 if lado == "L" else -1.0
+		var xt := p * s_palma
+		var zt := xt.cross(y).normalized()
 		var m := Basis(xt, y, zt)
 		var padre := animated_skel.get_bone_parent(id)
 		var base_padre := Basis.IDENTITY
