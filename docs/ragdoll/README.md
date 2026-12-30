@@ -186,7 +186,7 @@ Estándar completo, solver y checklist por modelo: [`ik_en_modelos.md`](ik_en_mo
 | **Forge** | Genera rig y escena desde un modelo; imprime informe | `tools/ragdoll_forge/forge.gd` |
 | **IK (P0.5)** | 8 huesos IK en el modelo + `ResolverIK` lleva pata/brazo a objetivo; recorte de alcance | `-s res://tests/ragdoll/ik_test.gd` (Shiba y Coneja, 0 fallos) |
 | **Pose (A/B/C/D/E)** | postura de brazos, agacharse, salto/aire, agarre por IK tras caminar, **marcha** (cadencia 1.2–3 pasos/s y paso ≥ 0,50 m), **rumbo** (el cuerpo sigue a la cámara al girar 180°) y **dedos** (relajado 8°, agarre 55°, retardo 4,2° al girar) | `-s res://tests/ragdoll/pose_test.gd` (Shiba, 0 fallos) |
-| **Micro-red (P4 · M0/M3)** | descriptor de 8 floats del rig + `MicroRedMorfologica` (MLP 8→16→6 en JSON, clamp 0,6..1,5, fallback 1.0) + `aplicar_escalas` | `-s res://tests/ragdoll/micro_red_test.gd` (0 fallos) |
+| **Micro-red (P4 · M0-M4, ACTIVA)** | descriptor de 8 floats del rig + `MicroRedMorfologica` (MLP 8→16→6 en JSON, clamp 0,6..1,5, fallback 1.0; **ajuste respecto a la referencia**: el Shiba = 1.0 exacto) + `RagdollCharacter.aplicar_escalas_morfo` (4 en metros: bajada/agachado/sonda/paso_max) y `PoseSourceProcedural.aplicar_escalas` (paso/duty) | `-s res://tests/ragdoll/micro_red_test.gd` (0 fallos) · banco: `-s res://tools/ragdoll_autotune/autoajuste.gd` · validación: `AUTO_VALIDAR=1` |
 
 Comandos exactos y sus gotchas (`--path` con comillas, `--quit-after` en frames, `--fixed-fps`) en
 [`docs/arquitectura.md`](../arquitectura.md) §6.

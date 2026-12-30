@@ -1,9 +1,11 @@
 {
+  "alto_escalon": 0.4,
   "candidatos_por_coordenada": [
-    1.0,
     0.8,
-    1.25
+    1.25,
+    1.5
   ],
+  "crouch_ticks": 60,
   "escalas_longitud": [
     0.75,
     0.85,
@@ -37,14 +39,19 @@
       ],
       "m": 0.421875,
       "metricas": {
+        "alcance_agachado": 0.7239,
+        "alcance_caminando": 0.9838,
         "sigma": 0.189,
         "sigma_media": 0.169,
-        "up_end": 0.943,
+        "subio_escalon": true,
+        "up_end": 0.969,
+        "up_escalon": 0.937,
         "up_min": 0.788,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.114
       },
       "s": 0.75,
-      "score": 2.6925
+      "score": 1.7923
     },
     {
       "cuerpo": "s0.75",
@@ -68,138 +75,91 @@
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.17,
-        "sigma_media": 0.152,
-        "up_end": 0.904,
-        "up_min": 0.799,
-        "v_media": 1.116
-      },
-      "s": 0.75,
-      "score": 2.6981
-    },
-    {
-      "cuerpo": "s0.75",
-      "descriptor": [
-        1.20828020572662,
-        0.289467424154282,
-        0.300361633300781,
-        0.441555500030518,
-        0.586687564849854,
-        15.451171875,
-        0.790673971176147,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.421875,
-      "metricas": {
-        "sigma": 0.25,
-        "sigma_media": 0.225,
-        "up_end": 0.944,
-        "up_min": 0.83,
-        "v_media": 1.112
-      },
-      "s": 0.75,
-      "score": 2.6222
-    },
-    {
-      "cuerpo": "s0.75",
-      "descriptor": [
-        1.20828020572662,
-        0.289467424154282,
-        0.300361633300781,
-        0.441555500030518,
-        0.586687564849854,
-        15.451171875,
-        0.790673971176147,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.421875,
-      "metricas": {
-        "sigma": 0.213,
-        "sigma_media": 0.19,
-        "up_end": 0.809,
-        "up_min": 0.766,
-        "v_media": 1.122
-      },
-      "s": 0.75,
-      "score": 2.4946
-    },
-    {
-      "cuerpo": "s0.75",
-      "descriptor": [
-        1.20828020572662,
-        0.289467424154282,
-        0.300361633300781,
-        0.441555500030518,
-        0.586687564849854,
-        15.451171875,
-        0.790673971176147,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.421875,
-      "metricas": {
-        "sigma": 0.184,
-        "sigma_media": 0.165,
-        "up_end": 0.846,
-        "up_min": 0.803,
-        "v_media": 1.117
-      },
-      "s": 0.75,
-      "score": 2.6169
-    },
-    {
-      "cuerpo": "s0.75",
-      "descriptor": [
-        1.20828020572662,
-        0.289467424154282,
-        0.300361633300781,
-        0.441555500030518,
-        0.586687564849854,
-        15.451171875,
-        0.790673971176147,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.0,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.421875,
-      "metricas": {
+        "alcance_agachado": 0.7239,
+        "alcance_caminando": 1.0108,
         "sigma": 0.201,
-        "sigma_media": 0.179,
-        "up_end": 0.878,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.951,
+        "up_escalon": 0.821,
         "up_min": 0.789,
-        "v_media": 1.124
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
       },
       "s": 0.75,
-      "score": 2.6083
+      "score": 1.8454
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7239,
+        "alcance_caminando": 0.9576,
+        "sigma": 0.215,
+        "sigma_media": 0.194,
+        "subio_escalon": true,
+        "up_end": 0.951,
+        "up_escalon": 0.923,
+        "up_min": 0.768,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.111
+      },
+      "s": 0.75,
+      "score": 1.7387
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7239,
+        "alcance_caminando": 0.9372,
+        "sigma": 0.178,
+        "sigma_media": 0.16,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.914,
+        "up_min": 0.825,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.109
+      },
+      "s": 0.75,
+      "score": 1.694
     },
     {
       "cuerpo": "s0.75",
@@ -215,7 +175,151 @@
       ],
       "escalas": [
         0.8,
+        0.8,
         1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.918,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
+      },
+      "s": 0.75,
+      "score": 1.9531
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.6561,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.956,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
+      },
+      "s": 0.75,
+      "score": 1.7085
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.5883,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.945,
+        "up_escalon": 0.933,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
+      },
+      "s": 0.75,
+      "score": 1.5691
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.941,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
+      },
+      "s": 0.75,
+      "score": 1.9523
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
         1.25,
         1.0,
         1.0,
@@ -223,14 +327,19 @@
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.245,
-        "sigma_media": 0.221,
-        "up_end": 0.931,
-        "up_min": 0.816,
-        "v_media": 1.112
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.929,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
       },
       "s": 0.75,
-      "score": 2.603
+      "score": 1.9518
     },
     {
       "cuerpo": "s0.75",
@@ -246,7 +355,43 @@
       ],
       "escalas": [
         0.8,
+        0.8,
+        1.5,
         1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.937,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
+      },
+      "s": 0.75,
+      "score": 1.9481
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
         1.0,
         0.8,
         1.0,
@@ -254,14 +399,19 @@
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.194,
-        "sigma_media": 0.174,
-        "up_end": 0.923,
-        "up_min": 0.815,
-        "v_media": 1.113
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": false,
+        "up_end": 0.946,
+        "up_escalon": 0.929,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
       },
       "s": 0.75,
-      "score": 2.6877
+      "score": 0.4523
     },
     {
       "cuerpo": "s0.75",
@@ -277,7 +427,7 @@
       ],
       "escalas": [
         0.8,
-        1.0,
+        0.8,
         1.0,
         1.25,
         1.0,
@@ -285,14 +435,19 @@
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.172,
-        "sigma_media": 0.154,
-        "up_end": 0.853,
-        "up_min": 0.761,
-        "v_media": 1.116
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.921,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
       },
       "s": 0.75,
-      "score": 2.6042
+      "score": 1.9518
     },
     {
       "cuerpo": "s0.75",
@@ -308,7 +463,43 @@
       ],
       "escalas": [
         0.8,
+        0.8,
         1.0,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0108,
+        "sigma": 0.201,
+        "sigma_media": 0.18,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.921,
+        "up_min": 0.789,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.119
+      },
+      "s": 0.75,
+      "score": 1.9481
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
         1.0,
         1.0,
         0.8,
@@ -316,14 +507,19 @@
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.189,
-        "sigma_media": 0.169,
-        "up_end": 0.892,
-        "up_min": 0.797,
-        "v_media": 1.12
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 0.9668,
+        "sigma": 0.217,
+        "sigma_media": 0.195,
+        "subio_escalon": true,
+        "up_end": 0.941,
+        "up_escalon": 0.931,
+        "up_min": 0.804,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.118
       },
       "s": 0.75,
-      "score": 2.6502
+      "score": 1.8644
     },
     {
       "cuerpo": "s0.75",
@@ -339,7 +535,7 @@
       ],
       "escalas": [
         0.8,
-        1.0,
+        0.8,
         1.0,
         1.0,
         1.25,
@@ -347,14 +543,19 @@
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.19,
-        "sigma_media": 0.17,
-        "up_end": 0.931,
-        "up_min": 0.83,
-        "v_media": 1.116
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0749,
+        "sigma": 0.246,
+        "sigma_media": 0.22,
+        "subio_escalon": true,
+        "up_end": 0.951,
+        "up_escalon": 0.93,
+        "up_min": 0.84,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.115
       },
       "s": 0.75,
-      "score": 2.718
+      "score": 1.7993
     },
     {
       "cuerpo": "s0.75",
@@ -370,22 +571,63 @@
       ],
       "escalas": [
         0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.5,
+        1.0
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.1095,
+        "sigma": 0.219,
+        "sigma_media": 0.197,
+        "subio_escalon": true,
+        "up_end": 0.921,
+        "up_escalon": 0.921,
+        "up_min": 0.828,
+        "up_min_estado": "AGACHAR",
+        "v_media": 1.111
+      },
+      "s": 0.75,
+      "score": 1.7869
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
         1.0,
         1.0,
         1.0,
-        1.25,
         0.8
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.179,
-        "sigma_media": 0.161,
-        "up_end": 0.953,
-        "up_min": 0.807,
-        "v_media": 1.114
+        "alcance_agachado": 0.7781,
+        "alcance_caminando": 0.9695,
+        "sigma": 0.219,
+        "sigma_media": 0.195,
+        "subio_escalon": true,
+        "up_end": 0.962,
+        "up_escalon": 0.935,
+        "up_min": 0.788,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.127
       },
       "s": 0.75,
-      "score": 2.736
+      "score": 1.8699
     },
     {
       "cuerpo": "s0.75",
@@ -401,22 +643,63 @@
       ],
       "escalas": [
         0.8,
+        0.8,
         1.0,
         1.0,
         1.0,
-        1.25,
         1.25
       ],
       "m": 0.421875,
       "metricas": {
-        "sigma": 0.197,
-        "sigma_media": 0.177,
-        "up_end": 0.886,
-        "up_min": 0.832,
-        "v_media": 1.11
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.0639,
+        "sigma": 0.211,
+        "sigma_media": 0.191,
+        "subio_escalon": true,
+        "up_end": 0.93,
+        "up_escalon": 0.929,
+        "up_min": 0.801,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.107
       },
       "s": 0.75,
-      "score": 2.6606
+      "score": 1.8819
+    },
+    {
+      "cuerpo": "s0.75",
+      "descriptor": [
+        1.20828020572662,
+        0.289467424154282,
+        0.300361633300781,
+        0.441555500030518,
+        0.586687564849854,
+        15.451171875,
+        0.790673971176147,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 0.421875,
+      "metricas": {
+        "alcance_agachado": 0.7782,
+        "alcance_caminando": 1.073,
+        "sigma": 0.235,
+        "sigma_media": 0.211,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.956,
+        "up_min": 0.81,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.111
+      },
+      "s": 0.75,
+      "score": 1.8261
     },
     {
       "cuerpo": "s0.85",
@@ -440,14 +723,19 @@
       ],
       "m": 0.614125,
       "metricas": {
+        "alcance_agachado": 0.7558,
+        "alcance_caminando": 1.005,
         "sigma": 0.163,
         "sigma_media": 0.148,
-        "up_end": 0.977,
+        "subio_escalon": true,
+        "up_end": 0.917,
+        "up_escalon": 0.908,
         "up_min": 0.794,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.102
       },
       "s": 0.85,
-      "score": 2.7714
+      "score": 1.8985
     },
     {
       "cuerpo": "s0.85",
@@ -471,14 +759,451 @@
       ],
       "m": 0.614125,
       "metricas": {
+        "alcance_agachado": 0.7558,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.91,
+        "up_escalon": 0.895,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.9169
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.7558,
+        "alcance_caminando": 0.9805,
         "sigma": 0.147,
         "sigma_media": 0.134,
-        "up_end": 0.943,
-        "up_min": 0.785,
+        "subio_escalon": true,
+        "up_end": 0.919,
+        "up_escalon": 0.931,
+        "up_min": 0.806,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.103
+      },
+      "s": 0.85,
+      "score": 1.8482
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.7558,
+        "alcance_caminando": 0.9561,
+        "sigma": 0.163,
+        "sigma_media": 0.148,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.917,
+        "up_min": 0.824,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.105
+      },
+      "s": 0.85,
+      "score": 1.7957
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.888,
+        "up_escalon": 0.96,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.9639
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.696,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.928,
+        "up_escalon": 0.944,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.796
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.6361,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.935,
+        "up_escalon": 0.934,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.6725
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": false,
+        "up_end": 0.888,
+        "up_escalon": 0.972,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 0.4631
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.888,
+        "up_escalon": 0.943,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.9627
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.888,
+        "up_escalon": 0.944,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.9589
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": false,
+        "up_end": 0.888,
+        "up_escalon": 0.972,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 0.4631
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.888,
+        "up_escalon": 0.952,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.9627
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0248,
+        "sigma": 0.121,
+        "sigma_media": 0.11,
+        "subio_escalon": true,
+        "up_end": 0.888,
+        "up_escalon": 0.952,
+        "up_min": 0.791,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.85,
+      "score": 1.9589
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 0.9835,
+        "sigma": 0.152,
+        "sigma_media": 0.139,
+        "subio_escalon": true,
+        "up_end": 0.954,
+        "up_escalon": 0.964,
+        "up_min": 0.776,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.096
       },
       "s": 0.85,
-      "score": 2.7237
+      "score": 1.8972
     },
     {
       "cuerpo": "s0.85",
@@ -493,240 +1218,28 @@
         1.0
       ],
       "escalas": [
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.11,
-        "sigma_media": 0.1,
-        "up_end": 0.903,
-        "up_min": 0.782,
-        "v_media": 1.098
-      },
-      "s": 0.85,
-      "score": 2.6821
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.131,
-        "sigma_media": 0.119,
-        "up_end": 0.98,
-        "up_min": 0.794,
-        "v_media": 1.1
-      },
-      "s": 0.85,
-      "score": 2.7726
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.143,
-        "sigma_media": 0.13,
-        "up_end": 0.99,
-        "up_min": 0.788,
-        "v_media": 1.101
-      },
-      "s": 0.85,
-      "score": 2.7772
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.132,
-        "sigma_media": 0.12,
-        "up_end": 0.965,
-        "up_min": 0.819,
-        "v_media": 1.1
-      },
-      "s": 0.85,
-      "score": 2.7817
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.164,
-        "sigma_media": 0.15,
-        "up_end": 0.939,
-        "up_min": 0.801,
-        "v_media": 1.09
-      },
-      "s": 0.85,
-      "score": 2.7271
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.142,
-        "sigma_media": 0.129,
-        "up_end": 0.993,
-        "up_min": 0.792,
-        "v_media": 1.101
-      },
-      "s": 0.85,
-      "score": 2.7825
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 0.614125,
-      "metricas": {
-        "sigma": 0.143,
-        "sigma_media": 0.13,
-        "up_end": 0.962,
-        "up_min": 0.785,
-        "v_media": 1.102
-      },
-      "s": 0.85,
-      "score": 2.7444
-    },
-    {
-      "cuerpo": "s0.85",
-      "descriptor": [
-        1.36938452720642,
-        0.328063130378723,
-        0.340409845113754,
-        0.500429570674896,
-        0.664912819862366,
-        22.4923286437988,
-        0.896097242832184,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
         0.8,
         0.8,
+        1.0,
+        1.0,
+        1.25,
         1.0
       ],
       "m": 0.614125,
       "metricas": {
-        "sigma": 0.151,
-        "sigma_media": 0.137,
-        "up_end": 0.984,
-        "up_min": 0.796,
-        "v_media": 1.103
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0862,
+        "sigma": 0.103,
+        "sigma_media": 0.094,
+        "subio_escalon": true,
+        "up_end": 0.945,
+        "up_escalon": 0.926,
+        "up_min": 0.765,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
       },
       "s": 0.85,
-      "score": 2.7762
+      "score": 1.8398
     },
     {
       "cuerpo": "s0.85",
@@ -741,23 +1254,28 @@
         1.0
       ],
       "escalas": [
-        1.0,
-        1.25,
-        1.0,
         0.8,
-        1.25,
+        0.8,
+        1.0,
+        1.0,
+        1.5,
         1.0
       ],
       "m": 0.614125,
       "metricas": {
-        "sigma": 0.138,
-        "sigma_media": 0.125,
-        "up_end": 0.994,
-        "up_min": 0.793,
-        "v_media": 1.103
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.1568,
+        "sigma": 0.147,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.958,
+        "up_escalon": 0.883,
+        "up_min": 0.775,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
       },
       "s": 0.85,
-      "score": 2.7833
+      "score": 1.6949
     },
     {
       "cuerpo": "s0.85",
@@ -772,23 +1290,28 @@
         1.0
       ],
       "escalas": [
-        1.0,
-        1.25,
-        1.0,
         0.8,
+        0.8,
+        1.0,
+        1.0,
         1.0,
         0.8
       ],
       "m": 0.614125,
       "metricas": {
-        "sigma": 0.144,
-        "sigma_media": 0.131,
-        "up_end": 0.987,
-        "up_min": 0.796,
-        "v_media": 1.101
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 0.9835,
+        "sigma": 0.118,
+        "sigma_media": 0.107,
+        "subio_escalon": true,
+        "up_end": 0.941,
+        "up_escalon": 0.974,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
       },
       "s": 0.85,
-      "score": 2.7799
+      "score": 1.9009
     },
     {
       "cuerpo": "s0.85",
@@ -803,23 +1326,64 @@
         1.0
       ],
       "escalas": [
-        1.0,
-        1.25,
-        1.0,
         0.8,
+        0.8,
+        1.0,
+        1.0,
         1.0,
         1.25
       ],
       "m": 0.614125,
       "metricas": {
-        "sigma": 0.142,
-        "sigma_media": 0.129,
-        "up_end": 0.987,
-        "up_min": 0.795,
-        "v_media": 1.101
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.0862,
+        "sigma": 0.176,
+        "sigma_media": 0.162,
+        "subio_escalon": true,
+        "up_end": 0.909,
+        "up_escalon": 0.884,
+        "up_min": 0.777,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.089
       },
       "s": 0.85,
-      "score": 2.7786
+      "score": 1.8309
+    },
+    {
+      "cuerpo": "s0.85",
+      "descriptor": [
+        1.36938452720642,
+        0.328063130378723,
+        0.340409845113754,
+        0.500429570674896,
+        0.664912819862366,
+        22.4923286437988,
+        0.896097242832184,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 0.614125,
+      "metricas": {
+        "alcance_agachado": 0.8037,
+        "alcance_caminando": 1.1088,
+        "sigma": 0.171,
+        "sigma_media": 0.16,
+        "subio_escalon": true,
+        "up_end": 0.918,
+        "up_escalon": 0.9,
+        "up_min": 0.742,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.069
+      },
+      "s": 0.85,
+      "score": 1.7333
     },
     {
       "cuerpo": "s0.95",
@@ -843,14 +1407,19 @@
       ],
       "m": 0.857375,
       "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
         "sigma": 0.139,
         "sigma_media": 0.127,
-        "up_end": 0.962,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.906,
         "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.1
       },
       "s": 0.95,
-      "score": 2.7632
+      "score": 1.9697
     },
     {
       "cuerpo": "s0.95",
@@ -874,14 +1443,19 @@
       ],
       "m": 0.857375,
       "metricas": {
-        "sigma": 0.143,
-        "sigma_media": 0.131,
-        "up_end": 0.941,
-        "up_min": 0.822,
-        "v_media": 1.097
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0332,
+        "sigma": 0.13,
+        "sigma_media": 0.118,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.919,
+        "up_min": 0.794,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
       },
       "s": 0.95,
-      "score": 2.7597
+      "score": 1.9504
     },
     {
       "cuerpo": "s0.95",
@@ -905,14 +1479,451 @@
       ],
       "m": 0.857375,
       "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 0.9934,
+        "sigma": 0.152,
+        "sigma_media": 0.138,
+        "subio_escalon": true,
+        "up_end": 0.952,
+        "up_escalon": 0.916,
+        "up_min": 0.818,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 0.95,
+      "score": 1.9228
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 0.9715,
+        "sigma": 0.166,
+        "sigma_media": 0.151,
+        "subio_escalon": true,
+        "up_end": 0.952,
+        "up_escalon": 0.915,
+        "up_min": 0.83,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 0.95,
+      "score": 1.8756
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.8238,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.939,
+        "up_escalon": 0.912,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.9261
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.7275,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.951,
+        "up_escalon": 0.884,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.8613
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.6739,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.941,
+        "up_escalon": 0.882,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.7505
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": false,
+        "up_end": 0.949,
+        "up_escalon": 0.945,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 0.4689
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.935,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.9684
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.939,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.9647
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": false,
+        "up_end": 0.949,
+        "up_escalon": 0.945,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 0.4689
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.871,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.9684
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0154,
+        "sigma": 0.139,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.871,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 0.95,
+      "score": 1.9647
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 0.9737,
+        "sigma": 0.143,
+        "sigma_media": 0.131,
+        "subio_escalon": true,
+        "up_end": 0.957,
+        "up_escalon": 0.96,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.097
+      },
+      "s": 0.95,
+      "score": 1.8826
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0773,
         "sigma": 0.127,
         "sigma_media": 0.116,
+        "subio_escalon": true,
         "up_end": 0.938,
+        "up_escalon": 0.944,
         "up_min": 0.796,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.096
       },
       "s": 0.95,
-      "score": 2.7296
+      "score": 1.8586
     },
     {
       "cuerpo": "s0.95",
@@ -928,22 +1939,27 @@
       ],
       "escalas": [
         1.0,
-        0.8,
         1.0,
         1.0,
         1.0,
+        1.5,
         1.0
       ],
       "m": 0.857375,
       "metricas": {
-        "sigma": 0.134,
-        "sigma_media": 0.122,
-        "up_end": 0.965,
-        "up_min": 0.816,
-        "v_media": 1.095
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.1485,
+        "sigma": 0.14,
+        "sigma_media": 0.128,
+        "subio_escalon": true,
+        "up_end": 0.945,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.096
       },
       "s": 0.95,
-      "score": 2.7752
+      "score": 1.7125
     },
     {
       "cuerpo": "s0.95",
@@ -959,239 +1975,27 @@
       ],
       "escalas": [
         1.0,
-        1.25,
         1.0,
         1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.15,
-        "sigma_media": 0.136,
-        "up_end": 0.935,
-        "up_min": 0.786,
-        "v_media": 1.097
-      },
-      "s": 0.95,
-      "score": 2.7175
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.119,
-        "sigma_media": 0.108,
-        "up_end": 0.963,
-        "up_min": 0.844,
-        "v_media": 1.102
-      },
-      "s": 0.95,
-      "score": 2.8052
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.167,
-        "sigma_media": 0.153,
-        "up_end": 0.992,
-        "up_min": 0.821,
-        "v_media": 1.09
-      },
-      "s": 0.95,
-      "score": 2.7946
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.123,
-        "sigma_media": 0.111,
-        "up_end": 0.947,
-        "up_min": 0.844,
-        "v_media": 1.101
-      },
-      "s": 0.95,
-      "score": 2.7878
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.126,
-        "sigma_media": 0.115,
-        "up_end": 0.955,
-        "up_min": 0.83,
-        "v_media": 1.101
-      },
-      "s": 0.95,
-      "score": 2.7827
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        0.8,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.12,
-        "sigma_media": 0.109,
-        "up_end": 0.959,
-        "up_min": 0.844,
-        "v_media": 1.102
-      },
-      "s": 0.95,
-      "score": 2.8011
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.25,
-        1.0
-      ],
-      "m": 0.857375,
-      "metricas": {
-        "sigma": 0.133,
-        "sigma_media": 0.121,
-        "up_end": 0.959,
-        "up_min": 0.844,
-        "v_media": 1.102
-      },
-      "s": 0.95,
-      "score": 2.7995
-    },
-    {
-      "cuerpo": "s0.95",
-      "descriptor": [
-        1.53048861026764,
-        0.36665877699852,
-        0.380458056926727,
-        0.559303641319275,
-        0.743137896060944,
-        31.4013595581055,
-        1.00152051448822,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
         1.0,
         1.0,
         0.8
       ],
       "m": 0.857375,
       "metricas": {
-        "sigma": 0.129,
-        "sigma_media": 0.117,
-        "up_end": 0.959,
-        "up_min": 0.844,
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 0.9737,
+        "sigma": 0.125,
+        "sigma_media": 0.113,
+        "subio_escalon": true,
+        "up_end": 0.949,
+        "up_escalon": 0.946,
+        "up_min": 0.842,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.102
       },
       "s": 0.95,
-      "score": 2.7998
+      "score": 1.8855
     },
     {
       "cuerpo": "s0.95",
@@ -1207,22 +2011,63 @@
       ],
       "escalas": [
         1.0,
-        0.8,
-        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.25
       ],
       "m": 0.857375,
       "metricas": {
-        "sigma": 0.116,
-        "sigma_media": 0.105,
-        "up_end": 0.965,
-        "up_min": 0.844,
-        "v_media": 1.102
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.0773,
+        "sigma": 0.146,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.962,
+        "up_escalon": 0.867,
+        "up_min": 0.837,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.092
       },
       "s": 0.95,
-      "score": 2.8066
+      "score": 1.8549
+    },
+    {
+      "cuerpo": "s0.95",
+      "descriptor": [
+        1.53048861026764,
+        0.36665877699852,
+        0.380458056926727,
+        0.559303641319275,
+        0.743137896060944,
+        31.4013595581055,
+        1.00152051448822,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 0.857375,
+      "metricas": {
+        "alcance_agachado": 0.781,
+        "alcance_caminando": 1.1001,
+        "sigma": 0.212,
+        "sigma_media": 0.196,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.816,
+        "up_min": 0.78,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.084
+      },
+      "s": 0.95,
+      "score": 1.7982
     },
     {
       "cuerpo": "s1.00",
@@ -1246,14 +2091,19 @@
       ],
       "m": 1.0,
       "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
         "sigma": 0.148,
         "sigma_media": 0.134,
-        "up_end": 0.957,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
         "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.1
       },
       "s": 1.0,
-      "score": 2.7685
+      "score": 2.0
     },
     {
       "cuerpo": "s1.00",
@@ -1277,14 +2127,451 @@
       ],
       "m": 1.0,
       "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0367,
+        "sigma": 0.149,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.795,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.0,
+      "score": 1.9635
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9989,
+        "sigma": 0.141,
+        "sigma_media": 0.128,
+        "subio_escalon": true,
+        "up_end": 0.966,
+        "up_escalon": 0.965,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.101
+      },
+      "s": 1.0,
+      "score": 1.9568
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.978,
+        "sigma": 0.15,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.971,
+        "up_escalon": 0.968,
+        "up_min": 0.84,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.104
+      },
+      "s": 1.0,
+      "score": 1.9113
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.95,
+        "up_escalon": 0.96,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9178
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7409,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.927,
+        "up_escalon": 0.901,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.897
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.69,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.935,
+        "up_escalon": 0.977,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.7916
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": false,
+        "up_end": 0.963,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 0.4992
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.963,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9988
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.953,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.995
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": false,
+        "up_end": 0.963,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 0.4992
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9988
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.995
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9783,
         "sigma": 0.173,
         "sigma_media": 0.158,
-        "up_end": 0.975,
+        "subio_escalon": true,
+        "up_end": 0.96,
+        "up_escalon": 0.894,
         "up_min": 0.788,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.099
       },
       "s": 1.0,
-      "score": 2.746
+      "score": 1.9149
     },
     {
       "cuerpo": "s1.00",
@@ -1299,23 +2586,28 @@
         1.0
       ],
       "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
         1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
         1.0
       ],
       "m": 1.0,
       "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
         "sigma": 0.128,
         "sigma_media": 0.117,
-        "up_end": 0.951,
+        "subio_escalon": true,
+        "up_end": 0.987,
+        "up_escalon": 0.914,
         "up_min": 0.795,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.095
       },
       "s": 1.0,
-      "score": 2.74
+      "score": 1.8708
     },
     {
       "cuerpo": "s1.00",
@@ -1331,735 +2623,855 @@
       ],
       "escalas": [
         1.0,
-        0.8,
         1.0,
         1.0,
         1.0,
+        1.5,
         1.0
       ],
       "m": 1.0,
       "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.116,
-        "up_end": 0.955,
-        "up_min": 0.82,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.7736
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.145,
-        "sigma_media": 0.132,
-        "up_end": 0.95,
-        "up_min": 0.791,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7403
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.126,
-        "sigma_media": 0.115,
-        "up_end": 0.95,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7992
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1524,
         "sigma": 0.149,
-        "sigma_media": 0.137,
-        "up_end": 0.93,
-        "up_min": 0.811,
-        "v_media": 1.09
-      },
-      "s": 1.0,
-      "score": 2.7296
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.132,
-        "sigma_media": 0.12,
-        "up_end": 0.952,
-        "up_min": 0.85,
-        "v_media": 1.101
-      },
-      "s": 1.0,
-      "score": 2.7988
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.116,
-        "up_end": 0.952,
-        "up_min": 0.851,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.8002
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        0.8,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.131,
-        "sigma_media": 0.119,
-        "up_end": 0.951,
-        "up_min": 0.85,
-        "v_media": 1.101
-      },
-      "s": 1.0,
-      "score": 2.7992
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.25,
-        1.0
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.138,
-        "sigma_media": 0.126,
-        "up_end": 0.949,
-        "up_min": 0.851,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.7961
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        0.8
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.13,
-        "sigma_media": 0.118,
-        "up_end": 0.948,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.795
-    },
-    {
-      "cuerpo": "s1.00",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        36.625,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.25
-      ],
-      "m": 1.0,
-      "metricas": {
-        "sigma": 0.133,
-        "sigma_media": 0.121,
-        "up_end": 0.946,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.793
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.135,
-        "up_end": 0.89,
-        "up_min": 0.808,
-        "v_media": 1.098
-      },
-      "s": 1.1,
-      "score": 2.6954
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.135,
-        "up_end": 0.937,
-        "up_min": 0.831,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.962,
+        "up_escalon": 0.929,
+        "up_min": 0.814,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.097
       },
-      "s": 1.1,
-      "score": 2.7649
+      "s": 1.0,
+      "score": 1.7272
     },
     {
-      "cuerpo": "s1.10",
+      "cuerpo": "s1.00",
       "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
         1.0
       ],
       "escalas": [
-        1.25,
         1.0,
         1.0,
         1.0,
         1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.143,
-        "sigma_media": 0.13,
-        "up_end": 0.933,
-        "up_min": 0.802,
-        "v_media": 1.099
-      },
-      "s": 1.1,
-      "score": 2.7332
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        0.8,
         1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.138,
-        "sigma_media": 0.126,
-        "up_end": 0.953,
-        "up_min": 0.814,
-        "v_media": 1.095
-      },
-      "s": 1.1,
-      "score": 2.7608
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.134,
-        "up_end": 0.958,
-        "up_min": 0.829,
-        "v_media": 1.101
-      },
-      "s": 1.1,
-      "score": 2.7848
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.12,
-        "sigma_media": 0.109,
-        "up_end": 0.935,
-        "up_min": 0.836,
-        "v_media": 1.102
-      },
-      "s": 1.1,
-      "score": 2.7684
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.176,
-        "sigma_media": 0.161,
-        "up_end": 0.887,
-        "up_min": 0.851,
-        "v_media": 1.091
-      },
-      "s": 1.1,
-      "score": 2.7036
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.134,
-        "up_end": 0.962,
-        "up_min": 0.829,
-        "v_media": 1.101
-      },
-      "s": 1.1,
-      "score": 2.7885
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.149,
-        "sigma_media": 0.135,
-        "up_end": 0.956,
-        "up_min": 0.827,
-        "v_media": 1.101
-      },
-      "s": 1.1,
-      "score": 2.7798
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        0.8,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.143,
-        "sigma_media": 0.13,
-        "up_end": 0.964,
-        "up_min": 0.831,
-        "v_media": 1.101
-      },
-      "s": 1.1,
-      "score": 2.7921
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.25,
-        1.0
-      ],
-      "m": 1.331,
-      "metricas": {
-        "sigma": 0.152,
-        "sigma_media": 0.138,
-        "up_end": 0.953,
-        "up_min": 0.827,
-        "v_media": 1.102
-      },
-      "s": 1.1,
-      "score": 2.7765
-    },
-    {
-      "cuerpo": "s1.10",
-      "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        0.8,
         0.8
       ],
-      "m": 1.331,
+      "m": 1.0,
       "metricas": {
-        "sigma": 0.142,
-        "sigma_media": 0.129,
-        "up_end": 0.966,
-        "up_min": 0.831,
-        "v_media": 1.101
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9783,
+        "sigma": 0.122,
+        "sigma_media": 0.111,
+        "subio_escalon": true,
+        "up_end": 0.954,
+        "up_escalon": 0.941,
+        "up_min": 0.847,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
       },
-      "s": 1.1,
-      "score": 2.7932
+      "s": 1.0,
+      "score": 1.9156
     },
     {
-      "cuerpo": "s1.10",
+      "cuerpo": "s1.00",
       "descriptor": [
-        1.77214455604553,
-        0.424552291631699,
-        0.44053041934967,
-        0.647614777088165,
-        0.860475301742554,
-        48.747875213623,
-        1.15965521335602,
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
         1.0
       ],
       "escalas": [
-        0.8,
-        1.25,
         1.0,
         1.0,
-        0.8,
+        1.0,
+        1.0,
+        1.0,
         1.25
       ],
-      "m": 1.331,
+      "m": 1.0,
       "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.134,
-        "up_end": 0.957,
-        "up_min": 0.831,
-        "v_media": 1.101
-      },
-      "s": 1.1,
-      "score": 2.7835
-    },
-    {
-      "cuerpo": "s1.25",
-      "descriptor": [
-        2.01380038261414,
-        0.482445806264877,
-        0.500602722167969,
-        0.735925793647766,
-        0.977812647819519,
-        71.533203125,
-        1.31779003143311,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.953125,
-      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
         "sigma": 0.146,
         "sigma_media": 0.133,
+        "subio_escalon": true,
+        "up_end": 0.974,
+        "up_escalon": 0.926,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.092
+      },
+      "s": 1.0,
+      "score": 1.8677
+    },
+    {
+      "cuerpo": "s1.00",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        36.625,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 1.0,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1042,
+        "sigma": 0.238,
+        "sigma_media": 0.22,
+        "subio_escalon": true,
+        "up_end": 0.928,
+        "up_escalon": 0.903,
+        "up_min": 0.792,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.084
+      },
+      "s": 1.0,
+      "score": 1.7527
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": false,
+        "up_end": 0.942,
+        "up_escalon": 0.952,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.4454
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0429,
+        "sigma": 0.134,
+        "sigma_media": 0.122,
+        "subio_escalon": false,
+        "up_end": 0.942,
+        "up_escalon": 0.949,
+        "up_min": 0.79,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.414
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0079,
+        "sigma": 0.146,
+        "sigma_media": 0.133,
+        "subio_escalon": false,
+        "up_end": 0.941,
+        "up_escalon": 0.955,
+        "up_min": 0.809,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 1.1,
+      "score": 0.4369
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 0.9894,
+        "sigma": 0.146,
+        "sigma_media": 0.133,
+        "subio_escalon": false,
+        "up_end": 0.941,
+        "up_escalon": 0.951,
+        "up_min": 0.825,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.096
+      },
+      "s": 1.1,
+      "score": 0.3937
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8472,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": false,
+        "up_end": 0.936,
+        "up_escalon": 0.951,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.3706
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.764,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": false,
+        "up_end": 0.953,
+        "up_escalon": 0.945,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.4257
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.7177,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": false,
+        "up_end": 0.954,
+        "up_escalon": 0.946,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.3295
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": false,
+        "up_end": 0.942,
+        "up_escalon": 0.952,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.4446
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.934,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 1.9442
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.921,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 1.9404
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": false,
+        "up_end": 0.942,
+        "up_escalon": 0.952,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 0.4434
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.93,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 1.9429
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0275,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.93,
+        "up_min": 0.808,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 1.9392
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 0.9863,
+        "sigma": 0.148,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.925,
+        "up_escalon": 0.964,
+        "up_min": 0.831,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.097
+      },
+      "s": 1.1,
+      "score": 1.8914
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.25,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0887,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": true,
+        "up_end": 0.938,
+        "up_escalon": 0.945,
+        "up_min": 0.802,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 1.1,
+      "score": 1.822
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.5,
+        1.0
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.1592,
+        "sigma": 0.14,
+        "sigma_media": 0.127,
+        "subio_escalon": true,
+        "up_end": 0.931,
+        "up_escalon": 0.917,
+        "up_min": 0.846,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.1,
+      "score": 1.6762
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        0.8
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 0.9863,
+        "sigma": 0.137,
+        "sigma_media": 0.124,
+        "subio_escalon": true,
+        "up_end": 0.935,
+        "up_escalon": 0.912,
+        "up_min": 0.84,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.1,
+      "score": 1.8939
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.25
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.0887,
+        "sigma": 0.156,
+        "sigma_media": 0.143,
+        "subio_escalon": true,
+        "up_end": 0.967,
+        "up_escalon": 0.912,
+        "up_min": 0.841,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.085
+      },
+      "s": 1.1,
+      "score": 1.8095
+    },
+    {
+      "cuerpo": "s1.10",
+      "descriptor": [
+        1.77214455604553,
+        0.424552291631699,
+        0.44053041934967,
+        0.647614777088165,
+        0.860475301742554,
+        48.747875213623,
+        1.15965521335602,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 1.331,
+      "metricas": {
+        "alcance_agachado": 0.8102,
+        "alcance_caminando": 1.1113,
+        "sigma": 0.195,
+        "sigma_media": 0.182,
+        "subio_escalon": true,
+        "up_end": 0.914,
+        "up_escalon": 0.88,
+        "up_min": 0.843,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.073
+      },
+      "s": 1.1,
+      "score": 1.7489
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 1.0347,
+        "sigma": 0.146,
+        "sigma_media": 0.133,
+        "subio_escalon": false,
         "up_end": 0.94,
+        "up_escalon": 0.956,
         "up_min": 0.863,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.098
       },
       "s": 1.25,
-      "score": 2.801
+      "score": 0.3875
     },
     {
       "cuerpo": "s1.25",
@@ -2083,76 +3495,19 @@
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.147,
-        "sigma_media": 0.134,
-        "up_end": 0.942,
-        "up_min": 0.86,
-        "v_media": 1.099
-      },
-      "s": 1.25,
-      "score": 2.8003
-    },
-    {
-      "cuerpo": "s1.25",
-      "descriptor": [
-        2.01380038261414,
-        0.482445806264877,
-        0.500602722167969,
-        0.735925793647766,
-        0.977812647819519,
-        71.533203125,
-        1.31779003143311,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.953125,
-      "metricas": {
-        "sigma": 0.133,
-        "sigma_media": 0.121,
-        "up_end": 0.919,
-        "up_min": 0.86,
-        "v_media": 1.097
-      },
-      "s": 1.25,
-      "score": 2.7756
-    },
-    {
-      "cuerpo": "s1.25",
-      "descriptor": [
-        2.01380038261414,
-        0.482445806264877,
-        0.500602722167969,
-        0.735925793647766,
-        0.977812647819519,
-        71.533203125,
-        1.31779003143311,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.953125,
-      "metricas": {
-        "sigma": 0.136,
-        "sigma_media": 0.123,
-        "up_end": 0.959,
-        "up_min": 0.863,
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 1.0461,
+        "sigma": 0.151,
+        "sigma_media": 0.138,
+        "subio_escalon": false,
+        "up_end": 0.948,
+        "up_escalon": 0.954,
+        "up_min": 0.833,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.1
       },
       "s": 1.25,
-      "score": 2.8212
+      "score": 0.3652
     },
     {
       "cuerpo": "s1.25",
@@ -2167,8 +3522,8 @@
         1.0
       ],
       "escalas": [
-        1.0,
         1.25,
+        1.0,
         1.0,
         1.0,
         1.0,
@@ -2176,14 +3531,19 @@
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.154,
-        "sigma_media": 0.14,
-        "up_end": 0.987,
-        "up_min": 0.857,
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": false,
+        "up_end": 0.94,
+        "up_escalon": 0.95,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.102
       },
       "s": 1.25,
-      "score": 2.8433
+      "score": 0.4119
     },
     {
       "cuerpo": "s1.25",
@@ -2198,116 +3558,28 @@
         1.0
       ],
       "escalas": [
-        1.0,
-        1.25,
-        0.8,
+        1.5,
         1.0,
         1.0,
-        1.0
-      ],
-      "m": 1.953125,
-      "metricas": {
-        "sigma": 0.135,
-        "sigma_media": 0.122,
-        "up_end": 0.953,
-        "up_min": 0.854,
-        "v_media": 1.1
-      },
-      "s": 1.25,
-      "score": 2.8047
-    },
-    {
-      "cuerpo": "s1.25",
-      "descriptor": [
-        2.01380038261414,
-        0.482445806264877,
-        0.500602722167969,
-        0.735925793647766,
-        0.977812647819519,
-        71.533203125,
-        1.31779003143311,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.25,
         1.0,
         1.0,
         1.0
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.17,
-        "sigma_media": 0.155,
-        "up_end": 0.942,
-        "up_min": 0.817,
-        "v_media": 1.099
-      },
-      "s": 1.25,
-      "score": 2.7455
-    },
-    {
-      "cuerpo": "s1.25",
-      "descriptor": [
-        2.01380038261414,
-        0.482445806264877,
-        0.500602722167969,
-        0.735925793647766,
-        0.977812647819519,
-        71.533203125,
-        1.31779003143311,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 1.953125,
-      "metricas": {
-        "sigma": 0.155,
-        "sigma_media": 0.14,
-        "up_end": 0.988,
-        "up_min": 0.857,
-        "v_media": 1.102
-      },
-      "s": 1.25,
-      "score": 2.8427
-    },
-    {
-      "cuerpo": "s1.25",
-      "descriptor": [
-        2.01380038261414,
-        0.482445806264877,
-        0.500602722167969,
-        0.735925793647766,
-        0.977812647819519,
-        71.533203125,
-        1.31779003143311,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 1.953125,
-      "metricas": {
-        "sigma": 0.15,
-        "sigma_media": 0.136,
-        "up_end": 0.945,
-        "up_min": 0.858,
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 0.9969,
+        "sigma": 0.152,
+        "sigma_media": 0.138,
+        "subio_escalon": false,
+        "up_end": 0.941,
+        "up_escalon": 0.954,
+        "up_min": 0.88,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.103
       },
       "s": 1.25,
-      "score": 2.7997
+      "score": 0.3677
     },
     {
       "cuerpo": "s1.25",
@@ -2322,23 +3594,352 @@
         1.0
       ],
       "escalas": [
+        1.25,
+        0.8,
         1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.865,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": false,
+        "up_end": 0.944,
+        "up_escalon": 0.954,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 0.346
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
         1.25,
         1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": false,
+        "up_end": 0.948,
+        "up_escalon": 0.954,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 0.492
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.751,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": false,
+        "up_end": 0.955,
+        "up_escalon": 0.952,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 0.4069
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": false,
+        "up_end": 0.948,
+        "up_escalon": 0.954,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 0.4912
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": true,
+        "up_end": 0.948,
+        "up_escalon": 0.932,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 1.9907
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": true,
+        "up_end": 0.948,
+        "up_escalon": 0.954,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 1.987
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": false,
+        "up_end": 0.948,
+        "up_escalon": 0.954,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 0.4899
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": true,
+        "up_end": 0.948,
+        "up_escalon": 0.929,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 1.9895
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0171,
+        "sigma": 0.143,
+        "sigma_media": 0.13,
+        "subio_escalon": true,
+        "up_end": 0.948,
+        "up_escalon": 0.929,
+        "up_min": 0.878,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.102
+      },
+      "s": 1.25,
+      "score": 1.9857
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
         1.0,
         0.8,
         1.0
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.154,
-        "sigma_media": 0.14,
-        "up_end": 0.987,
-        "up_min": 0.857,
-        "v_media": 1.102
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9782,
+        "sigma": 0.149,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.928,
+        "up_min": 0.868,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.104
       },
       "s": 1.25,
-      "score": 2.8426
+      "score": 1.9122
     },
     {
       "cuerpo": "s1.25",
@@ -2353,23 +3954,28 @@
         1.0
       ],
       "escalas": [
-        1.0,
         1.25,
-        1.0,
+        1.25,
+        1.25,
         1.0,
         1.25,
         1.0
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.153,
-        "sigma_media": 0.139,
-        "up_end": 0.987,
-        "up_min": 0.853,
-        "v_media": 1.102
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
+        "sigma": 0.122,
+        "sigma_media": 0.111,
+        "subio_escalon": true,
+        "up_end": 0.937,
+        "up_escalon": 0.951,
+        "up_min": 0.871,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.097
       },
       "s": 1.25,
-      "score": 2.8374
+      "score": 1.8685
     },
     {
       "cuerpo": "s1.25",
@@ -2384,23 +3990,64 @@
         1.0
       ],
       "escalas": [
-        1.0,
+        1.25,
+        1.25,
         1.25,
         1.0,
+        1.5,
+        1.0
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1296,
+        "sigma": 0.138,
+        "sigma_media": 0.126,
+        "subio_escalon": true,
+        "up_end": 0.937,
+        "up_escalon": 0.921,
+        "up_min": 0.87,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.25,
+      "score": 1.7718
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
         1.0,
         1.0,
         0.8
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.155,
-        "sigma_media": 0.14,
-        "up_end": 0.988,
-        "up_min": 0.857,
-        "v_media": 1.102
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9773,
+        "sigma": 0.149,
+        "sigma_media": 0.135,
+        "subio_escalon": true,
+        "up_end": 0.942,
+        "up_escalon": 0.951,
+        "up_min": 0.851,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.101
       },
       "s": 1.25,
-      "score": 2.8428
+      "score": 1.9104
     },
     {
       "cuerpo": "s1.25",
@@ -2415,23 +4062,64 @@
         1.0
       ],
       "escalas": [
-        1.0,
         1.25,
-        1.0,
+        1.25,
+        1.25,
         1.0,
         1.0,
         1.25
       ],
       "m": 1.953125,
       "metricas": {
-        "sigma": 0.156,
-        "sigma_media": 0.142,
-        "up_end": 0.979,
-        "up_min": 0.857,
-        "v_media": 1.1
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0651,
+        "sigma": 0.166,
+        "sigma_media": 0.152,
+        "subio_escalon": true,
+        "up_end": 0.958,
+        "up_escalon": 0.973,
+        "up_min": 0.779,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.095
       },
       "s": 1.25,
-      "score": 2.8334
+      "score": 1.9001
+    },
+    {
+      "cuerpo": "s1.25",
+      "descriptor": [
+        2.01380038261414,
+        0.482445806264877,
+        0.500602722167969,
+        0.735925793647766,
+        0.977812647819519,
+        71.533203125,
+        1.31779003143311,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.25,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 1.953125,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1002,
+        "sigma": 0.191,
+        "sigma_media": 0.174,
+        "subio_escalon": true,
+        "up_end": 0.946,
+        "up_escalon": 0.953,
+        "up_min": 0.758,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 1.25,
+      "score": 1.8299
     },
     {
       "cuerpo": "s1.40",
@@ -2455,14 +4143,19 @@
       ],
       "m": 2.744,
       "metricas": {
+        "alcance_agachado": 0.8499,
+        "alcance_caminando": 1.0308,
         "sigma": 0.12,
         "sigma_media": 0.109,
-        "up_end": 0.931,
+        "subio_escalon": false,
+        "up_end": 0.952,
+        "up_escalon": 0.928,
         "up_min": 0.847,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.1
       },
       "s": 1.4,
-      "score": 2.7773
+      "score": 0.3619
     },
     {
       "cuerpo": "s1.40",
@@ -2486,14 +4179,451 @@
       ],
       "m": 2.744,
       "metricas": {
-        "sigma": 0.169,
-        "sigma_media": 0.155,
+        "alcance_agachado": 0.8499,
+        "alcance_caminando": 1.0561,
+        "sigma": 0.133,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.94,
+        "up_escalon": 0.931,
+        "up_min": 0.832,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.097
+      },
+      "s": 1.4,
+      "score": 0.3075
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.8498,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.903,
+        "up_escalon": 0.925,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.3784
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.8499,
+        "alcance_caminando": 0.9969,
+        "sigma": 0.136,
+        "sigma_media": 0.124,
+        "subio_escalon": false,
+        "up_end": 0.951,
+        "up_escalon": 0.931,
+        "up_min": 0.837,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.3307
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.8789,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.894,
+        "up_escalon": 0.908,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.3194
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.8135,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.9,
+        "up_escalon": 0.922,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.4498
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.904,
+        "up_escalon": 0.906,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.4606
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.904,
+        "up_escalon": 0.906,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.4598
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.904,
+        "up_escalon": 0.906,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.4593
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": true,
+        "up_end": 0.904,
+        "up_escalon": 0.893,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 1.9556
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.5,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": false,
+        "up_end": 0.904,
+        "up_escalon": 0.906,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 0.4548
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.5,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": true,
+        "up_end": 0.904,
+        "up_escalon": 0.895,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 1.9543
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.5,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0208,
+        "sigma": 0.132,
+        "sigma_media": 0.121,
+        "subio_escalon": true,
+        "up_end": 0.904,
+        "up_escalon": 0.895,
+        "up_min": 0.844,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.4,
+      "score": 1.9506
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.5,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 0.9849,
+        "sigma": 0.181,
+        "sigma_media": 0.166,
+        "subio_escalon": true,
         "up_end": 0.95,
-        "up_min": 0.859,
+        "up_escalon": 0.891,
+        "up_min": 0.856,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.094
       },
       "s": 1.4,
-      "score": 2.7932
+      "score": 1.8839
     },
     {
       "cuerpo": "s1.40",
@@ -2509,22 +4639,27 @@
       ],
       "escalas": [
         1.25,
+        1.5,
+        1.5,
         1.0,
-        1.0,
-        1.0,
-        1.0,
+        1.25,
         1.0
       ],
       "m": 2.744,
       "metricas": {
-        "sigma": 0.14,
-        "sigma_media": 0.128,
-        "up_end": 0.965,
-        "up_min": 0.874,
-        "v_media": 1.099
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0786,
+        "sigma": 0.138,
+        "sigma_media": 0.125,
+        "subio_escalon": true,
+        "up_end": 0.933,
+        "up_escalon": 0.935,
+        "up_min": 0.885,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.101
       },
       "s": 1.4,
-      "score": 2.8369
+      "score": 1.8409
     },
     {
       "cuerpo": "s1.40",
@@ -2540,22 +4675,27 @@
       ],
       "escalas": [
         1.25,
-        0.8,
+        1.5,
+        1.5,
         1.0,
-        1.0,
-        1.0,
+        1.5,
         1.0
       ],
       "m": 2.744,
       "metricas": {
-        "sigma": 0.137,
-        "sigma_media": 0.124,
-        "up_end": 0.956,
-        "up_min": 0.874,
-        "v_media": 1.097
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.113,
+        "sigma": 0.165,
+        "sigma_media": 0.149,
+        "subio_escalon": true,
+        "up_end": 0.929,
+        "up_escalon": 0.943,
+        "up_min": 0.868,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.101
       },
       "s": 1.4,
-      "score": 2.8255
+      "score": 1.7683
     },
     {
       "cuerpo": "s1.40",
@@ -2571,146 +4711,27 @@
       ],
       "escalas": [
         1.25,
-        1.25,
+        1.5,
+        1.5,
         1.0,
         1.0,
-        1.0,
-        1.0
+        0.8
       ],
       "m": 2.744,
       "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 0.9821,
         "sigma": 0.144,
         "sigma_media": 0.131,
-        "up_end": 0.969,
-        "up_min": 0.87,
-        "v_media": 1.1
-      },
-      "s": 1.4,
-      "score": 2.8363
-    },
-    {
-      "cuerpo": "s1.40",
-      "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 2.744,
-      "metricas": {
-        "sigma": 0.163,
-        "sigma_media": 0.147,
-        "up_end": 0.947,
+        "subio_escalon": true,
+        "up_end": 0.959,
+        "up_escalon": 0.941,
         "up_min": 0.851,
-        "v_media": 1.104
-      },
-      "s": 1.4,
-      "score": 2.7967
-    },
-    {
-      "cuerpo": "s1.40",
-      "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 2.744,
-      "metricas": {
-        "sigma": 0.16,
-        "sigma_media": 0.147,
-        "up_end": 0.919,
-        "up_min": 0.858,
-        "v_media": 1.085
-      },
-      "s": 1.4,
-      "score": 2.7609
-    },
-    {
-      "cuerpo": "s1.40",
-      "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        1.0,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 2.744,
-      "metricas": {
-        "sigma": 0.142,
-        "sigma_media": 0.13,
-        "up_end": 0.946,
-        "up_min": 0.869,
-        "v_media": 1.099
-      },
-      "s": 1.4,
-      "score": 2.8124
-    },
-    {
-      "cuerpo": "s1.40",
-      "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        1.0,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 2.744,
-      "metricas": {
-        "sigma": 0.14,
-        "sigma_media": 0.127,
-        "up_end": 0.963,
-        "up_min": 0.874,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.1
       },
       "s": 1.4,
-      "score": 2.835
+      "score": 1.8835
     },
     {
       "cuerpo": "s1.40",
@@ -2726,95 +4747,830 @@
       ],
       "escalas": [
         1.25,
+        1.5,
+        1.5,
         1.0,
         1.0,
-        1.0,
-        0.8,
-        1.0
+        1.25
       ],
       "m": 2.744,
       "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0679,
+        "sigma": 0.145,
+        "sigma_media": 0.133,
+        "subio_escalon": true,
+        "up_end": 0.94,
+        "up_escalon": 0.884,
+        "up_min": 0.862,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.094
+      },
+      "s": 1.4,
+      "score": 1.8573
+    },
+    {
+      "cuerpo": "s1.40",
+      "descriptor": [
+        2.25545644760132,
+        0.540339171886444,
+        0.560675024986267,
+        0.824236869812012,
+        1.09515023231506,
+        100.499000549316,
+        1.4759247303009,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.5,
+        1.5,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 2.744,
+      "metricas": {
+        "alcance_agachado": 0.7772,
+        "alcance_caminando": 1.0827,
+        "sigma": 0.19,
+        "sigma_media": 0.174,
+        "subio_escalon": true,
+        "up_end": 0.935,
+        "up_escalon": 0.876,
+        "up_min": 0.843,
+        "up_min_estado": "AGACHAR",
+        "v_media": 1.095
+      },
+      "s": 1.4,
+      "score": 1.8248
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 2.0
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0367,
+        "sigma": 0.149,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.795,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.0,
+      "score": 1.9635
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9989,
         "sigma": 0.141,
         "sigma_media": 0.128,
-        "up_end": 0.972,
-        "up_min": 0.874,
+        "subio_escalon": true,
+        "up_end": 0.966,
+        "up_escalon": 0.965,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.101
       },
-      "s": 1.4,
-      "score": 2.8435
+      "s": 1.0,
+      "score": 1.9568
     },
     {
-      "cuerpo": "s1.40",
+      "cuerpo": "masa_ligera",
       "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
         1.0
       ],
       "escalas": [
-        1.25,
+        1.5,
         1.0,
         1.0,
         1.0,
-        1.25,
+        1.0,
         1.0
       ],
-      "m": 2.744,
+      "m": 0.6,
       "metricas": {
-        "sigma": 0.146,
-        "sigma_media": 0.132,
-        "up_end": 0.965,
-        "up_min": 0.874,
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.978,
+        "sigma": 0.15,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.971,
+        "up_escalon": 0.968,
+        "up_min": 0.84,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.104
       },
-      "s": 1.4,
-      "score": 2.8367
+      "s": 1.0,
+      "score": 1.9113
     },
     {
-      "cuerpo": "s1.40",
+      "cuerpo": "masa_ligera",
       "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
         1.0
       ],
       "escalas": [
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.95,
+        "up_escalon": 0.96,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9178
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
         1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7409,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.927,
+        "up_escalon": 0.901,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.897
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.69,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.935,
+        "up_escalon": 0.977,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.7916
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": false,
+        "up_end": 0.963,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 0.4992
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.963,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9988
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.953,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.995
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
         1.0,
         1.0,
         1.0,
         0.8,
-        0.8
+        1.0,
+        1.0
       ],
-      "m": 2.744,
+      "m": 0.6,
       "metricas": {
-        "sigma": 0.137,
-        "sigma_media": 0.125,
-        "up_end": 0.969,
-        "up_min": 0.862,
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": false,
+        "up_end": 0.963,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 0.4992
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9988
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.995
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9783,
+        "sigma": 0.173,
+        "sigma_media": 0.158,
+        "subio_escalon": true,
+        "up_end": 0.96,
+        "up_escalon": 0.894,
+        "up_min": 0.788,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 1.0,
+      "score": 1.9149
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
+        "sigma": 0.128,
+        "sigma_media": 0.117,
+        "subio_escalon": true,
+        "up_end": 0.987,
+        "up_escalon": 0.914,
+        "up_min": 0.795,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.095
+      },
+      "s": 1.0,
+      "score": 1.8708
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1524,
+        "sigma": 0.149,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.962,
+        "up_escalon": 0.929,
+        "up_min": 0.814,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.097
       },
-      "s": 1.4,
-      "score": 2.8257
+      "s": 1.0,
+      "score": 1.7272
     },
     {
-      "cuerpo": "s1.40",
+      "cuerpo": "masa_ligera",
       "descriptor": [
-        2.25545644760132,
-        0.540339171886444,
-        0.560675024986267,
-        0.824236869812012,
-        1.09515023231506,
-        100.499000549316,
-        1.4759247303009,
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9783,
+        "sigma": 0.122,
+        "sigma_media": 0.111,
+        "subio_escalon": true,
+        "up_end": 0.954,
+        "up_escalon": 0.941,
+        "up_min": 0.847,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 1.0,
+      "score": 1.9156
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.25
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
+        "sigma": 0.146,
+        "sigma_media": 0.133,
+        "subio_escalon": true,
+        "up_end": 0.974,
+        "up_escalon": 0.926,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.092
+      },
+      "s": 1.0,
+      "score": 1.8677
+    },
+    {
+      "cuerpo": "masa_ligera",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        21.9750003814697,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 0.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1042,
+        "sigma": 0.238,
+        "sigma_media": 0.22,
+        "subio_escalon": true,
+        "up_end": 0.928,
+        "up_escalon": 0.903,
+        "up_min": 0.792,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.084
+      },
+      "s": 1.0,
+      "score": 1.7527
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 2.0
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0367,
+        "sigma": 0.149,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.795,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.098
+      },
+      "s": 1.0,
+      "score": 1.9635
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
         1.0
       ],
       "escalas": [
@@ -2822,422 +5578,492 @@
         1.0,
         1.0,
         1.0,
-        0.8,
-        1.25
+        1.0,
+        1.0
       ],
-      "m": 2.744,
+      "m": 1.6,
       "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9989,
         "sigma": 0.141,
         "sigma_media": 0.128,
-        "up_end": 0.97,
-        "up_min": 0.874,
-        "v_media": 1.1
-      },
-      "s": 1.4,
-      "score": 2.8409
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.134,
-        "up_end": 0.957,
-        "up_min": 0.811,
-        "v_media": 1.1
+        "subio_escalon": true,
+        "up_end": 0.966,
+        "up_escalon": 0.965,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.101
       },
       "s": 1.0,
-      "score": 2.7685
+      "score": 1.9568
     },
     {
-      "cuerpo": "masa_ligera",
+      "cuerpo": "masa_pesada",
       "descriptor": [
         1.61104047298431,
         0.385956615209579,
         0.400482207536697,
         0.588740646839142,
         0.782250285148621,
-        21.9750003814697,
+        58.5999984741211,
         1.05423200130463,
         1.0
       ],
       "escalas": [
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.978,
+        "sigma": 0.15,
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.971,
+        "up_escalon": 0.968,
+        "up_min": 0.84,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.104
+      },
+      "s": 1.0,
+      "score": 1.9113
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
         0.8,
         1.0,
         1.0,
         1.0,
-        1.0,
         1.0
       ],
-      "m": 0.6,
+      "m": 1.6,
       "metricas": {
-        "sigma": 0.173,
-        "sigma_media": 0.158,
-        "up_end": 0.975,
-        "up_min": 0.788,
-        "v_media": 1.099
+        "alcance_agachado": 0.8324,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.95,
+        "up_escalon": 0.96,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
       },
       "s": 1.0,
-      "score": 2.746
+      "score": 1.9178
     },
     {
-      "cuerpo": "masa_ligera",
+      "cuerpo": "masa_pesada",
       "descriptor": [
         1.61104047298431,
         0.385956615209579,
         0.400482207536697,
         0.588740646839142,
         0.782250285148621,
-        21.9750003814697,
+        58.5999984741211,
         1.05423200130463,
         1.0
       ],
       "escalas": [
-        1.25,
         1.0,
+        1.25,
         1.0,
         1.0,
         1.0,
         1.0
       ],
-      "m": 0.6,
+      "m": 1.6,
       "metricas": {
+        "alcance_agachado": 0.7409,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.927,
+        "up_escalon": 0.901,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.897
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.69,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.935,
+        "up_escalon": 0.977,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.7916
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": false,
+        "up_end": 0.963,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 0.4992
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.963,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9988
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.953,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.995
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": false,
+        "up_end": 0.963,
+        "up_escalon": 0.942,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 0.4992
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.9988
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0198,
+        "sigma": 0.148,
+        "sigma_media": 0.134,
+        "subio_escalon": true,
+        "up_end": 0.963,
+        "up_escalon": 0.962,
+        "up_min": 0.811,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.1
+      },
+      "s": 1.0,
+      "score": 1.995
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9783,
+        "sigma": 0.173,
+        "sigma_media": 0.158,
+        "subio_escalon": true,
+        "up_end": 0.96,
+        "up_escalon": 0.894,
+        "up_min": 0.788,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
+      },
+      "s": 1.0,
+      "score": 1.9149
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.25,
+        1.0
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
         "sigma": 0.128,
         "sigma_media": 0.117,
-        "up_end": 0.951,
+        "subio_escalon": true,
+        "up_end": 0.987,
+        "up_escalon": 0.914,
         "up_min": 0.795,
+        "up_min_estado": "CAMINAR",
         "v_media": 1.095
       },
       "s": 1.0,
-      "score": 2.74
+      "score": 1.8708
     },
     {
-      "cuerpo": "masa_ligera",
+      "cuerpo": "masa_pesada",
       "descriptor": [
         1.61104047298431,
         0.385956615209579,
         0.400482207536697,
         0.588740646839142,
         0.782250285148621,
-        21.9750003814697,
+        58.5999984741211,
         1.05423200130463,
         1.0
       ],
       "escalas": [
         1.0,
-        0.8,
         1.0,
         1.0,
         1.0,
+        1.5,
         1.0
       ],
-      "m": 0.6,
+      "m": 1.6,
       "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.116,
-        "up_end": 0.955,
-        "up_min": 0.82,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.7736
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.145,
-        "sigma_media": 0.132,
-        "up_end": 0.95,
-        "up_min": 0.791,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7403
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.126,
-        "sigma_media": 0.115,
-        "up_end": 0.95,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7992
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1524,
         "sigma": 0.149,
-        "sigma_media": 0.137,
-        "up_end": 0.93,
-        "up_min": 0.811,
-        "v_media": 1.09
+        "sigma_media": 0.136,
+        "subio_escalon": true,
+        "up_end": 0.962,
+        "up_escalon": 0.929,
+        "up_min": 0.814,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.097
       },
       "s": 1.0,
-      "score": 2.7296
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.132,
-        "sigma_media": 0.12,
-        "up_end": 0.952,
-        "up_min": 0.85,
-        "v_media": 1.101
-      },
-      "s": 1.0,
-      "score": 2.7988
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.116,
-        "up_end": 0.952,
-        "up_min": 0.851,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.8002
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        0.8,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.131,
-        "sigma_media": 0.119,
-        "up_end": 0.951,
-        "up_min": 0.85,
-        "v_media": 1.101
-      },
-      "s": 1.0,
-      "score": 2.7992
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.25,
-        1.0
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.138,
-        "sigma_media": 0.126,
-        "up_end": 0.949,
-        "up_min": 0.851,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.7961
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        0.8
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.13,
-        "sigma_media": 0.118,
-        "up_end": 0.948,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.795
-    },
-    {
-      "cuerpo": "masa_ligera",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        21.9750003814697,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.25
-      ],
-      "m": 0.6,
-      "metricas": {
-        "sigma": 0.133,
-        "sigma_media": 0.121,
-        "up_end": 0.946,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.793
+      "score": 1.7272
     },
     {
       "cuerpo": "masa_pesada",
@@ -3255,361 +6081,25 @@
         1.0,
         1.0,
         1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.148,
-        "sigma_media": 0.134,
-        "up_end": 0.957,
-        "up_min": 0.811,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7685
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        0.8,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.173,
-        "sigma_media": 0.158,
-        "up_end": 0.975,
-        "up_min": 0.788,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.746
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.117,
-        "up_end": 0.951,
-        "up_min": 0.795,
-        "v_media": 1.095
-      },
-      "s": 1.0,
-      "score": 2.74
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.116,
-        "up_end": 0.955,
-        "up_min": 0.82,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.7736
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        1.25,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.145,
-        "sigma_media": 0.132,
-        "up_end": 0.95,
-        "up_min": 0.791,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7403
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.126,
-        "sigma_media": 0.115,
-        "up_end": 0.95,
-        "up_min": 0.85,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.7992
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        1.25,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.149,
-        "sigma_media": 0.137,
-        "up_end": 0.93,
-        "up_min": 0.811,
-        "v_media": 1.09
-      },
-      "s": 1.0,
-      "score": 2.7296
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        0.8,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.132,
-        "sigma_media": 0.12,
-        "up_end": 0.952,
-        "up_min": 0.85,
-        "v_media": 1.101
-      },
-      "s": 1.0,
-      "score": 2.7988
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.25,
-        1.0,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.128,
-        "sigma_media": 0.116,
-        "up_end": 0.952,
-        "up_min": 0.851,
-        "v_media": 1.1
-      },
-      "s": 1.0,
-      "score": 2.8002
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        0.8,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.131,
-        "sigma_media": 0.119,
-        "up_end": 0.951,
-        "up_min": 0.85,
-        "v_media": 1.101
-      },
-      "s": 1.0,
-      "score": 2.7992
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
-        1.0,
-        1.25,
-        1.0
-      ],
-      "m": 1.6,
-      "metricas": {
-        "sigma": 0.138,
-        "sigma_media": 0.126,
-        "up_end": 0.949,
-        "up_min": 0.851,
-        "v_media": 1.099
-      },
-      "s": 1.0,
-      "score": 2.7961
-    },
-    {
-      "cuerpo": "masa_pesada",
-      "descriptor": [
-        1.61104047298431,
-        0.385956615209579,
-        0.400482207536697,
-        0.588740646839142,
-        0.782250285148621,
-        58.5999984741211,
-        1.05423200130463,
-        1.0
-      ],
-      "escalas": [
-        1.0,
-        0.8,
-        0.8,
         1.0,
         1.0,
         0.8
       ],
       "m": 1.6,
       "metricas": {
-        "sigma": 0.13,
-        "sigma_media": 0.118,
-        "up_end": 0.948,
-        "up_min": 0.85,
-        "v_media": 1.1
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 0.9783,
+        "sigma": 0.122,
+        "sigma_media": 0.111,
+        "subio_escalon": true,
+        "up_end": 0.954,
+        "up_escalon": 0.941,
+        "up_min": 0.847,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.099
       },
       "s": 1.0,
-      "score": 2.795
+      "score": 1.9156
     },
     {
       "cuerpo": "masa_pesada",
@@ -3625,25 +6115,66 @@
       ],
       "escalas": [
         1.0,
-        0.8,
-        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.25
       ],
       "m": 1.6,
       "metricas": {
-        "sigma": 0.133,
-        "sigma_media": 0.121,
-        "up_end": 0.946,
-        "up_min": 0.85,
-        "v_media": 1.1
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.0815,
+        "sigma": 0.146,
+        "sigma_media": 0.133,
+        "subio_escalon": true,
+        "up_end": 0.974,
+        "up_escalon": 0.926,
+        "up_min": 0.822,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.092
       },
       "s": 1.0,
-      "score": 2.793
+      "score": 1.8677
+    },
+    {
+      "cuerpo": "masa_pesada",
+      "descriptor": [
+        1.61104047298431,
+        0.385956615209579,
+        0.400482207536697,
+        0.588740646839142,
+        0.782250285148621,
+        58.5999984741211,
+        1.05423200130463,
+        1.0
+      ],
+      "escalas": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ],
+      "m": 1.6,
+      "metricas": {
+        "alcance_agachado": 0.7917,
+        "alcance_caminando": 1.1042,
+        "sigma": 0.238,
+        "sigma_media": 0.22,
+        "subio_escalon": true,
+        "up_end": 0.928,
+        "up_escalon": 0.903,
+        "up_min": 0.792,
+        "up_min_estado": "CAMINAR",
+        "v_media": 1.084
+      },
+      "s": 1.0,
+      "score": 1.7527
     }
   ],
-  "generado": "2026-12-30T01:37:49",
+  "generado": "2026-12-30T02:12:28",
   "masas_extra": [
     [
       "masa_ligera",
@@ -3668,13 +6199,13 @@
       ],
       "escalas": [
         1.0,
-        0.8,
-        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.0
       ],
-      "score": 2.7992
+      "score": 2.0
     },
     "masa_pesada": {
       "descriptor": [
@@ -3689,13 +6220,13 @@
       ],
       "escalas": [
         1.0,
-        0.8,
-        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.0
       ],
-      "score": 2.7992
+      "score": 2.0
     },
     "s0.75": {
       "descriptor": [
@@ -3710,13 +6241,13 @@
       ],
       "escalas": [
         0.8,
+        0.8,
         1.0,
         1.0,
         1.0,
-        1.25,
-        0.8
+        1.0
       ],
-      "score": 2.736
+      "score": 1.9531
     },
     "s0.85": {
       "descriptor": [
@@ -3730,14 +6261,14 @@
         1.0
       ],
       "escalas": [
-        1.0,
-        1.25,
-        1.0,
         0.8,
+        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0
       ],
-      "score": 2.7825
+      "score": 1.9639
     },
     "s0.95": {
       "descriptor": [
@@ -3752,13 +6283,13 @@
       ],
       "escalas": [
         1.0,
-        0.8,
-        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.0
       ],
-      "score": 2.8052
+      "score": 1.9697
     },
     "s1.00": {
       "descriptor": [
@@ -3773,13 +6304,13 @@
       ],
       "escalas": [
         1.0,
-        0.8,
-        0.8,
+        1.0,
+        1.0,
         1.0,
         1.0,
         1.0
       ],
-      "score": 2.7992
+      "score": 2.0
     },
     "s1.10": {
       "descriptor": [
@@ -3793,14 +6324,14 @@
         1.0
       ],
       "escalas": [
-        0.8,
+        1.0,
+        1.0,
         1.25,
         1.0,
         1.0,
-        0.8,
         1.0
       ],
-      "score": 2.7921
+      "score": 1.9442
     },
     "s1.25": {
       "descriptor": [
@@ -3814,14 +6345,14 @@
         1.0
       ],
       "escalas": [
-        1.0,
         1.25,
-        1.0,
+        1.25,
+        1.25,
         1.0,
         1.0,
         1.0
       ],
-      "score": 2.8433
+      "score": 1.9907
     },
     "s1.40": {
       "descriptor": [
@@ -3836,16 +6367,21 @@
       ],
       "escalas": [
         1.25,
+        1.5,
+        1.5,
         1.0,
         1.0,
-        1.0,
-        0.8,
         1.0
       ],
-      "score": 2.8435
+      "score": 1.9556
     }
+  },
+  "referencia": {
+    "alcance_agachado": 0.7917,
+    "alcance_caminando": 1.0198
   },
   "rig": "res://src/ragdoll/rig/shiba_rig_config.tres",
   "settle_ticks": 100,
+  "stairs_ticks": 120,
   "walk_ticks": 180
 }

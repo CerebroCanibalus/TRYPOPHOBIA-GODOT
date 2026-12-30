@@ -1,6 +1,7 @@
 # Micro-red de bolsillo — adaptación morfológica y reflejos a coste $0
 
-**Estado:** 🟡 **en diseño** (aprobado 2026-12-29; aún no implementado)  
+**Estado:** ✅ **implementada y ACTIVA** (2026-12-30): M0/M1/M2/M3/M4 hechos; pesos en
+`src/ragdoll/rig/micro_red_morfologica.json`; validación Δmedio **+0,5516** (§10-11).  
 **Ámbito:** personajes jugables (Shiba y los 10 personajes del proyecto).  
 **Relacionados:** [`docs/ragdoll/animacion_procedural.md`](animacion_procedural.md) · [`docs/ragdoll/ik_en_modelos.md`](ik_en_modelos.md) · [`docs/ragdoll/README.md`](README.md)
 
@@ -170,22 +171,28 @@ normalización de entrada se define en M1 y va con los pesos). Medido en el Shib
 | 6 | altura del CoM | Σ masa·y / Σ masa (rest) | 1,05 m |
 | 7 | fuerza relativa | 1,0 = referencia Shiba (M1 la deriva de `stats`) | 1,00 |
 
-**Los 6 parámetros se REDEFINIERON a los que de verdad existen en el controlador** (el plan
-proponía `rigidez_equilibrio`, `amortiguacion`, `umbral_paso`, `fuerza_guardia`, `rigidez_levantarse`
-y `offset_lean`, pero el controlador actual NO tiene capa de balance ni de guardia: el que aguanta de
-pie es el servo). Son **multiplicadores** sobre las constantes, `1.0` = los valores de siempre:
+**Los 6 parámetros se REDEFINIERON (2ª vuelta, 2026-12-30) a los que de verdad dependen del
+CUERPO**: la primera versión (`paso`, `altura_paso`, `duty`, `brazo_abd`, `brazo_swing`, `torso`)
+eran todos relativos al largo de pierna (ya proporcionales) y el autotune no encontró patrón
+(§10-11). Los que NO escalan con el cuerpo son los que están **en metros** en el controlador:
 
-| # | Salida | Qué multiplica (default) | Rango |
+| # | Salida | Qué multiplica (default) | Dónde se aplica |
 |---|---|---|---|
-| 0 | `paso` | `PASO_FACTOR` (0,80) | 0,6..1,5 |
-| 1 | `altura_paso` | `ALTURA_PASO_FACTOR` (0,13) | 0,6..1,5 |
-| 2 | `duty` | `DUTY` (0,60); el duty resultante se clampa a 0,35..0,80 | 0,6..1,5 |
-| 3 | `brazo_abd` | `BRAZO_ABD` (24°) | 0,6..1,5 |
-| 4 | `brazo_swing` | `BRAZO_SWING` (13°) | 0,6..1,5 |
-| 5 | `torso` | `TORSO_YAW`/`TORSO_ROLL` (3°/2°) | 0,6..1,5 |
+| 0 | `bajada` | `BAJADA_MARCHA` (0,075 m) y `BAJADA_SPRINT` (0,09 m) | `RagdollCharacter._seguir_logic` |
+| 1 | `agachado` | `ALTURA_AGACHADO` (0,16 m) | `RagdollCharacter` (`_actualizar_logic`, `_actualizar_intent`) |
+| 2 | `sonda` | `STEP_SONDA` (0,32 m) | `RagdollCharacter._actualizar_logic` |
+| 3 | `paso_max` | `MAX_PASO` (0,45 m) | `RagdollCharacter` (`_actualizar_logic`, `_seguir_logic`) |
+| 4 | `paso` | `PASO_FACTOR` (0,80, fracción de pierna) | `PoseSourceProcedural` (`escalas[0]`) |
+| 5 | `duty` | `DUTY` (0,60, fracción del ciclo; se clampa a 0,35..0,80) | `PoseSourceProcedural` (`escalas[1]`) |
 
-`PoseSourceProcedural.aplicar_escalas(PackedFloat32Array)` las aplica (clampa a 0,6..1,5 y
-recalcula `_paso`/`_altura_paso`).
+Rango 0,6..1,5, `1.0` = los defaults tuneados del Shiba.
+
+- `RagdollCharacter.escalas_morfo` (6) + `aplicar_escalas_morfo(e)` (clampa y **reenvía [4],[5]** a
+  `PoseSourceProcedural.aplicar_escalas`, que clampa y recalcula `_paso`; `_altura_paso` NO se
+  escala). `RagdollCharacter._em(i)` es la escala que usan los 4 sitios en metros.
+- La carga de la micro-red vive en **`RagdollCharacter._crear_componentes`** (después de
+  `pose_source.setup`): `cargar()` + `descriptor(animated_skel, rig_config)` + `predecir` +
+  `aplicar_escalas_morfo`. Sin JSON → todo 1.0 y sin aviso.
 
 ## 9. M3 — `MicroRedMorfologica` (hecho 2026-12-30)
 
@@ -193,77 +200,113 @@ recalcula `_paso`/`_altura_paso`).
 MLP `8 → 16 → 6` con `tanh`, pesos en JSON (`w1` 128, `b1` 16, `w2` 96, `b2` 6 floats), GDScript
 puro sin GPU. `cargar(ruta)` valida forma y NaN; `predecir(descriptor)` devuelve 6 escalas
 **clampeadas** a 0,6..1,5; sin pesos válidos (inexistente, JSON corrupto, descriptor ≠ 8) devuelve
-todo 1.0 y avisa UNA vez. **No hay JSON entrenado todavía**: sin M1/M2 la red no se enciende y el
-personaje usa los defaults.
+todo 1.0 y avisa UNA vez.
 
-`tests/ragdoll/micro_red_test.gd` — **TODO OK**: descriptor del Shiba (valores de la tabla),
-sin JSON → 1.0, JSON de juguete (pesos 0) → 1,05 (punto medio), sesgos ±50 → clamp 1,5/0,6, JSON
-corrupto → fallback, descriptor ≠ 8 → fallback, y `aplicar_escalas` clampa y escala `_paso`.
+**La salida es el AJUSTE respecto al cuerpo de referencia** (`DESC_REF` = descriptor exacto del
+Shiba): `escala_k = 1.0 + 0.55·(tanh(z_k(d)) − tanh(z_k(DESC_REF)))`. Así el Shiba recibe
+**exactamente 1.0** (= sus defaults tuneados por el usuario) con cualquier peso, y la red solo
+mueve los números de los otros cuerpos. (El 1.5 requiere amplitud ≥ 0.5: con `1.05+0.45·tanh` el
+1.5 era inalcanzable.)
 
-**Estado:** M0 ✅ · M3 ✅ · **M1 y M2 hechos** (ver §10 y §11: la red entrenada NO se activa).
+`tests/ragdoll/micro_red_test.gd` — **TODO OK**: descriptor del Shiba (tabla de §8), sin JSON → 1.0,
+pesos 0 → 1.0, **`DESC_REF` → exactamente 1.0 con pesos fuertes**, entrada lejos de la referencia →
+clamp 1,5 / 0,6, JSON corrupto → fallback, descriptor ≠ 8 → fallback, `PoseSourceProcedural.
+aplicar_escalas([paso, duty])` clampa y escala `_paso` (no `_altura_paso`), `_duty_v()` usa `duty`,
+`RagdollCharacter.aplicar_escalas_morfo` clampa las 6, `_em(i)` y reenvía las 2 últimas, y **M4**
+(JSON activo: carga + el descriptor del Shiba da 1.0).
+
+**Estado:** M0 ✅ · M1 ✅ · M2 ✅ · M3 ✅ · **M4 ✅ (la red ESTÁ ACTIVA)**.
 
 ---
 
-## 10. M1 — BANCO DE AUTO-AJUSTE Y DATASET (hecho 2026-12-30)
+## 10. M1 (2ª vuelta) — BANCO CON REFERENCIA, AGACHADO Y ESCALÓN (2026-12-30)
 
-`tools/ragdoll_autotune/autoajuste.gd` (`SceneTree` headless con `--fixed-fps 60`).
+`tools/ragdoll_autotune/autoajuste.gd` (`SceneTree` headless, `--fixed-fps 60`).
 
 - **Cuerpos sintéticos** = se escalan los **DATOS** del rig del Shiba: rest del esqueleto
   (`set_bone_rest`), `PhysicalBone3D` (`transform`, `body_offset`, `joint_offset`), colliders
   (`BoxShape3D.size`, `CapsuleShape3D.radius/height`, `SphereShape3D.radius`, ShapeCasts) y masa
-  (`× s³`). **NO se escala el nodo**: medido que Godot ignora `scale` en los cuerpos físicos (a
-  `scale=1.25` el cuerpo queda exactamente igual).
-  - 9 cuerpos: `s` = 0,75 · 0,85 · 0,95 · 1,00 · 1,10 · 1,25 · 1,40 (masa `s³`) +
-    `masa_ligera` (m = 0,6) y `masa_pesada` (m = 1,6) con longitudes de Shiba.
-  - Medido: a ×1,25 pelvis 1,020 m, `_largo_pierna` 0,983, camina 4,37 m en 4 s; a ×0,8 pelvis
-    0,712, pierna 0,629, `_paso` 0,503. De pie (`up_col` 0,95) en todos.
-- **Autotune**: descenso por coordenadas sobre las 6 escalas (0,8 / 1,25 por coordenada desde 1,0),
-  13 corridas por cuerpo. Una corrida = asentar 100 ticks + caminar 180 ticks (3 s) → `up_min`,
-  `up_end`, `v_media`, `sigma`, `sigma/media` y
-  `score = up_min + up_end + clamp(v/v_obj,0,1) − 2·max(0, σ/media − 0,15) − 0,02·‖esc−1‖²`
-  (−2 si acaba con `up_end < 0,6`).
-- **Resultado**: **117 filas en 34 s** (`dataset_m1.json`, 70 KB). Determinista (misma corrida dos
-  veces: mismas 13 filas, Δscore máx 0,003).
-  - Mejora sobre 1,0: **+0,011 … +0,097** (≈ 0,4 %–3,5 % de un score ~2,8) y **sin patrón** entre
-    cuerpos: s0.95 y s1.00 → `[1, .8, .8, 1, 1, 1]`; s0.85 → `[1, 1.25, 1, .8, 1, 1]`;
-    s1.10 → `[.8, 1.25, 1, 1, .8, 1]`; s1.25 → `[1, 1.25, 1, 1, 1, 1]`;
-    s1.40 → `[1.25, 1, 1, 1, .8, 1]`; s0.75 → `[.8, 1, 1, 1, 1.25, .8]`.
-  - `masa_ligera` y `masa_pesada` dan **exactamente** lo mismo que s1.00 (métricas idénticas):
-    escalar la masa uniformemente no cambia la dinámica (la gravedad es aceleración y el servo
-    manda velocidad angular).
-  - Lectura: el controlador **ya es proporcional a la pierna** (`PASO_FACTOR × largo_pierna`; lo
-    único no proporcional es `caida_pelvis` en metros) → los defaults quedan a ≤1,5 % del mejor
-    encontrado.
+  (`× s³`). **NO se escala el nodo** (Godot ignora `scale` en los cuerpos físicos). 9 cuerpos:
+  `s` = 0,75 · 0,85 · 0,95 · 1,00 · 1,10 · 1,25 · 1,40 (masa `s³`) + `masa_ligera` (0,6) y
+  `masa_pesada` (1,6). Al personaje se le da un **rig duplicado con la masa escalada** para que su
+  descriptor (el de `_ready`) sea el mismo que usa el banco.
+- **0) REFERENCIA**: se mide el Shiba con los defaults → `alcance andando = 1.0198`,
+  `alcance agachado = 0.7917` (`PoseSourceProcedural.alcance_pierna()`, ver abajo).
+- **Una corrida** = asentar 100 ticks · **caminar** 180 · **agacharse** 60 (quieto) · **subir un
+  escalón de 0,40 m** 120 (mundo fijo: el peldaño mas alto de `escaleras_test`; la cápsula sí
+  escala con el cuerpo).
+- **Las 6 escalas** (descenso por coordenadas, candidatos **0,8 / 1,25 / 1,5** por coordenada → 19
+  corridas/cuerpo) = `[bajada, agachado, sonda, paso_max, paso, duty]` (§8).
+- **Métrica nueva**: `PoseSourceProcedural.alcance_pierna()` — ratio `dist(cadera, pie más lejano)
+  / (l1+l2)` **analítico** (el extremo del apoyo: `sqrt((rest_len − caida)² + media²)/largo`, sin
+  ruido de muestreo). 1.0 = pierna recta; **> 0,999 = el `ResolverIK` recorta el objetivo**.
+- **Score** (a maximizar; **la dinámica va con zona muerta** porque `up_col` y `sigma` tienen
+  ruido de fase ±0,03 y solo deben vetar lo malo):
+  `1 + clamp(v/v_obj) − 4·max(0, 0,75−up_min) − 4·max(0, 0,85−up_end) − 3·max(0, σ/media−0,20)`
+  `− 2·|alcance_andando − REF| − 2·|alcance_agachado − REF| − 1,5·(no subió el escalón)`
+  `− 0,02·‖esc−1‖²` (−2 si `up_end < 0,6`). `up_min` solo de marcha+agachado (el transitorio del
+  escalón es caótico) y `up_end` = media de los últimos 20 ticks agachado.
+- **Resultado**: **171 filas en 80 s** (`dataset_m1.json`), determinista. Etiquetas por cuerpo:
 
-## 11. M2 — MLP ajustado, validado y **NO activado** (hecho 2026-12-30)
+| cuerpo | bajada | agachado | sonda | paso_max | paso | duty | base → best |
+|---|---|---|---|---|---|---|---|
+| s0.75 | 0,8 | 0,8 | 1,0 | 1 | 1 | 1 | 1,792 → 1,953 (+0,161) |
+| s0.85 | 0,8 | 0,8 | 1,0 | 1 | 1 | 1 | 1,899 → 1,964 (+0,065) |
+| s0.95 | 1,0 | 1,0 | 1,0 | 1 | 1 | 1 | 1,970 → 1,970 (0) |
+| s1.00 | 1,0 | 1,0 | 1,0 | 1 | 1 | 1 | 2,000 → 2,000 (0) |
+| s1.10 | 1,0 | 1,0 | **1,25** | 1 | 1 | 1 | 0,445 → 1,944 (+1,499) |
+| s1.25 | **1,25** | **1,25** | **1,25** | 1 | 1 | 1 | 0,388 → 1,991 (+1,603) |
+| s1.40 | **1,25** | **1,50** | **1,50** | 1 | 1 | 1 | 0,362 → 1,956 (+1,594) |
+| masa_ligera | 1,0 | 1,0 | 1,0 | 1 | 1 | 1 | 2,000 → 2,000 (0) |
+| masa_pesada | 1,0 | 1,0 | 1,0 | 1 | 1 | 1 | 2,000 → 2,000 (0) |
 
-- `tools/ragdoll_autotune/entrenar_micro_red.py` (numpy): MLP 8→16→6 tanh, Adam + L2 (0,03), 3000
-  épocas, 12 reinicios, semilla 1234. Entrada normalizada `x_i = d_i / DESC_REF_i − 1`
-  (`DESC_REF` = Shiba de M0, también `MicroRedMorfologica.DESC_REF`); salida
-  `1,05 + 0,45·tanh(z)`.
-- **Holdout LOO** (dejar un cuerpo fuera): error máx medio **0,288**, peor **0,385** (rango
-  0,6–1,5) → la red no generaliza un «óptimo» que además es plano/ruido.
-- JSON entrenado: `tools/ragdoll_autotune/micro_red_m2_entrenada.json` (3,2 KB; 22,7 s de Python).
-- **Validación** (`AUTO_VALIDAR=1` en el banco, 18 corridas, 5,7 s → `validacion_m2.json`):
+- **Lectura**: (a) los cuerpos grandes **no suben el escalón con el default**: la cápsula escala
+  (`R = 0,3·s`) y la sonda no (`0,32`), así que `R > STEP_SONDA` lo choca y no lo ve (`s1.10`:
+  0,33 > 0,32). `sonda` lo arregla. (b) `bajada` y `agachado` son metros: para conservar el ratio
+  de extensión de pierna de la referencia tienen que escalar con el cuerpo. (c) `paso_max` (arriba
+  de 0,40 m del mapa: 0,8 → 0,36 falla), `paso` y `duty` quedan en 1,0 (relativos al largo de pierna
+  ya bien; moverlos desvía el alcance y baja el score). La masa uniforme no cambia nada.
+
+## 11. M2 (2ª vuelta) — MLP con salida = AJUSTE respecto a la referencia, y ACTIVADA (2026-12-30)
+
+- `tools/ragdoll_autotune/entrenar_micro_red.py` (numpy, 28 s): MLP 8→16→6 tanh, Adam + L2 (0,01),
+  3000 épocas, 12 reinicios, semilla 1234, **peso doble para `sonda`** en el MSE (es un sí/no de
+  1,5 puntos en el score). Entrada `x_i = d_i / DESC_REF_i − 1`; salida
+  `1,0 + 0,55·(tanh(z(x)) − tanh(z(0)))` → **el cuerpo de referencia (Shiba) recibe exactamente 1.0
+  con cualquier peso** (la red solo aprende el ajuste para los otros cuerpos).
+- **Holdout LOO**: error máx medio **0,108**, peor **0,215** (la 1ª vuelta daba 0,288 / 0,385: los
+  objetivos eran ruido).
+- JSON: `tools/ragdoll_autotune/micro_red_entrenada.json` (3,6 KB) → **copiado a
+  `src/ragdoll/rig/micro_red_morfologica.json`** (la red ESTÁ ACTIVA).
+- **Validación** (`AUTO_VALIDAR=1`, `validacion_m2.json`; score con predicción − score con 1,0):
 
 | cuerpo | base (1,0) | pred | delta |
 |---|---|---|---|
-| s0.75 | 2,678 | 2,459 | **−0,219** |
-| s0.85 | 2,790 | 2,771 | −0,019 |
-| s0.95 | 2,763 | 2,734 | −0,029 |
-| s1.00 | 2,768 | 2,786 | +0,017 |
-| s1.10 | 2,695 | 2,725 | +0,030 |
-| s1.25 | 2,794 | 2,785 | −0,009 |
-| s1.40 | 2,777 | 2,827 | +0,049 |
-| masa_ligera | 2,768 | 2,776 | +0,008 |
-| masa_pesada | 2,768 | 2,780 | +0,011 |
-| **media** | | | **−0,018** |
+| s0.75 | 1,792 | 1,926 | **+0,134** |
+| s0.85 | 1,899 | 1,983 | +0,084 |
+| s0.95 | 1,970 | 1,994 | +0,025 |
+| s1.00 | 2,000 | 2,000 | **0,000** (es la referencia: 1.0 exacto) |
+| s1.10 | 0,445 | 1,991 | **+1,546** |
+| s1.25 | 0,387 | 1,984 | **+1,596** |
+| s1.40 | 0,362 | 1,966 | **+1,605** |
+| masa_ligera | 2,000 | 1,990 | −0,010 |
+| masa_pesada | 2,000 | 1,984 | −0,016 |
+| **media** | | | **+0,5516** |
 
-→ **NO se activa**: el JSON se queda en `tools/`; `src/ragdoll/rig/micro_red_morfologica.json` NO
-existe → `PoseSourceProcedural.setup` no aplica nada y las escalas quedan en 1,0 (el fallback que
-ya exige el diseño). Para activarlo: copiar el JSON a `MicroRedMorfologica.RUTA_PESOS`.
-
-**Estado final de P4:** M0 ✅ · M1 ✅ · M2 ✅ (entrenado + LOO + validado) · M3 ✅ · **M4**: los 9
-cuerpos se sostienen y caminan con los defaults (sin regresión en el Shiba: batería verde) → el
-criterio «los mismos que el Shiba en todos» se cumple **sin** la red; **M5** (reflejos) no hace
-falta.
+- **Salida de la red** (lo que aplica `RagdollCharacter`): p.ej. s1.25 →
+  `[1.19, 1.29, 1.25, 1, 1, 1]`; s1.40 → `[1.27, 1.45, 1.50, 1, 1, 1]`; s0.75 → `[0.79, 0.82,
+  0.93, 1, 1, 1]`; s1.00 → `[1, 1, 1, 1, 1, 1]`.
+- **Batería con la red activa**: `micro_red_test` TODO OK (incl. M4), `pose_test` TODO OK (0
+  fallos; el Shiba queda intacto), `escaleras_test` 3/3, `ik_test` 0, `PG_TEST` (up_col 0,969,
+  error máx 52,5° hand.R, salto PASS), `AGUA_TEST` 17/17.
+- **Nota de margen**: la sonda solo necesita `> R` de la cápsula (si un tick la cápsula toca el
+  escalón, el sondeo del tick siguiente ve el peldaño y la cápsula sube antes de `move_and_slide`);
+  `s1.10` predice 1.07 → 0,342 > 0,33 ✓.
+- **M5** (reflejos) no hace falta. **Pendiente**: aplicar la red a los otros personajes reales
+  cuando existan sus rigs (el descriptor + `RagdollCharacter` ya son genéricos).
+- **OJO (medido)**: las escenas legacy `coneja_player.tscn` y `ragdoll_character.tscn` tienen
+  descriptores fuera de rango (`altura` 3,3–4,0 m y `masa` 0,0 porque su `rig_config` no tiene
+  `physical_bones` con esos nombres) → la red extrapola y da `[1.35, 1.5, 1.5, 1, 1, 1]` y
+  `[1.24, 1.39, 1.41, 1, 1, 1]`. Es inocuo ahí (coneja no tiene `Logic`; `ragdoll_character` solo
+  vive en el demo de agua, `AGUA_TEST` 17/17) pero avisa: un rig nuevo debe traer su
+  `rig_config.physical_bones` bien poblado o el descriptor miente en masa y altura.

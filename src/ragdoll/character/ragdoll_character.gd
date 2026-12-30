@@ -187,6 +187,16 @@ var _bajada_marcha := 0.0
 var _offset_listo := false
 ## Tope de desplazamiento del pie por tick (m). 0.05 a 60 Hz son 3 m/s.
 const PIE_VUELO_MAX := 0.05
+## === MICRO-RED MORFOLOGICA (P4) ========================================
+## 6 multiplicadores (clampados 0.6..1.5; 1.0 = los defaults del Shiba) que
+## predice `MicroRedMorfologica` desde el descriptor del cuerpo. Los 4
+## primeros son los parametros de la LOCOMOCION que viven en METROS (no
+## escalan con el cuerpo) y los aplica este script; los 2 ultimos son de la
+## pose y se reenvian a `pose_source.aplicar_escalas`.
+## Orden: [0 bajada, 1 agachado, 2 sonda, 3 paso_max, 4 paso, 5 duty]. :v
+const ESCALA_MIN := 0.6
+const ESCALA_MAX := 1.5
+var escalas_morfo := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 ## Velocidad del salto (m/s) integrada por el TELEPORT: en este rig el motor
 ## de fisica no conserva velocidades lineales entre ticks, asi que el salto
 ## se mueve con la misma autoridad que el resto del personaje.
@@ -361,6 +371,16 @@ func _crear_componentes() -> void:
 	if pose_source != null:
 		add_child(pose_source)
 		pose_source.setup(rig_config, animated_skel, self)
+	# --- Micro-red morfologica (P4): con pesos entrenados ajusta las 6
+	# escalas al cuerpo (descriptor del esqueleto + rig). SIN json: todo 1.0
+	# (los defaults del Shiba) y sin aviso. Va DESPUES de `pose_source.setup`
+	# (que deja ver el largo de pierna para recalcular `_paso`). :v
+	if pose_source != null and rig_config != null and animated_skel != null \
+			and ResourceLoader.exists(MicroRedMorfologica.RUTA_PESOS):
+		var red := MicroRedMorfologica.new()
+		if red.cargar():
+			aplicar_escalas_morfo(red.predecir(
+				MicroRedMorfologica.descriptor(animated_skel, rig_config)))
 	head_look.setup(rig_config, animated_skel, camera_pivot)
 
 	# --- Recorte de 1a persona ------------------------------------------
@@ -375,6 +395,29 @@ func _crear_componentes() -> void:
 		skeleton.bones.size(),
 		str(rig_config.body_bone_name if rig_config != null else "-"),
 		str(rig_config.resource_path if rig_config != null else "-")])
+
+
+## Escala morfologica i (clampada a ESCALA_MIN..ESCALA_MAX). :v
+func _em(i: int) -> float:
+	if i < 0 or i >= escalas_morfo.size():
+		return 1.0
+	return clampf(escalas_morfo[i], ESCALA_MIN, ESCALA_MAX)
+
+
+## Aplica las 6 escalas que predice `MicroRedMorfologica`: las 4 de
+## locomocion se usan aqui (`_em`), las 2 de pose ([4] paso, [5] duty) se
+## reenvian a la fuente procedural. Clampa a 0.6..1.5. :v
+func aplicar_escalas_morfo(e: PackedFloat32Array) -> void:
+	if e.size() < 6:
+		return
+	var out := PackedFloat32Array()
+	out.resize(6)
+	for i in 6:
+		out[i] = clampf(e[i], ESCALA_MIN, ESCALA_MAX)
+	escalas_morfo = out
+	if pose_source != null and pose_source.has_method("aplicar_escalas"):
+		pose_source.call("aplicar_escalas",
+			PackedFloat32Array([out[4], out[5]]))
 
 
 func _crear_componente(clase: String) -> Node:
@@ -436,14 +479,14 @@ func _actualizar_intent(dir: Vector3, delta: float) -> void:
 	intent.agarre_izq = active_arm_left
 	intent.agarre_der = active_arm_right
 	intent.punto_puntero = _puntero_punto
-	intent.agachar_bajada = ALTURA_AGACHADO if intent.agachado else 0.0
+	intent.agachar_bajada = (ALTURA_AGACHADO * _em(1)) if intent.agachado else 0.0
 	# Caida DESEADA de la pelvis (la que manda el control: bajada de marcha +
 	# agacharse). La pose sube los pies lo mismo para que el IK doble la
 	# rodilla. NO se mide la pelvis REAL: es un lazo positivo (pelvis baja ->
 	# pie objetivo sube -> rodilla mas doblada -> la pelvis cae mas; medido
 	# 2026-12-30: oscilaba y se hundia a 0.32 m). :v
 	intent.caida_pelvis = _bajada_marcha \
-		+ (ALTURA_AGACHADO if intent.agachado else 0.0)
+		+ ((ALTURA_AGACHADO * _em(1)) if intent.agachado else 0.0)
 	intent.golpe_fuerza = _golpe_fuerza
 	# Direccion al puntero en el marco del ESQUELETO (ver `_dir_puntero`).
 	if active_arm_left:
@@ -680,16 +723,17 @@ func _actualizar_logic(dir: Vector3, delta: float) -> void:
 	logic.velocity.y = 0.0
 	var suelo := _suelo_logic(logic.global_position)
 	if dir.length_squared() > 1e-4 and not is_inf(suelo):
-		var sonda := logic.global_position + dir.normalized() * STEP_SONDA
+		var sonda := logic.global_position + dir.normalized() * (STEP_SONDA * _em(2))
 		var delante := _suelo_logic(sonda)
-		if not is_inf(delante) and delante > suelo and delante - suelo <= MAX_PASO:
+		if not is_inf(delante) and delante > suelo \
+				and delante - suelo <= MAX_PASO * _em(3):
 			suelo = delante
 	if not is_inf(suelo):
 		# Agachado: la capsula baja; el ragdoll la sigue por `_seguir_logic` y
 		# la pose sube los objetivos de pie lo mismo (rodilla doblada).
 		var altura := ALTURA_SOBRE_SUELO
 		if Input.is_action_pressed("crouch"):
-			altura -= ALTURA_AGACHADO
+			altura -= ALTURA_AGACHADO * _em(1)
 		var objetivo_y := suelo + altura
 		if objetivo_y > logic.global_position.y:
 			# Subir un peldano: de golpe (es un plano, no hay rampa).
@@ -752,7 +796,7 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 	# `BAJADA_MARCHA`); suavizada con `BAJADA_TAU` para no dar tiron.
 	var bajada_obj := 0.0
 	if is_on_floor and dir.length_squared() > 1e-4:
-		bajada_obj = BAJADA_SPRINT if is_sprinting else BAJADA_MARCHA
+		bajada_obj = (BAJADA_SPRINT if is_sprinting else BAJADA_MARCHA) * _em(0)
 	_bajada_marcha = lerpf(_bajada_marcha, bajada_obj,
 		1.0 - exp(-BAJADA_MARCHA_TAU * delta))
 	var objetivo_y := logic.global_position.y + _offset_pelvis - _bajada_marcha
@@ -769,11 +813,11 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 			d.y = 0.0
 	elif delta_y > ALTURA_ESCALON_MIN:
 		# Peldano arriba: sube hasta el tope por tick.
-		d.y = minf(delta_y, MAX_PASO)
+		d.y = minf(delta_y, MAX_PASO * _em(3))
 	elif delta_y < -UMBRAL_BAJADA and is_on_floor:
 		# Peldano abajo y bajada de marcha: se baja SUAVE y solo apoyado (si
 		# va por el aire, la gravedad ya lo trae y forzarlo seria un tiron).
-		d.y = maxf(delta_y, -MAX_PASO) * 0.25
+		d.y = maxf(delta_y, -MAX_PASO * _em(3)) * 0.25
 	if d.length_squared() < 1e-10:
 		return
 	for b in skeleton.bones:

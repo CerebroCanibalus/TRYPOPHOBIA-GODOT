@@ -2,13 +2,25 @@
 """Entrena `MicroRedMorfologica` (P4 · M2) y exporta sus pesos a JSON.
 
 ENTRADA : tools/ragdoll_autotune/dataset_m1.json  (lo escribe autoajuste.gd)
-SALIDA  : src/ragdoll/rig/micro_red_morfologica.json
+SALIDA  : tools/ragdoll_autotune/micro_red_entrenada.json
+          (para activarla: copiar a `MicroRedMorfologica.RUTA_PESOS`, i.e.
+           `src/ragdoll/rig/micro_red_morfologica.json`)
 
 Red: 8 -> 16 -> 6 con tanh (numpy, CPU).  Entrada NORMALIZADA igual que en
 GDScript:
-    x_i = descriptor[i] / DESC_REF[i] - 1      (DESC_REF = Shiba, M0)
-Salida (igual que en GDScript):
-    out_k = 1.05 + 0.45 * tanh(z_k)            (rango 0.6 .. 1.5)
+    x_i = descriptor[i] / DESC_REF[i] - 1      (DESC_REF = Shiba)
+Salida (igual que en GDScript): la red aprende el AJUSTE respecto a la
+referencia, asi que el Shiba recibe exactamente 1.0 (sus defaults):
+    out_k = 1.0 + 0.55 * (tanh(z_k(x)) - tanh(z_k(0)))
+(se clampa a 0.6 .. 1.5 en GDScript; 0.55 deja llegar al 1.5).
+
+Las 6 salidas (ver `docs/ragdoll/micro_red_bolsillo.md` §8):
+    [0] bajada    -> BAJADA_MARCHA / BAJADA_SPRINT   (m)   RagdollCharacter
+    [1] agachado  -> ALTURA_AGACHADO                 (m)   RagdollCharacter
+    [2] sonda     -> STEP_SONDA                      (m)   RagdollCharacter
+    [3] paso_max  -> MAX_PASO                        (m)   RagdollCharacter
+    [4] paso      -> PASO_FACTOR   (fraccion de pierna)    PoseSourceProcedural
+    [5] duty      -> DUTY          (fraccion del ciclo)    PoseSourceProcedural
 
 Entrena con Adam + L2, varias reinicializaciones, semilla fija.
 VALIDACION: holdout = dejar-un-cuerpo-fuera (LOO) sobre los cuerpos del
@@ -26,16 +38,20 @@ import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[2]
 DATASET = RAIZ / "tools" / "ragdoll_autotune" / "dataset_m1.json"
-SALIDA = RAIZ / "src" / "ragdoll" / "rig" / "micro_red_morfologica.json"
+SALIDA = RAIZ / "tools" / "ragdoll_autotune" / "micro_red_entrenada.json"
 
 N_IN, N_OC, N_OUT = 8, 16, 6
-DESC_REF = np.array([1.61, 0.386, 0.400, 0.589, 0.782, 36.6, 1.05, 1.0])
-OUT_MID, OUT_AMP = 1.05, 0.45
-L2 = 0.03
+DESC_REF = np.array([1.6110405, 0.38595662, 0.4004822, 0.58874065,
+                     0.7822503, 36.625, 1.054232, 1.0])
+OUT_AMP = 0.55
+L2 = 0.01
 EPOCAS = 3000
 LR = 0.02
 REINICIOS = 12
 SEMILLA = 1234
+# Peso por salida en el MSE: `sonda` (2) es un SI/NO de 1.5 puntos en el
+# score del banco (subir el escalon), pesa el doble; el resto igual. :v
+W_SAL = np.array([1.0, 1.0, 2.0, 1.0, 1.0, 1.0])
 
 
 def normalizar(d):
@@ -64,14 +80,20 @@ def init_red(rng):
 
 
 def forward(red, X):
-    h = np.tanh(X @ red["w1"] + red["b1"])
-    z = np.tanh(h @ red["w2"] + red["b2"])
-    return h, z, OUT_MID + OUT_AMP * z
+    """Devuelve (H, Z, T, h0, z0, t0, O) con O = 1 + A*(T - t0)."""
+    H = np.tanh(X @ red["w1"] + red["b1"])
+    Z = H @ red["w2"] + red["b2"]
+    T = np.tanh(Z)
+    h0 = np.tanh(red["b1"])                       # capa oculta en x = 0
+    z0 = h0 @ red["w2"] + red["b2"]               # salida en x = 0
+    t0 = np.tanh(z0)
+    O = 1.0 + OUT_AMP * (T - t0[None, :])
+    return H, Z, T, h0, z0, t0, O
 
 
 def perdida(red, X, Y, l2=L2):
-    _, _, o = forward(red, X)
-    mse = float(np.mean((o - Y) ** 2))
+    *_, O = forward(red, X)
+    mse = float(np.mean(((O - Y) ** 2) * W_SAL) / W_SAL.mean())
     reg = float(np.sum(red["w1"] ** 2) + np.sum(red["w2"] ** 2))
     return mse + l2 * reg / len(X)
 
@@ -82,15 +104,22 @@ def adam(red, X, Y, epocas=EPOCAS, lr=LR):
     b1, b2, eps = 0.9, 0.999, 1e-8
     n = len(X)
     for t in range(1, epocas + 1):
-        h, z, o = forward(red, X)
-        dout = 2.0 * (o - Y) / n
-        dz = dout * OUT_AMP * (1.0 - z ** 2)
+        H, Z, T, h0, z0, t0, O = forward(red, X)
         g = {}
-        g["w2"] = h.T @ dz + 2.0 * L2 * red["w2"] / n
-        g["b2"] = dz.sum(axis=0)
-        dh = (dz @ red["w2"].T) * (1.0 - h ** 2)
-        g["w1"] = X.T @ dh + 2.0 * L2 * red["w1"] / n
-        g["b1"] = dh.sum(axis=0)
+        dO = 2.0 * (O - Y) * W_SAL / (n * W_SAL.mean())   # dL/dO
+        # --- camino de la entrada x:  O = 1 + A*(tanh(Z) - tanh(z0)) ------
+        dZ = dO * OUT_AMP * (1.0 - T ** 2)         # (n, 6)
+        g["w2"] = H.T @ dZ + 2.0 * L2 * red["w2"] / n
+        g["b2"] = dZ.sum(axis=0)
+        dH = (dZ @ red["w2"].T) * (1.0 - H ** 2)
+        g["w1"] = X.T @ dH + 2.0 * L2 * red["w1"] / n
+        g["b1"] = dH.sum(axis=0)
+        # --- camino de la referencia (x = 0): h0 = tanh(b1), z0 = h0@w2+b2
+        dz0 = -(dO.sum(axis=0)) * OUT_AMP * (1.0 - t0 ** 2)   # (6,)
+        g["w2"] += np.outer(h0, dz0)
+        g["b2"] += dz0
+        dh0 = (dz0 @ red["w2"].T) * (1.0 - h0 ** 2)            # (16,)
+        g["b1"] += dh0
         for k in red:
             m[k] = b1 * m[k] + (1 - b1) * g[k]
             v[k] = b2 * v[k] + (1 - b2) * (g[k] ** 2)
@@ -114,7 +143,7 @@ def entrenar(X, Y):
 
 def main():
     X, Y, nombres = cargar()
-    print("=== M2) ajuste del MLP 8->16->6 ===")
+    print("=== M2) ajuste del MLP 8->16->6 (ajuste respecto a la referencia) ===")
     print("cuerpos: %d  salida: %d" % (len(X), N_OUT))
 
     print("--- holdout (dejar un cuerpo fuera) ---")
@@ -122,7 +151,7 @@ def main():
     for i in range(len(X)):
         idx = [j for j in range(len(X)) if j != i]
         red, _ = entrenar(X[idx], Y[idx])
-        _, _, pred = forward(red, X[i:i + 1])
+        *_, pred = forward(red, X[i:i + 1])
         err = float(np.max(np.abs(pred[0] - Y[i])))
         errores.append(err)
         print("  %-12s pred=%s  best=%s  err_max=%.3f" % (
@@ -132,13 +161,13 @@ def main():
 
     red, p = entrenar(X, Y)
     print("--- red final: perdida=%.5f ---" % p)
-    _, _, o = forward(red, X)
+    *_, o = forward(red, X)
     for i in range(len(X)):
-        print("  %-12s pred=%s" % (nombres[i], ["%.3f" % v for v in o[i]]))
+        print("  %-12s pred=%s  best=%s" % (
+            nombres[i], ["%.3f" % v for v in o[i]], ["%.2f" % v for v in Y[i]]))
     datos = {
         "arquitectura": [N_IN, N_OC, N_OUT],
         "desc_ref": [float(v) for v in DESC_REF],
-        "out_mid": OUT_MID,
         "out_amp": OUT_AMP,
         "w1": [round(float(v), 6) for v in red["w1"].reshape(-1)],
         "b1": [round(float(v), 6) for v in red["b1"]],

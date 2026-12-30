@@ -24,8 +24,9 @@ class_name PoseSourceProcedural
 ##                     `intent.puntero_dir_*`), sustituye al estiron por servo.
 ##   * ResolverIK    â€” piernas y brazos con objetivo + polo.
 ##
-## LO QUE NO HACE: secundarios (dedos/cola/orejas; quedan en reposo) y la
-## micro-red morfologica (P4).
+## LO QUE NO HACE: la micro-red morfologica. La carga `RagdollCharacter`
+## (que compone los 6 multiplicadores) y aqui solo llegan los 2 de la pose
+## (`escalas[0]` = paso, `escalas[1]` = duty; ver `aplicar_escalas`). :v
 ##
 ## Contrato: escribe SOLO `set_bone_pose_*` del esqueleto ANIMADO; no toca
 ## cuerpos fisicos, joints, `body_offset` ni `RagdollMotor`. :v
@@ -68,12 +69,12 @@ const PIE_PITCH_ANTES := -6.0
 ## Puntera abajo en el aire (salto/caida).
 const PIE_PITCH_AIRE := 14.0
 
-## --- MICRO-RED (M0/M3): ESCALAS de los numeros del controlador -------------
-## `MicroRedMorfologica` predice 6 multiplicadores (uno por parametro) a
-## partir del descriptor del cuerpo; aqui se aplican. `1.0` = los valores de
-## siempre (los defaults). Orden y rangos en `docs/ragdoll/micro_red_bolsillo.md`
-## (§8, M0): [paso, altura_paso, duty, brazo_abd, brazo_swing, torso]. :v
-var escalas := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+## --- MICRO-RED (P4): ESCALAS que le tocan a la POSE -------------------------
+## `RagdollCharacter` compone las 6 escalas de la micro-red
+## (`MicroRedMorfologica`: 4 en metros de la locomocion + estas 2 de la pose)
+## y le pasa solo las suyas. `1.0` = los valores de siempre (los defaults).
+## Orden y rangos en `docs/ragdoll/micro_red_bolsillo.md` (§8): [paso, duty]. :v
+var escalas := PackedFloat32Array([1.0, 1.0])
 ## Limites de cada multiplicador (0.6..1.5 = los del plan).
 const ESCALA_MIN := 0.6
 const ESCALA_MAX := 1.5
@@ -174,6 +175,9 @@ var _largo_pierna := 0.786
 var _largo_brazo := 0.589
 var _paso := 0.275
 var _altura_paso := 0.086
+## Caida de pelvis y media zancada del ultimo tick (para `alcance_pierna`).
+var _caida_ultima := 0.0
+var _media_ultima := 0.0
 
 var _phi := 0.0
 var _w_marcha := 0.0
@@ -311,16 +315,7 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 			"prev_ok": false,
 		})
 	_paso = PASO_FACTOR * _esc(0) * _largo_pierna
-	_altura_paso = ALTURA_PASO_FACTOR * _esc(1) * _largo_pierna
-
-	# --- MICRO-RED (M3): si hay pesos entrenados, ajustar las escalas al
-	# cuerpo. SIN json (hoy) no se llama: las escalas se quedan en 1.0 y no
-	# hay aviso. El descriptor se calcula UNA vez, al montar. :v
-	if ResourceLoader.exists(MicroRedMorfologica.RUTA_PESOS):
-		var red := MicroRedMorfologica.new()
-		if red.cargar():
-			aplicar_escalas(red.predecir(
-				MicroRedMorfologica.descriptor(animated_skel, rig)))
+	_altura_paso = ALTURA_PASO_FACTOR * _largo_pierna
 
 
 ## El pecho es el primer ANCESTRO del hombro que es de la columna (`group_of`
@@ -411,21 +406,47 @@ func _esc(i: int) -> float:
 	return clampf(escalas[i], ESCALA_MIN, ESCALA_MAX)
 
 
-## Aplica las 6 escalas que predice `MicroRedMorfologica` y recalcula lo
-## derivado (`_paso`, `_altura_paso`). Sin red, `escalas` = todo 1.0. :v
+## Aplica las 2 escalas de la POSE que salen de la micro-red
+## (`RagdollCharacter.aplicar_escalas_morfo`): [paso, duty]. Recalcula
+## `_paso`; `_altura_paso` NO se escala (ya es fraccion del largo de pierna).
+## Sin red, `escalas` = todo 1.0. :v
 func aplicar_escalas(e: PackedFloat32Array) -> void:
-	if e.size() < 6:
+	if e.size() < 2:
 		return
 	escalas = PackedFloat32Array([
-		clampf(e[0], ESCALA_MIN, ESCALA_MAX), clampf(e[1], ESCALA_MIN, ESCALA_MAX),
-		clampf(e[2], ESCALA_MIN, ESCALA_MAX), clampf(e[3], ESCALA_MIN, ESCALA_MAX),
-		clampf(e[4], ESCALA_MIN, ESCALA_MAX), clampf(e[5], ESCALA_MIN, ESCALA_MAX)])
+		clampf(e[0], ESCALA_MIN, ESCALA_MAX), clampf(e[1], ESCALA_MIN, ESCALA_MAX)])
 	_paso = PASO_FACTOR * _esc(0) * _largo_pierna
-	_altura_paso = ALTURA_PASO_FACTOR * _esc(1) * _largo_pierna
+	_altura_paso = ALTURA_PASO_FACTOR * _largo_pierna
 
 
 func _duty_v() -> float:
-	return clampf(DUTY * _esc(2), 0.35, 0.80)
+	return clampf(DUTY * _esc(1), 0.35, 0.80)
+
+
+## ALCANCE DE LA PIERNA que MANDA el ciclo actual (analitico, SIN depender del
+## muestreo): ratio = distancia(cadera, pie en su punto mas lejano) / (l1+l2).
+## El punto mas estirado es el extremo del APOYO (desplazamiento = media
+## zancada, arco de vuelo 0).
+##   * 1.0    = pierna recta del todo
+##   * >0.999 = el `ResolverIK` RECORTA el objetivo (no llega)
+## Es la metrica con la que el banco de la micro-red mide si la caida de la
+## pelvis (`caida_pelvis` = bajada de marcha + agachado) esta bien
+## proporcionada al cuerpo: se pide conservar el ratio de la referencia. :v
+func alcance_pierna() -> float:
+	if animated_skel == null:
+		return 0.0
+	var max_r := 0.0
+	for lado in ["L", "R"]:
+		var dat: Dictionary = _piernas.get(lado, {})
+		if dat.is_empty():
+			continue
+		var largo := float(dat.get("largo", 0.0))
+		if largo <= 0.0001:
+			continue
+		var rest_len: float = (dat["rest_pie"] as Vector3).distance_to(dat["rest_cadera"])
+		var d := maxf(0.0, rest_len - _caida_ultima)
+		max_r = maxf(max_r, sqrt(d * d + _media_ultima * _media_ultima) / largo)
+	return max_r
 
 
 func update(delta: float, intent: PoseIntent) -> void:
@@ -478,6 +499,10 @@ func update(delta: float, intent: PoseIntent) -> void:
 		# la pelvis solo subia 0,03 m a los 20 frames). :v
 		_apoyo[lado] = en_apoyo and intent.en_suelo and not intent.en_agua \
 			and not intent.en_salto
+
+	# --- alcance de la pierna (metrica de la micro-red; ver `alcance_pierna`)
+	_caida_ultima = clampf(intent.caida_pelvis, -0.10, 0.40) if not intent.en_agua else 0.0
+	_media_ultima = _duty_v() * paso_actual * _w_marcha
 
 	# --- giro del cuerpo (nado): la pelvis tumba todo el esqueleto --------
 	var giro := Basis.IDENTITY
@@ -561,9 +586,9 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var largo: float = dat["largo"]
 		var hombro: Vector3 = animated_skel.get_bone_global_pose(int(dat["raiz"])).origin
 		var sway := sin(TAU * _phi + (0.0 if lado == "L" else PI)) * BRAZO_SWAY * _w_marcha
-		var abd := BRAZO_ABD * _esc(3) + sway + AIRE_BRAZO_ABD * _w_aire
+		var abd := BRAZO_ABD + sway + AIRE_BRAZO_ABD * _w_aire
 		var flex := BRAZO_FLEX \
-			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _esc(4) * _w_marcha
+			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _w_marcha
 		var codo := BRAZO_CODO
 		if _w_agachar > 0.001:
 			flex += 8.0 * _w_agachar
@@ -597,8 +622,8 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
 		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
 			- TORSO_GOLPE * _golpe)
-		var yaw := deg_to_rad(TORSO_YAW * _esc(5)) * sin(TAU * _phi) * _w_marcha
-		var roll := deg_to_rad(TORSO_ROLL * _esc(5)) * sin(TAU * _phi) * _w_marcha
+		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
+		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
 		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
 			* Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3.RIGHT, resp)
 		_rotar_en_global(_id_pecho, r_pecho)

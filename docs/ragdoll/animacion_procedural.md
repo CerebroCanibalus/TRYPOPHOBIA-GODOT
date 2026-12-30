@@ -835,12 +835,19 @@ tokens para futuros modelos.
 > **OJO al testear el retardo:** medir el ángulo total de la pose NO sirve (retardo ⊥ cierre: daba
 > 1,0° cuando el retardo real era 4,2°); se lee el propio vector `lag` del muelle.
 
-### 15.2 Micro-red morfológica — M0 y M3 (hecho; M1/M2 pendientes)
+### 15.2 Micro-red morfológica — M0/M1/M2/M3/M4 (hecha y ACTIVA)
 
-Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + 6 parámetros redefinidos a los
-que existen en el controlador, como multiplicadores 0,6..1,5) y §9 (`MicroRedMorfologica`: MLP
-8→16→6 en GDScript con pesos JSON, clamp, fallback 1.0 + un aviso).
-`PoseSourceProcedural.aplicar_escalas()` consume las 6 escalas. `tests/ragdoll/micro_red_test.gd`
-**TODO OK**. **No hay JSON entrenado**: la red no se enciende hasta M1 (autotune por cuerpo) y M2
-(ajuste del MLP + holdout).
+Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + **6 salidas en metros**:
+`[bajada, agachado, sonda, paso_max]` las aplica `RagdollCharacter`, `[paso, duty]` van a
+`PoseSourceProcedural.aplicar_escalas`), §10 (banco con **referencia**, agachado y escalón de
+0,40 m + `alcance_pierna()`) y §11 (MLP entrenado, validado **Δmedio +0,5516** y activo en
+`src/ragdoll/rig/micro_red_morfologica.json`).
+
+- `RagdollCharacter._crear_componentes`: `cargar` + `descriptor(animated_skel, rig_config)` +
+  `predecir` + `aplicar_escalas_morfo` (la carga ya NO vive en `PoseSourceProcedural.setup`).
+- La salida es el **ajuste respecto a la referencia**: el Shiba (descriptor = `DESC_REF`) recibe
+  **exactamente 1.0** (sus defaults) con cualquier peso; los otros cuerpos escalan `bajada` /
+  `agachado` / `sonda` con su talla.
+- Medido con la red activa: `micro_red_test` TODO OK, `pose_test` TODO OK (Shiba intacto),
+  `escaleras_test` 3/3, `PG_TEST` OK, `AGUA_TEST` 17/17.
 

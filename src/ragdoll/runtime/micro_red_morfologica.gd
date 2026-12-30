@@ -2,30 +2,42 @@ extends RefCounted
 class_name MicroRedMorfologica
 ## MICRO-RED MORFOLOGICA (P4) — MLP `8 -> 16 -> 6` con `tanh`.
 ##
-## No controla al personaje: solo AJUSTA los numeros del controlador
-## procedural (`PoseSourceProcedural.escalas`) segun el cuerpo, con 6
-## multiplicadores alrededor de 1.0 (1.0 = los defaults de siempre).
+## No controla al personaje: solo AJUSTA los numeros del controlador segun el
+## cuerpo, con 6 multiplicadores alrededor de 1.0 (1.0 = los defaults del
+## Shiba). Las 6 salidas son los parametros que NO escalan con el cuerpo
+## (los que estan en METROS: longitud) + los 2 de estilo de la pose:
+##
+##   [0] bajada    -> BAJADA_MARCHA / BAJADA_SPRINT  (m)   \
+##   [1] agachado  -> ALTURA_AGACHADO                (m)    | RagdollCharacter
+##   [2] sonda     -> STEP_SONDA                     (m)    | (`escalas_morfo`)
+##   [3] paso_max  -> MAX_PASO                       (m)   /
+##   [4] paso      -> PASO_FACTOR  (fraccion de pierna)     \ PoseSourceProcedural
+##   [5] duty      -> DUTY         (fraccion del ciclo)     / (`aplicar_escalas`)
 ##
 ##   * Entrada  = DESCRIPTOR del cuerpo (8 floats, ver `descriptor()`).
 ##   * Salida   = 6 ESCALAS, cada una clampada a [ESCALA_MIN, ESCALA_MAX].
-##   * Pesos    = JSON (~1 KB) en `RUTA_PESOS`; SIN GPU, SIN dependencias,
+##   * Pesos    = JSON (~3 KB) en `RUTA_PESOS`; SIN GPU, SIN dependencias,
 ##                determinista; aritmetica en GDScript puro.
 ##   * Fallback = si el JSON no existe / no carga / da NaN -> todo 1.0
 ##                (los defaults del procedural) y UN aviso.
 ##
-## Estado (2026-12-30): M0 (descriptor + 6 parametros + rangos) y M3 (esta
-## clase + JSON + fallback) hechos. M1/M2 (autotune por cuerpo y ajuste del
-## MLP con dataset) PENDIENTES: sin JSON entrenado la red no se enciende.
+## Estado (2026-12-30): M0/M1/M2/M3 hechos; el JSON entrenado esta en
+## `RUTA_PESOS` y `RagdollCharacter` lo aplica al montar.
 ## Ver `docs/ragdoll/micro_red_bolsillo.md`. :v
 
 ## Arquitectura del MLP.
 const N_ENTRADAS := 8
 const N_OCULTA := 16
 const N_SALIDAS := 6
-## Referencia del DESCRIPTOR (Shiba, medido en M0): la entrada a la red se
-## normaliza como `x_i = descriptor[i] / DESC_REF[i] - 1` (la referencia = 0).
-## Tiene que coincidir con `desc_ref` del JSON (M2). :v
-const DESC_REF: Array[float] = [1.61, 0.386, 0.400, 0.589, 0.782, 36.6, 1.05, 1.0]
+## Referencia del DESCRIPTOR (Shiba, medido con `descriptor()`): la entrada a
+## la red se normaliza como `x_i = descriptor[i] / DESC_REF[i] - 1` (la
+## referencia = 0). Tiene que coincidir con `desc_ref` del JSON (M2). :v
+const DESC_REF: Array[float] = [1.6110405, 0.38595662, 0.4004822, 0.58874065,
+	0.7822503, 36.625, 1.054232, 1.0]
+## Amplitud de la salida: `escala = 1.0 + OUT_AMP*(tanh(z) - tanh(z_ref))`.
+## Con 0.55 el suelo/techo sin clamp es 0.45..1.55 y el clamp 0.6..1.5 deja
+## margen (con 0.45 el 1.5 no se podia alcanzar). :v
+const OUT_AMP := 0.55
 ## Ruta por defecto de los pesos (dato versionado).
 const RUTA_PESOS := "res://src/ragdoll/rig/micro_red_morfologica.json"
 ## Limites de cada escala (los del plan).
@@ -95,8 +107,26 @@ static func _floats(v: Variant, n: int) -> PackedFloat32Array:
 	return out
 
 
+## Capa oculta (tanh) para un descriptor: normaliza con `DESC_REF` y aplica
+## `w1`/`b1`. :v
+func _capa_oculta(d: PackedFloat32Array) -> PackedFloat32Array:
+	var h := PackedFloat32Array()
+	h.resize(N_OCULTA)
+	for j in N_OCULTA:
+		var s := _b1[j]
+		for i in N_ENTRADAS:
+			s += _w1[i * N_OCULTA + j] * (d[i] / DESC_REF[i] - 1.0)
+		h[j] = tanh(s)
+	return h
+
+
 ## Predice las 6 escalas para un descriptor. Si no hay pesos validos (o la
-## entrada no mide 8) devuelve `por_defecto()` y avisa UNA vez. :v
+## entrada no mide 8) devuelve `por_defecto()` y avisa UNA vez.
+##
+## La salida es el AJUSTE respecto al cuerpo de REFERENCIA (`DESC_REF`):
+##   `escala_k = 1.0 + OUT_AMP * (tanh(z_k(d)) - tanh(z_k(DESC_REF)))`
+## asi que el Shiba (descriptor = referencia) recibe EXACTAMENTE 1.0 = sus
+## defaults tuneados; la red solo mueve los numeros de los OTROS cuerpos. :v
 func predecir(descriptor: PackedFloat32Array) -> PackedFloat32Array:
 	if not cargada or descriptor.size() != N_ENTRADAS:
 		if not _avisado:
@@ -104,25 +134,19 @@ func predecir(descriptor: PackedFloat32Array) -> PackedFloat32Array:
 			push_warning("[MicroRedMorfologica] sin pesos validos (o descriptor de %d != %d): escalas por defecto" % [
 				descriptor.size(), N_ENTRADAS])
 		return por_defecto()
-	# capa oculta (tanh) — entrada NORMALIZADA con `DESC_REF`
-	var h := PackedFloat32Array()
-	h.resize(N_OCULTA)
-	for j in N_OCULTA:
-		var s := _b1[j]
-		for i in N_ENTRADAS:
-			var x := descriptor[i] / DESC_REF[i] - 1.0
-			s += _w1[i * N_OCULTA + j] * x
-		h[j] = tanh(s)
-	# capa de salida (tanh) -> escala en [MIN, MAX]
+	var h := _capa_oculta(descriptor)
+	var h0 := _capa_oculta(PackedFloat32Array(DESC_REF))
 	var out := PackedFloat32Array()
 	out.resize(N_SALIDAS)
 	for k in N_SALIDAS:
 		var s := _b2[k]
+		var s0 := _b2[k]
 		for j in N_OCULTA:
-			s += _w2[j * N_SALIDAS + k] * h[j]
-		var mid := 0.5 * (ESCALA_MIN + ESCALA_MAX)
-		var amp := 0.5 * (ESCALA_MAX - ESCALA_MIN)
-		out[k] = clampf(mid + amp * tanh(s), ESCALA_MIN, ESCALA_MAX)
+			var w := _w2[j * N_SALIDAS + k]
+			s += w * h[j]
+			s0 += w * h0[j]
+		out[k] = clampf(1.0 + OUT_AMP * (tanh(s) - tanh(s0)),
+			ESCALA_MIN, ESCALA_MAX)
 	return out
 
 
