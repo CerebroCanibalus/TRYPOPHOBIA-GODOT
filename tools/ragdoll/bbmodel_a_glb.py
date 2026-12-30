@@ -64,6 +64,13 @@ ESPERADOS = set(_SIN_LADO) \
     | {"%s.%s" % (b, l) for b in _DEDOS for l in ("L", "R")}
 
 
+# Mallas del bbmodel que NO van al GLB. `Cube.011` (161 verts, uuid 36a69a89)
+# es la CAPA: en el V2 viejo era el nodo `capa.001` (161 verts, `mesh Cube.011`)
+# y estaba oculta por override de escena; va a volver como SoftBody3D, no como
+# malla skinneada (sus pesos eran neutral_bone/breast/thigh). :v
+MALLAS_EXCLUIDAS = {"Cube.011"}
+
+
 def canonico(nombre_v3: str) -> str:
     n = nombre_v3
     if n in ("spine", "head", "neutral_bone", "metarig"):
@@ -197,11 +204,17 @@ def normal_poligono(puntos):
 
 
 def convertir(bbmodel: Path, esqueleto: Path, salida: Path,
-              textura: Path | None = None) -> int:
+              textura: Path | None = None,
+              excluir: set[str] | None = None) -> int:
     bb = json.loads(bbmodel.read_text(encoding="utf-8"))
     elementos = bb["elements"]
     huesos_bb = [e for e in elementos if e.get("type") == "armature_bone"]
     mallas_bb = [e for e in elementos if e.get("type") == "mesh"]
+    if excluir is None:
+        excluir = MALLAS_EXCLUIDAS
+    fuera = [m["name"] for m in mallas_bb if m["name"] in excluir]
+    mallas_bb = [m for m in mallas_bb if m["name"] not in excluir]
+    print("mallas excluidas: %s | quedan %d" % (fuera, len(mallas_bb)))
     res = bb.get("resolution", {"width": 256, "height": 256})
     res_u = float(res["width"])
     res_v = float(res["height"])
@@ -461,9 +474,13 @@ def main():
     ap.add_argument("--salida", required=True)
     ap.add_argument("--textura", default=None,
                     help="PNG a embeber (por defecto la del bbmodel)")
+    ap.add_argument("--excluir", default=None,
+                    help="Nombres de malla separados por comas (por defecto: %s)"
+                         % ",".join(sorted(MALLAS_EXCLUIDAS)))
     args = ap.parse_args()
+    excl = None if args.excluir is None else {x.strip() for x in args.excluir.split(",") if x.strip()}
     return convertir(Path(args.bbmodel), Path(args.esqueleto), Path(args.salida),
-                     Path(args.textura) if args.textura else None)
+                     Path(args.textura) if args.textura else None, excl)
 
 
 if __name__ == "__main__":

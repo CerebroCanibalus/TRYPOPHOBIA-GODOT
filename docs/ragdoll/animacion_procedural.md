@@ -956,6 +956,8 @@ python tools/ragdoll/ik_en_modelos.py <tmp>/shiba_V2.glb
   nomenclatura canonica (`hand.L`, `f_index.01.L`, `spine.003`...) y lo valida contra `ESPERADOS`.
 - Reconstruye la **malla** desde el bbmodel (6754 tris == `shiba_V3.glb`, 9 mallas unidas en 1,
   20262 vertices, 0 sin peso): triangula, normales planas, UV = `uv/256`, `JOINTS_0/WEIGHTS_0`.
+  **La capa (`Cube.011`, 161 verts / 244 tris, el viejo `capa.001`) se EXCLUYE** (`MALLAS_EXCLUIDAS`,
+  opcion `--excluir`): se rehara como `SoftBody3D` -> 6510 tris / 19530 verts.
 - Estructura: `metarig -> [Shiba (malla), spine, neutral_bone]` (Godot: `metarig -> Skeleton3D ->
   Shiba`). Textura embebida = `shiba_V3_shiba.png` (la del V3). `ik_en_modelos.py` anade los 9 IK.
 - Al importar, Godot extrae la textura a `assets/players/shiba/shiba_V2_shiba.png` (el png viejo

@@ -22,6 +22,8 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
   puños simetricos en `shiba_shot` (`SHOT_VISTA=manos|fp`, `SHOT_AGARRE=1`).
 - `shiba_player.tscn`: quitado el override obsoleto `capa_001` (re-guardado por MCP; sin
   warnings de carga).
+- **Capa fuera:** `MALLAS_EXCLUIDAS = {"Cube.011"}` en `bbmodel_a_glb.py` (la vieja `capa.001`);
+  se re-hara como `SoftBody3D` (6510 tris / 19530 verts).
 
 **Evidencia:** pose_test 0, micro_red OK, escaleras 3/3, ik_test 0, PG_TEST OK (up_col 0.945
 peor 0.921, err max 51.0 foot.L, salto 0.35), AGUA_TEST 17/17.
