@@ -5,5 +5,26 @@
 
 [resource]
 script = ExtResource("1_rig")
+model_path = "res://src/ragdoll/models/Character.glb"
+ik_leg_left = {
+"end": &"LLeg2.001",
+"mid": &"LLeg2",
+"root": &"LLeg1"
+}
+ik_leg_right = {
+"end": &"RLeg2.001",
+"mid": &"RLeg2",
+"root": &"RLeg1"
+}
+ik_bones = {
+"elbow_l": &"IK_Elbow.L",
+"elbow_r": &"IK_Elbow.R",
+"foot_l": &"IK_Foot.L",
+"foot_r": &"IK_Foot.R",
+"hand_l": &"IK_Hand.L",
+"hand_r": &"IK_Hand.R",
+"knee_l": &"IK_Knee.L",
+"knee_r": &"IK_Knee.R"
+}
 head_look_bones = null
 head_look_weights = null

@@ -47,7 +47,6 @@ arm_name_token = "brazo"
 leg_name_token = "pierna"
 lean_body_suffix = "espina2"
 lean_head_suffix = "cabeza"
-clip_grab_hold = &"grab_hold"
 head_look_bones = null
 head_look_weights = null
 body_shape = {

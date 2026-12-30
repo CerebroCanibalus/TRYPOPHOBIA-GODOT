@@ -29,8 +29,8 @@ class_name RagdollSceneBuilder
 ##   arbol fuera del esqueleto (o antes que su padre), el joint NUNCA
 ##   se crea y el ragdoll es un saco de huesos sueltos (medido: la
 ##   cadena se abria 0,8 m).
-## - El `AnimationTree` va en un subnodo `Anim/` con `root_node = "../.."`
-##   (el Mixer exige un ancestro) y las pistas llevan la ruta completa.
+## - SIN `AnimationTree` ni clips: la pose la escribe `PoseSourceProcedural`
+##   sobre el esqueleto `Animated` (invisible), que hace de MAESTRO de pose.
 
 const SCRIPT_CHARACTER := "res://src/ragdoll/character/ragdoll_character.gd"
 const SCRIPT_CAMERA := "res://src/ragdoll/character/ragdoll_camera.gd"
@@ -51,8 +51,6 @@ class Options extends RefCounted:
 	var root_name := "Character"
 	## Ruta donde se guarda la escena ("" = no guardar).
 	var output_path := ""
-	## Biblioteca de animacion con los clips ("" = la del rig).
-	var clips_path := ""
 	## Anadir los componentes de agua (inertes si el mapa no tiene agua).
 	var with_water := true
 	## Montar el HUD y el puntero.
@@ -129,9 +127,6 @@ static func build(opts: Options) -> Node3D:
 		return null
 	anim_skel.visible = false
 
-	# --- ANIMACION ------------------------------------------------------
-	_construir_animacion(opts, root)
-
 	# --- CAMARA ---------------------------------------------------------
 	_construir_camara(opts, root, phys_skel)
 
@@ -156,84 +151,6 @@ static func _instancia(path: String, node_name: String, parent: Node) -> Node3D:
 	parent.add_child(inst)
 	inst.owner = parent.get_owner() if parent.get_owner() != null else parent
 	return inst
-
-
-## AnimationPlayer + AnimationTree en un subnodo "Anim".
-##
-## El `root_node` es "../.." (la raiz de la escena): el AnimationMixer
-## RECHAZA un root_node que no sea un ancestro ("invalid root_node path").
-static func _construir_animacion(opts: Options, root: Node) -> void:
-	var anim_node := Node.new()
-	anim_node.name = "Anim"
-	root.add_child(anim_node)
-	anim_node.owner = root
-
-	var ap := AnimationPlayer.new()
-	ap.name = "AnimationPlayer"
-	var lib_path := opts.clips_path if opts.clips_path != "" else ""
-	var lib: AnimationLibrary = null
-	if lib_path != "" and ResourceLoader.exists(lib_path):
-		lib = load(lib_path)
-	if lib != null:
-		ap.add_animation_library("", lib)
-	ap.autoplay = ""
-	# El root_node del Mixer tiene que ser un ANCESTRO y las pistas se
-	# resuelven desde ahi. "../.." desde "Anim/AnimationPlayer" es el
-	# PERSONAJE (el padre del nodo "Anim"), que es donde vive el esqueleto
-	# animado: las pistas quedan "Animated/metag/Skeleton3D:<hueso>".
-	ap.root_node = NodePath("../..")
-	anim_node.add_child(ap)
-	ap.owner = root
-
-	var rig := opts.rig
-	var bt := AnimationNodeBlendTree.new()
-	var n_walk := AnimationNodeAnimation.new()
-	n_walk.animation = rig.clip_walk
-	# El BlendSpace de direccion: en el CENTRO va el clip de REPOSO (el idle)
-	# y en los extremos las poses inclinadas. Si el centro no es el idle, el
-	# personaje se queda en una pose de agarre en vez de en la de reposo
-	# (medido: el clip de paseo no llegaba al esqueleto).
-	var n_lo := AnimationNodeAnimation.new()
-	n_lo.animation = rig.clip_grab_lower
-	var n_mid := AnimationNodeAnimation.new()
-	n_mid.animation = rig.clip_idle
-	var n_hi := AnimationNodeAnimation.new()
-	n_hi.animation = rig.clip_grab_upper
-	var space := AnimationNodeBlendSpace1D.new()
-	space.add_blend_point(n_lo, -1.0, -1, "lower")
-	space.add_blend_point(n_mid, 0.0, -1, "middle")
-	space.add_blend_point(n_hi, 1.0, -1, "upper")
-	var blend := AnimationNodeBlend2.new()
-	bt.add_node("walk", n_walk, Vector2(-460, 60))
-	bt.add_node("lower", n_lo, Vector2(-460, 320))
-	bt.add_node("middle", n_mid, Vector2(-460, 420))
-	bt.add_node("upper", n_hi, Vector2(-460, 520))
-	bt.add_node("grab_dir", space, Vector2(-220, 400))
-	bt.add_node("walking", blend, Vector2(60, 200))
-	# connect_node(receptor, indice_de_entrada, productor).
-	bt.connect_node("walking", 0, "grab_dir")
-	bt.connect_node("walking", 1, "walk")
-	bt.connect_node("output", 0, "walking")
-
-	var at := AnimationTree.new()
-	at.name = "AnimationTree"
-	at.anim_player = NodePath("../AnimationPlayer")
-	at.root_node = NodePath("../..")
-	at.tree_root = bt
-	anim_node.add_child(at)
-	at.owner = root
-
-	# OJO: hay que cablear el AnimationPlayer y el AnimationTree al
-	# personaje. Si no, el personaje los busca "por nombre" y encuentra el
-	# AnimationPlayer que trae el propio GLB (con los clips importados), que
-	# no es el que mueve la escena (medido: la animacion no llegaba al
-	# esqueleto y el personaje se quedaba en T).
-	#
-	# Se pasan los NODOS, no un NodePath: estos @export son de tipo Node y
-	# `set()` con un NodePath es un error de tipo (y Godot lo serializa
-	# solo como NodePath al guardar).
-	root.set("animation_player", ap)
-	root.set("animation_tree", at)
 
 
 static func _construir_camara(opts: Options, root: Node, phys_skel: Skeleton3D) -> void:

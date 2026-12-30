@@ -285,14 +285,6 @@ func _physics_process(delta: float) -> void:
 					var vbs := RagdollMotor.body_linear_velocity(sb)
 					vs = Vector2(vbs.x, vbs.z)
 				extra += " v_thigh=%.2f v_shin=%.2f" % [Vector2(vt.x, vt.z).length(), vs.length()]
-			# El clip que se esta reproduciendo y el estado del arbol.
-			if ch2.animation_tree != null:
-				var blend: float = ch2.animation_tree.get("parameters/walking/blend_amount")
-				var esc: float = ch2.animation_tree.get("parameters/TimeScale/scale")
-				var clip := "-"
-				if ch2.animation_player != null:
-					clip = str(ch2.animation_player.current_animation)
-				extra += " | blend=%.2f esc=%.2f clip=%s" % [blend, esc, clip]
 		print("[pg] t=%.1f pos=(%.2f,%.2f,%.2f) dXZ=%.2f up=%.2f omega=%.2f | inputs=%s%s" % [
 			_t, pos.x, pos.y, pos.z, Vector2(dist.x, dist.z).length(),
 			up, omega, _inputs(), extra])

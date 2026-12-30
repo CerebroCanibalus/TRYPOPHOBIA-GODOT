@@ -768,3 +768,40 @@ está gateado a `PoseSourceProcedural`).
 `caida_pelvis` y la geometría de la pierna deja ese resto). El descenso de "pie en suelo" (54 →
 39 %) es de la medida (rayo marginal a 0,14 m), no de que el pie vuele.
 
+---
+
+## 14. P3 — RETIRADA DEL SISTEMA DE CLIPS (HECHO, 2026-12-30)
+
+Ya **no hay clips**: la única fuente de pose es `PoseSourceProcedural`. Inventario de lo hecho
+(cumple la puerta de §11.5):
+
+| Qué | Acción |
+|---|---|
+| `src/ragdoll/pose/pose_source_clips.gd` (+uid), `src/ragdoll/runtime/animation_driver.gd` (+uid), `src/ragdoll/runtime/arm_ik.gd` (+uid), `tools/ragdoll/forge_anim.gd` (+uid) | **borrados** |
+| `ragdoll_character.gd` | fuera `@export modo_pose`, `animation_player`, `animation_tree`; `_crear_pose_source()` **siempre** procedural; fuera `POSE_MODE`, `_estirar_brazo_agarrado` y el `observar_altura` de `_calcular_objetivos` |
+| `pose_source.gd` | fuera `player`, `tree`, `observar_altura`, `ruta_del_esqueleto_animado` |
+| `RagdollRig` | fuera `clip_idle/walk/grab_*`, `walk_stride`, `walk_cycle` (los `.tres` re-guardados **por MCP**: sin esas claves) |
+| `RigForge` | fuera las opciones de clips, `clips_found`, `_clips_de/_clips_del_modelo/_clip_prefer/_clip_simil` |
+| `RagdollSceneBuilder` | fuera `_construir_animacion` y `clips_path` |
+| `tools/ragdoll_forge/forge.gd` | fuera `--clips` |
+| `tools/ragdoll_playground` | fuera la telemetría de `animation_tree` (`blend`/`esc`/`clip=`) |
+| Escenas (MCP, editor 4.7.1 headless) | `coneja_player.tscn` y `ragdoll_character.tscn`: fuera `AnimationTree`, `AnimationPlayer`, `ArmIK`, `PoleTargetL/R`; `shiba_player.tscn`: fuera `modo_pose`; `escaleras_test.tscn` y `shiba_shot.tscn`: fuera los overrides huérfanos `animation_player/tree` y `body_follows_camera` (heredan `true`, como el jugador) |
+| `Character.glb` (ragdoll_character) | **+ huesos IK** con `tools/ragdoll/ik_en_modelos.py` (nuevo bloque `CONFIG["Character.glb"]`); `character_rig_config.tres` con `ik_bones`, `ik_leg_left/right` (`LLeg1/LLeg2/LLeg2.001`) y `model_path` (por MCP) |
+
+Medido tras P3 (sin `POSE_MODE` en ningún sitio):
+
+| Prueba | Resultado |
+|---|---|
+| `tests/ragdoll/pose_test.gd` | **TODO OK** (0 fallos) |
+| `PG_TEST=1` playground | **OK** — error máx 52,5° (`hand.R`), `up_col` 0,969, salto PASS |
+| `tests/ragdoll/escaleras_test.tscn` | **3/3** |
+| `tests/ragdoll/ik_test.gd` | **0 fallos** |
+| `AGUA_TEST=1` (`demo_agua` → `ragdoll_character.tscn`, ya procedural) | **17/17** |
+| sonda `coneja_player.tscn` procedural | de pie (`up_col` 0,98); `_piernas` = 2; **no camina porque la escena no tiene nodo `Logic`** (cosa de la escena de prueba, no de la pose) |
+
+**Gotcha del editor (MCP):** `heren.scene save` re-empaqueta (`PackedScene.pack`) y ese pack
+**descarta** las propiedades que ya no existen en el script (aquí `modo_pose`, `animation_player`,
+`animation_tree`) y los nodos borrados — pero también reescribe `index=` → `parent_id_path=` y mete
+`uid`s en los `.tscn` (ruido de diff esperado, como pasó con el Shiba en D). Los `.tres` de rig los
+limpió el propio `load` + `ResourceSaver.save` en un worker del editor.
+

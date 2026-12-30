@@ -13,7 +13,7 @@ extends SceneTree
 ##   D) RUMBO: al girar la camara 180 el cuerpo la sigue
 ##      (`body_follows_camera = true`; con false daba dot = -1).
 ##
-## Uso (sin POSE_MODE: la escena del Shiba es procedural):
+## Uso:
 ##   godot --headless --fixed-fps 60 --path <proj> -s res://tests/ragdoll/pose_test.gd
 
 var _fallos := 0

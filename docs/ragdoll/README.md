@@ -34,13 +34,13 @@ envían huesos**.
 | Joints | `joint_type = 2` (ConeJoint). **Nunca 5** (Generic6DOF no soportado por Box3D) |
 | Servo | `RagdollMotor`: ley de **velocidad angular** en cadena (error relativo al padre; raíz absoluta). Valores actuales en `runtime/ragdoll_motor.gd`: `stiffness = 4000`, `damping = 80`, `max_angular_speed = 40`, `max_angular_accel = 20000`. |
 | Escena canónica | `src/player/shiba_player.tscn` (config: `src/ragdoll/rig/shiba_rig_config.tres`). **Sin clips** (ni `Anim/` ni `shiba_anim.tres`) y **sin nodo `Animated`**: el esqueleto maestro se sintetiza en runtime (`_crear_maestro_de_pose`). `body_follows_camera = true` (el cuerpo gira con la cámara) |
-| Pose objetivo (hoy) | **Dos fuentes** (`PoseSource`): **`PoseSourceClips`** (`AnimationDriver`, default del script) y **`PoseSourceProcedural`** (P1 v0: postura base + marcha + `ResolverIK`). `shiba_player.tscn` usa **`modo_pose = "procedural"`**; `POSE_MODE=clips|procedural` pisa la escena para A/B |
-| Huesos IK del modelo | **8 + `IK_Root`** en `shiba_V2.glb` (77 huesos) y `coneja.glb` (62): `IK_Foot/Knee/Hand/Elbow .L/.R`; `RagdollRig.ik_bones` + `RigReport` los exige |
+| Pose objetivo (hoy) | **UNA sola fuente**: `PoseSourceProcedural` (postura por ángulos + marcha + `ResolverIK` + pie con planta explícita y apoyo cinemático). **P3 (2026-12-30): el sistema de clips se retiró** (`PoseSourceClips`, `AnimationDriver`, `ArmIK`, `clip_*`, `modo_pose`, `POSE_MODE` ya no existen) |
+| Huesos IK del modelo | **8 + `IK_Root`** en `shiba_V2.glb` (77 huesos), `coneja.glb` (62) y `src/ragdoll/models/Character.glb` (31): `IK_Foot/Knee/Hand/Elbow .L/.R`; `RagdollRig.ik_bones` + `RigReport` los exige |
 
-> **Desfase documental a tener en cuenta:** `Sistema_Animacion_Ragdoll.md` menciona `k=3000` y un
-> `ArmIK` en uso. El código vigente usa `stiffness = 4000`; `runtime/arm_ik.gd` existe pero el
-> personaje actual **no** usa `TwoBoneIK3D` (medido: no escribe la pose en este esqueleto). El
-> estirón del brazo lo hace el servo sobre el objetivo (`_estirar_brazo_agarrado`).
+> **Desfase documental a tener en cuenta:** `Sistema_Animacion_Ragdoll.md` menciona `k=3000`, un
+> `ArmIK` en uso y clips. El código vigente usa `stiffness = 4000` y **no hay clips ni TwoBoneIK3D**:
+> la pose la genera `PoseSourceProcedural` (el IK de brazos y piernas lo resuelve `ResolverIK` con
+> los huesos IK del modelo, no el `TwoBoneIK3D` de Godot: medido que no escribe la pose aquí).
 
 ---
 
@@ -59,9 +59,10 @@ Shiba (Node3D, ragdoll_character.gd)
 ├── Pointer, HandTargetL/R, HUD, JumpTimer, GrabJointLeft/Right
 └── (ragdoll_pointer.gd, pointer_reticle.gd se montan sobre la cámara)
 
-> En `ragdoll_character.tscn` / coneja (modo `clips`) SÍ existe el nodo `Animated/` (instancia del
-> GLB) porque su `AnimationTree` escribe la pose ahí. En el Shiba no hay clips ni 2ª instancia: la
-> fuente procedural escribe la pose objetivo en `MaestroPose/Skeleton3D`.
+> En `ragdoll_character.tscn` / coneja SÍ existe el nodo `Animated/` (2ª instancia del GLB,
+> invisible) y hace de **maestro de pose** (la fuente procedural escribe ahí; ya no hay
+> `AnimationTree`). En el Shiba no hay 2ª instancia: la fuente procedural escribe la pose objetivo
+> en `MaestroPose/Skeleton3D` (sintetizado en runtime).
 ```
 
 > Los nombres exactos están en la escena; el script los resuelve con `get_node_or_null` y por tipo.

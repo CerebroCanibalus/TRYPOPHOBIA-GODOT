@@ -60,6 +60,16 @@ CONFIG = {
                    "R": ("pierna1_R", "pierna2_R", "pie_R")},
         "polo_fraccion": 0.8,
     },
+    # Personaje de PRUEBA del ragdoll (`src/ragdoll/scenes/ragdoll_character.tscn`,
+    # 20 huesos con la nomenclatura corta: Body, LArm1, LLeg1...). :v
+    "Character.glb": {
+        "raiz": "Armature",
+        "brazo": {"L": ("LArm1", "LArm2", "LArm2.001"),
+                  "R": ("RArm1", "RArm2", "RArm2.001")},
+        "pierna": {"L": ("LLeg1", "LLeg2", "LLeg2.001"),
+                   "R": ("RLeg1", "RLeg2", "RLeg2.001")},
+        "polo_fraccion": 0.8,
+    },
 }
 
 IK_ROOT_NAME = "IK_Root"

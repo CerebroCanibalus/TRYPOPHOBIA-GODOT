@@ -109,13 +109,6 @@ func _init() -> void:
 	rig.leg_name_token = "thigh"
 	rig.lean_body_suffix = "spine"
 	rig.lean_head_suffix = "head"
-	rig.clip_idle = &"IDLE"
-	rig.clip_walk = &"walk_full"
-	rig.clip_grab_lower = &"lean_back"
-	rig.clip_grab_middle = &"IDLE"
-	rig.clip_grab_upper = &"lean_forward"
-	rig.walk_stride = ZANCADA
-	rig.walk_cycle = CICLO
 	rig.head_look_bones = PackedStringArray(["head"])
 	rig.head_look_weights = PackedFloat32Array([1.0])
 

@@ -1990,3 +1990,12 @@ brazo corregida: era `hombro_L→brazo1_L→mano_L`, ahora `brazo1_L→brazo2_L�
 - **`RagdollCharacter._anclar_pies_en_apoyo()`** (tras `motor.drive`, SOLO procedural): pie EN CONTACTO = cinematico -> planta de la pose (plana) + `ANGULAR_VELOCITY` = 0. Va por `_pie_en_suelo()` (contacto) y NO por `stance_of()` (fase): en el arranque del vuelo el pie aun toca y ahi el servo lo giraba 58 grados.
 - PG_TEST: error max **52.5 (hand.R)** (antes 148.9 foot.R), up_col 0.969 (peor 0.823), dp/dt 1.10 m/s, sigma/media 0.13, salto PASS. pose_test OK (1.60 pasos/s, paso 0.629), escaleras 3/3, ik_test 0, AGUA_TEST 17/17.
 - Doc: `docs/ragdoll/animacion_procedural.md` 13.5. Sondas: `.heren/tmp/sonda_pie_*.gd` (no commitear).
+
+
+## P3 — RETIRADA DEL SISTEMA DE CLIPS (2026-12-30)
+
+- **Borrados:** `pose_source_clips.gd`, `animation_driver.gd`, `arm_ik.gd` (todos + .uid), `tools/ragdoll/forge_anim.gd`. `ragdoll_character.gd`: fuera `modo_pose`, `animation_player/tree`, `POSE_MODE`, `_estirar_brazo_agarrado`. `pose_source.gd`: fuera `player/tree/observar_altura/ruta_...`. `RagdollRig`: fuera `clip_*`, `walk_stride/cycle` (los .tres re-guardados por MCP). `RigForge` sin clips; `RagdollSceneBuilder` sin `_construir_animacion`; `forge.gd` sin `--clips`; playground sin telemetria de `animation_tree`.
+- **Escenas (MCP editor 4.7.1 headless):** coneja y ragdoll_character sin `AnimationTree`/`AnimationPlayer`/`ArmIK`/`PoleTarget*`; shiba_player sin `modo_pose`; escaleras_test y shiba_shot sin overrides `animation_*` y con `body_follows_camera` heredado (true).
+- **Character.glb**: + huesos IK (`ik_en_modelos.py`, nuevo `CONFIG["Character.glb"]` con cadenas LArm1/LArm2/LArm2.001 y LLeg1/LLeg2/LLeg2.001); `character_rig_config.tres` con `ik_bones` + `ik_leg_*` + `model_path` (MCP).
+- **Medido:** pose_test TODO OK · PG_TEST OK (err max 52.5 hand.R, up_col 0.969) · escaleras 3/3 · ik_test 0 · AGUA_TEST 17/17 (ragdoll_character ya procedural) · coneja procedural de pie (up_col 0.98; sin nodo `Logic` en su escena -> no camina).
+- Doc: `docs/ragdoll/animacion_procedural.md` §14; README actualizado.

@@ -75,7 +75,6 @@ radius = 0.07
 [node name="Shiba" type="Node3D" unique_id=35073120]
 script = ExtResource("1_82ymy")
 rig_config = ExtResource("14_rig")
-modo_pose = "procedural"
 stats = ExtResource("15_stats")
 fp_clip_radius = 0.15
 fp_clip_meshes = PackedStringArray()
@@ -421,11 +420,11 @@ shape = SubResource("FloorShape_3")
 target_position = Vector3(0.021519, 0.245672, -0.041013)
 
 [node name="Physical Bone foot_R" type="PhysicalBone3D" parent="Physical/metarig/Skeleton3D" parent_id_path=PackedInt32Array(496104838, 2120041150) index="24" unique_id=156221747]
-transform = Transform3D(1, -8.848045e-08, 8.21004e-07, 4.3597532e-07, -0.7878015, -0.61592925, 7.012859e-07, 0.6159292, -0.7878015, -0.2316792, 0.14365032, -0.06691432)
+transform = Transform3D(1, -8.848045e-08, 8.21004e-07, 4.3597532e-07, -0.7878015, -0.6159292, 7.012859e-07, 0.6159292, -0.7878015, -0.2316792, 0.14365032, -0.06691432)
 collision_layer = 2
 collision_mask = 5
 joint_type = 2
-body_offset = Transform3D(0.9999999, -1.6535807e-08, -4.0003044e-08, 2.842171e-14, 0.99999964, 1.1920929e-06, -5.684342e-14, 0, 0.9999994, 0, 0, 0)
+body_offset = Transform3D(0.9999999, -1.6535807e-08, -4.0003016e-08, 2.842171e-14, 0.99999964, 1.1622906e-06, -5.684342e-14, 0, 0.9999994, 0, 0, 0)
 mass = 1.2
 friction = 0.5
 linear_damp_mode = 1

@@ -23,17 +23,11 @@ signal murio
 @export var camera_pivot: Node3D
 @export var physical_skel: Skeleton3D
 @export var animated_skel: Skeleton3D
-@export var animation_player: AnimationPlayer
-@export var animation_tree: AnimationTree
 @export var hand_target_l: Node3D
 @export var hand_target_r: Node3D
 @export var jump_timer: Timer
 @export var grab_joint_left: PinJoint3D
 @export var grab_joint_right: PinJoint3D
-## Fuente de pose: `clips` (AnimationDriver, P0) o `procedural` (P1). El
-## entorno `POSE_MODE` (clips|procedural) pisa este valor para las pruebas
-## A/B sin tocar la escena. :v
-@export var modo_pose: String = "clips"
 
 ## === COMPONENTES (se crean en runtime) ==================================
 ##
@@ -301,16 +295,6 @@ func _resolver_refs() -> void:
 		animated_skel = _crear_maestro_de_pose()
 	if camera_pivot == null:
 		camera_pivot = get_node_or_null("CameraPivot") as Node3D
-	if animation_tree == null:
-		animation_tree = _buscar_de_clase(self, "AnimationTree") as AnimationTree
-	if animation_player == null and animation_tree != null:
-		# OJO: el modelo (.glb) trae SU propio AnimationPlayer con los clips
-		# importados. El que mueve la escena es el que apunta el
-		# AnimationTree, asi que se pregunta ahi y no "por nombre".
-		animation_player = animation_tree.get_node_or_null(
-			animation_tree.anim_player) as AnimationPlayer
-	if animation_player == null:
-		animation_player = _buscar_de_clase(self, "AnimationPlayer") as AnimationPlayer
 	if hand_target_l == null:
 		hand_target_l = get_node_or_null("HandTargetL")
 	if hand_target_r == null:
@@ -358,8 +342,8 @@ func _crear_componentes() -> void:
 	head_look.smoothing = head_look_smoothing
 
 	# --- IK ------------------------------------------------------------
-	# No hay componente de IK: el estiron lo hace el servo (ver
-	# `_estirar_brazo_agarrado`).
+	# El IK de brazos y piernas lo resuelve `PoseSourceProcedural` con los
+	# huesos IK del modelo (`ResolverIK`); no hay `TwoBoneIK3D`.
 
 	# --- Recorte -------------------------------------------------------
 	fp_clip.radius = fp_clip_radius
@@ -373,10 +357,8 @@ func _crear_componentes() -> void:
 		_id_pelvis = physical_bone_body.get_bone_id()
 	_resolver_colisiones_de_suelo()
 
-	# --- Pose (clips o procedural) --------------------------------------
+	# --- Pose (procedural: sin clips) -----------------------------------
 	if pose_source != null:
-		pose_source.player = animation_player
-		pose_source.tree = animation_tree
 		add_child(pose_source)
 		pose_source.setup(rig_config, animated_skel, self)
 	head_look.setup(rig_config, animated_skel, camera_pivot)
@@ -402,20 +384,12 @@ func _crear_componente(clase: String) -> Node:
 	return n
 
 
-## Construye la fuente de pose segun `modo_pose` (el entorno `POSE_MODE`
-## pisa el valor de la escena: permite A/B en los tests sin tocar .tscn). :v
+## Construye la fuente de pose: SIEMPRE la procedural (P3: los clips se
+## retiraron; ya no hay `modo_pose` ni `POSE_MODE`). :v
 func _crear_pose_source() -> PoseSource:
-	var modo := modo_pose
-	var env := OS.get_environment("POSE_MODE")
-	if env != "":
-		modo = env
-	if modo == "procedural":
-		var p := PoseSourceProcedural.new()
-		p.name = "PoseSourceProcedural"
-		return p
-	var c := PoseSourceClips.new()
-	c.name = "PoseSourceClips"
-	return c
+	var p := PoseSourceProcedural.new()
+	p.name = "PoseSourceProcedural"
+	return p
 
 
 ## Ultima posicion de `Logic` para medir la rapidez REAL de marcha (m/s).
@@ -1062,12 +1036,8 @@ func _actualizar_pd() -> void:
 ## un omega que era el del shin. Al despegar arranca PLANO (el objetivo de
 ## vuelo tambien empieza en 0 grados), asi que no hay salto. :v
 func _anclar_pies_en_apoyo() -> void:
-	# Solo la pose PROCEDURAL: es la que trae la planta explicita (plana). En
-	# modo `clips` se deja el comportamiento de siempre (lock a su propia
-	# pose) para no cambiar la coneja / el ragdoll_character. :v
-	if not (pose_source is PoseSourceProcedural):
-		return
-	if animated_skel == null or rig_config == null:
+	# La pose procedural trae la planta explicita (plana). :v
+	if pose_source == null or animated_skel == null or rig_config == null:
 		return
 	for b in skeleton.bones:
 		if not rig_config.is_foot(b.bone_name):
@@ -1111,10 +1081,6 @@ func _calcular_objetivos() -> Dictionary:
 		var objetivo: Transform3D = animated_skel.global_transform * pose
 		objetivo = _aplicar_lean(b, objetivo)
 		objetivo = head_look.apply(b, objetivo)
-		# Altura del objetivo ANTES del foot lock: la usa la fuente de pose
-		# para inferir la fase del paso cuando trabaja con clips.
-		if pose_source != null:
-			pose_source.observar_altura(id, objetivo.origin.y)
 		# PIE PLANTADO: si el pie toca el suelo, el objetivo es su PROPIA pose
 		# fisica. Asi el servo no pelea con el suelo (medido: 96 grados de
 		# error en foot.R y omega desperdiciada). En el aire vuelve a la pose
@@ -1130,11 +1096,6 @@ func _calcular_objetivos() -> Dictionary:
 			var boff: Transform3D = b.get("body_offset")
 			objetivo = RagdollMotor.body_transform(b) * boff.affine_inverse()
 		out[id] = objetivo
-	# El estiron del brazo por SERVO es solo del modo `clips` (legacy,
-	# `ragdoll_character.tscn`). El procedural mueve `IK_Hand`/`IK_Elbow` y
-	# resuelve la cadena en su propia fuente de pose. :v
-	if pose_source is PoseSourceClips:
-		_estirar_brazo_agarrado(out)
 	return out
 
 
@@ -1152,78 +1113,6 @@ func _calcular_objetivos() -> Dictionary:
 ##
 ## Las UNICAS posiciones que se usan son las de los PIES, y van trasladadas al
 ## cuerpo por la diferencia de pelvis (`_objetivo_de_pie_en_cuerpo`).
-
-## ESTIRA el brazo que agarra hacia el puntero.
-##
-## MEDIDO (2026-11-04): el `TwoBoneIK3D` de Godot NO escribe la pose en
-## este esqueleto (con la influencia a 1,0 la mano del esqueleto animado
-## se queda en la pose del clip: y=0,839 colgando, medido). Por eso el
-## estirÃ³n se hace AQUI, en el objetivo del servo, que es lo que de
-## verdad mueve al personaje.
-##
-## Sin clic, los brazos se quedan en la pose del IDLE (el servo los
-## sujeta: `arm_spring_scale = 1`). Con clic, la CADENA ENTERA del brazo
-## (humero + antebrazo + mano) se rota alrededor del hombro para que
-## apunte al puntero.
-func _estirar_brazo_agarrado(out: Dictionary) -> void:
-	if not (active_arm_left or active_arm_right):
-		return
-	if rig_config == null or animated_skel == null:
-		return
-	var punto := _puntero_punto
-	if Time.get_ticks_msec() / 1000.0 - _puntero_momento > 0.5:
-		punto = _punto_de_mano_por_defecto()
-	for lado in ["L", "R"]:
-		var agarra := active_arm_left if lado == "L" else active_arm_right
-		if not agarra:
-			continue
-		var cadena: Dictionary = rig_config.ik_arm_left if lado == "L" \
-			else rig_config.ik_arm_right
-		var raiz := animated_skel.find_bone(cadena["root"])
-		var medio := animated_skel.find_bone(cadena["mid"])
-		var mano := animated_skel.find_bone(cadena["end"])
-		if raiz < 0 or medio < 0 or mano < 0:
-			continue
-		if not (out.has(raiz) and out.has(medio) and out.has(mano)):
-			continue
-		# OJO (medido): `out[raiz].origin` es el maestro, que se queda en el
-		# spawn. La direccion del brazo se mide con las posiciones FISICAS o,
-		# al caminar, el hombro esta 1 m atras y el brazo apunta mal.
-		var cuerpo_raiz := _cuerpo_de(raiz)
-		var cuerpo_mano := _cuerpo_de(mano)
-		var hombro: Vector3 = out[raiz].origin
-		var mano_fisica: Vector3 = out[mano].origin
-		if cuerpo_raiz != null:
-			hombro = _posicion_fisica(cuerpo_raiz)
-		if cuerpo_mano != null:
-			mano_fisica = _posicion_fisica(cuerpo_mano)
-		var dir_actual: Vector3 = (mano_fisica - hombro).normalized()
-		var dir_objetivo: Vector3 = punto - hombro
-		if dir_objetivo.length() < 0.05:
-			continue
-		dir_objetivo = dir_objetivo.normalized()
-		# El puntero tiene que estar POR DELANTE del personaje: si esta
-		# detras, el brazo no puede girar el ombro (medido: el brazo se
-		# lanzaba hacia atras y el hombro se descoyuntaba).
-		var frente: Vector3 = animated_skel.global_transform.basis.z
-		if dir_objetivo.dot(frente) < 0.25:
-			continue
-		var eje: Vector3 = dir_actual.cross(dir_objetivo)
-		if eje.length() < 0.0001:
-			continue
-		eje = eje.normalized()
-		var ang := acos(clampf(dir_actual.dot(dir_objetivo), -1.0, 1.0))
-		# TOPE del giro: el brazo es una articulacion, no una catapulta.
-		#
-		# MEDIDO (2026-11-04): sin tope, con el raton pulsado la mano se
-		# iba a 4,6 m de altura (a 4 m del cuerpo) y el brazo entero
-		# seguia el gesto: el personaje se descoyuntaba.
-		ang = minf(ang, deg_to_rad(65.0))
-		var rot := Transform3D(Basis(Quaternion(eje, ang)), hombro)
-		var fija := Transform3D(Basis.IDENTITY, -hombro)
-		for id in [raiz, medio, mano]:
-			out[id] = rot * fija * out[id]
-
 
 ## El cuerpo fisico cuyo bone_id coincide (mismo id que el animado).
 func _cuerpo_de(id: int) -> PhysicalBone3D:
