@@ -33,6 +33,18 @@ var _id_pie_l := -1
 var _lag_max := 0.0
 ## Cuantos huesos de dedo encontro la fuente procedural (E).
 var _dedos := 0
+## Retardo maximo (grados) de un dedo del PIE durante la marcha (E2).
+var _toe_lag_max := 0.0
+
+
+## El retardo (`lag`, rad) de los huesos `toe.*` durante la marcha. :v
+func _muestrear_toe() -> void:
+	var sec: Array = _ch.get("pose_source").get("_secundarios")
+	for d in sec:
+		var skel: Skeleton3D = _ch.get("animated_skel")
+		var bn := String(skel.get_bone_name(int(d["id"])))
+		if bn.begins_with("toe"):
+			_toe_lag_max = maxf(_toe_lag_max, rad_to_deg((d["lag"] as Vector3).length()))
 
 
 ## Angulo de la rotacion LOCAL que la pose ha puesto en un hueso (respecto
@@ -66,6 +78,7 @@ func _process(_d: float) -> bool:
 	var t := _f - _f0
 	if _fase == 5:
 		_contar_paso()
+		_muestrear_toe()
 	if _fase == 7:
 		# Retardo de los dedos durante el giro: se lee el propio muelle del
 		# dedo (`lag` = eje*angulo, rad) de la mano DERECHA (nunca agarra).
@@ -227,6 +240,15 @@ func _fase_a() -> void:
 	print("    dedos: huesos=%d  f_index.01.L relajado=%.1f grados" % [_dedos, d_rel])
 	_ok(_dedos >= 30, "el modelo trae los dedos como secundarios (>= 30 huesos)")
 	_ok(d_rel >= 4.0 and d_rel <= 14.0, "dedo RELAJADO a 4..14 grados (nunca en reposo/T)")
+	# --- E2) dedos del PIE: solo retardo (no cierran con el agarre) --------
+	var skel: Skeleton3D = _ch.get("animated_skel")
+	var hay_toe := false
+	for d in _ch.get("pose_source").get("_secundarios"):
+		if String(skel.get_bone_name(int(d["id"]))).begins_with("toe"):
+			hay_toe = true
+			_ok(not bool(d["cierra"]), "toe.* es de SOLO retardo (no cierra)")
+			break
+	_ok(hay_toe, "los dedos del PIE (toe.*) tambien son secundarios")
 
 
 func _fase_agachar() -> void:
@@ -293,6 +315,8 @@ func _fase_marcha() -> void:
 	var paso: float = float(_ch.get("pose_source").get("_paso"))
 	print("    paso=%.3f m  ciclo=%.3f m" % [paso, 2.0 * paso])
 	_ok(paso >= 0.50, "paso largo >= 0.50 m (antes 0.275 = pasitos)")
+	print("    retardo maximo del dedo del pie (toe.*) andando = %.1f grados" % _toe_lag_max)
+	_ok(_toe_lag_max >= 0.5, "el dedo del PIE tiene retardo al andar (>= 0.5 grados)")
 
 
 func _fase_giro() -> void:

@@ -97,8 +97,14 @@ const SEC_LAG_ESCALA := 0.06
 ## Suavizado del retardo (s) y tope (grados).
 const SEC_LAG_TAU := 0.09
 const SEC_LAG_MAX := 25.0
-## Prefijos de hueso que son dedos (mano). `palm` = metacarpianos.
+## Prefijos de hueso que son dedos de la MANO (cierran con el agarre).
+## `palm` = metacarpianos.
 const DEDO_TOKENS := ["palm", "f_index", "f_middle", "f_ring", "f_pinky", "thumb"]
+## Prefijos de hueso que solo llevan RETARDO (sin cierre): dedos del PIE y,
+## si el modelo los trae, cola/orejas (el Shiba no trae ni cola ni orejas:
+## medido en shiba_V2.glb, 77 huesos). El eje del retardo sale del movimiento
+## del padre, asi que no hace falta adivinar el eje de doblado. :v
+const SEC_LAG_TOKENS := ["toe", "tail", "cola", "ear", "oreja"]
 
 ## --- BRAZOS: postura por ANGULOS (grados, marco del personaje) -----------
 ## Abduccion del brazo superior: separa el codo del costado. Medido: el clip
@@ -269,14 +275,21 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 			_brazos[lado] = brazo
 			_registrar_ik(int(brazo["ik_hand"]))
 			_registrar_ik(int(brazo["ik_elbow"]))
-	# --- secundarios: dedos (huesos SIN cuerpo de la mano) ---------------
+	# --- secundarios: dedos (mano) y dedos del pie / otros (solo retardo) ---
 	for i in n:
 		var bn := animated_skel.get_bone_name(i)
 		var es_dedo := false
+		var cierra := false
 		for tok in DEDO_TOKENS:
 			if bn.begins_with(String(tok)):
 				es_dedo = true
+				cierra = true
 				break
+		if not es_dedo:
+			for tok in SEC_LAG_TOKENS:
+				if bn.begins_with(String(tok)):
+					es_dedo = true
+					break
 		if not es_dedo:
 			continue
 		var lado_d := ""
@@ -289,6 +302,7 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 		_secundarios.append({
 			"id": i,
 			"lado": lado_d,
+			"cierra": cierra,
 			"padre": animated_skel.get_bone_parent(i),
 			"rest": animated_skel.get_bone_rest(i).basis.get_rotation_quaternion(),
 			"cierre": 0.0,
@@ -613,7 +627,10 @@ func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
 		var lado: String = d["lado"]
 		var agarra: bool = intent.agarre_izq if lado == "L" else intent.agarre_der
 		d["cierre"] = lerpf(float(d["cierre"]), 1.0 if agarra else 0.0, k_cierre)
-		var grados := lerpf(DEDO_RELAJADO, DEDO_AGARRE, float(d["cierre"]))
+		# Los de SOLO retardo (dedos del pie, cola, orejas) no cierran. :v
+		var grados := 0.0
+		if bool(d["cierra"]):
+			grados = lerpf(DEDO_RELAJADO, DEDO_AGARRE, float(d["cierre"]))
 		# --- retardo: la mano gira y el dedo se queda atras --------------
 		var padre := int(d["padre"])
 		var q_padre := Quaternion.IDENTITY

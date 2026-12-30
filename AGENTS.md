@@ -2018,3 +2018,5 @@ brazo corregida: era `hombro_L→brazo1_L→mano_L`, ahora `brazo1_L→brazo2_L�
 - **Decision: NO se activa la red.** El JSON entrenado queda en `tools/ragdoll_autotune/micro_red_m2_entrenada.json`; `src/ragdoll/rig/micro_red_morfologica.json` NO existe -> escalas 1.0 (fallback). Para activar: copiar a `RUTA_PESOS`.
 - Bateria tras P4/M1-M2: pose_test OK, micro_red_test OK, escaleras 3/3, PG_TEST OK (up_col 0.969, error max 52.5 hand.R, salto PASS), AGUA_TEST 17/17.
 - Docs: `docs/ragdoll/micro_red_bolsillo.md` 10-11.
+
+- **Dedos del PIE y otros (solo retardo, 2026-12-30):** `SEC_LAG_TOKENS = ["toe","tail","cola","ear","oreja"]` entran en `_secundarios` con `cierra=false` (sin cierre, solo spring-lag). 40 secundarios en el Shiba; retardo max de `toe.*` andando 7.2 grados. El Shiba NO trae cola ni orejas (77 huesos, medido en shiba_v2.glb): la capa queda generica por tokens. pose_test secciones E/E2.

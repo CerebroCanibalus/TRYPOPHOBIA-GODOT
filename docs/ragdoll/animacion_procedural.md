@@ -826,6 +826,12 @@ los huesos SIN cuerpo de la mano (`palm*`, `f_index*`, `f_middle*`, `f_ring*`, `
 Medido (`pose_test`, secciones E): 38 huesos de dedo · relajado 8,0° · agarra 55,0° (la otra mano
 sigue a 8,0°) · retardo máximo durante el giro 4,2°.
 
+**Dedos del PIE (`toe.L/R`) y otros (solo retardo)** — `SEC_LAG_TOKENS = ["toe", "tail", "cola",
+"ear", "oreja"]`: entran en `_secundarios` con `cierra = false` (no se doblan con el agarre, solo
+retardo). Medido: 40 secundarios en total, retardo máx de `toe.*` andando **7,2°**. **El Shiba NO
+trae huesos de cola ni de oreja** (77 huesos, medido en `shiba_V2.glb`): la capa queda genérica por
+tokens para futuros modelos.
+
 > **OJO al testear el retardo:** medir el ángulo total de la pose NO sirve (retardo ⊥ cierre: daba
 > 1,0° cuando el retardo real era 4,2°); se lee el propio vector `lag` del muelle.
 
