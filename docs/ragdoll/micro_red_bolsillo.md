@@ -200,8 +200,7 @@ personaje usa los defaults.
 sin JSON → 1.0, JSON de juguete (pesos 0) → 1,05 (punto medio), sesgos ±50 → clamp 1,5/0,6, JSON
 corrupto → fallback, descriptor ≠ 8 → fallback, y `aplicar_escalas` clampa y escala `_paso`.
 
-**Estado:** M0 ✅ · M3 ✅ · **M1 (autotune por cuerpo + dataset) y M2 (ajuste del MLP + holdout)
-PENDIENTES.**
+**Estado:** M0 ✅ · M3 ✅ · **M1 y M2 hechos** (ver §10 y §11: la red entrenada NO se activa).
 
 ---
 
