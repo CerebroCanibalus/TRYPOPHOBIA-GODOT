@@ -130,11 +130,24 @@ const CLAVICULA_DEPRESION := 3.0
 ## Proyeccion de la clavicula hacia adelante (grados).
 const CLAVICULA_PROTRACCION := 5.0
 
+## Giro interno del brazo (grados) repartido hombro / codo / muneca.
+## En la pose de REPOSO la palma mira ATRAS (medido: los dedos cierran hacia
+## -Z del modelo) y con el brazo colgando el giro minimo del IK la deja igual
+## de mal -> la mano parecia "torcida". Se reparte un giro interno dentro de
+## los topes del rig (hombro 40, codo 20, muneca 20) para que la palma mire
+## al cuerpo. :v
+const BRAZO_TWIST_HOMBRO := 40.0
+const BRAZO_TWIST_CODO := 20.0
+const BRAZO_TWIST_MUNECA := 20.0
+
 ## --- TORSO ----------------------------------------------------------------
 ## Contragiro del pecho al andar (grados).
-const TORSO_YAW := 3.0
+## MEDIDO (2026-12-30): con 3 y roll 2 el tronco (que ahora va anclado a la
+## pose) se notaba moverse; el usuario pidio "mucha mas estabilidad" -> 1 y
+## 0.6 (apenas visible, solo para que no este rigido). :v
+const TORSO_YAW := 1.0
 ## Balanceo lateral del pecho al andar (grados).
-const TORSO_ROLL := 2.0
+const TORSO_ROLL := 0.6
 ## Inclinacion adelante al sprintar (grados).
 const TORSO_SPRINT := 5.0
 ## Inclinacion adelante agachado (grados).
@@ -369,6 +382,27 @@ func _rotar_en_global(id: int, R: Basis) -> void:
 	animated_skel.set_bone_pose_rotation(id, local.get_rotation_quaternion())
 
 
+## TWIST del brazo (hombro -> codo -> muneca) alrededor del eje longitudinal
+## del hueso (su Y local, que apunta hacia la mano). Se aplica sobre la pose de
+## REPOSO antes del `ResolverIK`: el giro minimo que usa para alinear el hueso
+## con el objetivo CONSERVA el twist.
+## OJO con el signo: en el GLB la palma IZQUIERDA mira a -Z (atras) pero la
+## DERECHA mira a +Z (adelante) -- el marco de la mano derecha esta girado
+## 180 grados respecto al de la izquierda (medido). Por eso las dos giran
+## IGUAL (-grados sobre su Y local) para mirar al cuerpo. :v
+func _aplicar_twist_brazo(dat: Dictionary) -> void:
+	if animated_skel == null:
+		return
+	for par in [["raiz", BRAZO_TWIST_HOMBRO], ["medio", BRAZO_TWIST_CODO],
+			["extremo", BRAZO_TWIST_MUNECA]]:
+		var id := int(dat.get(par[0], -1))
+		if id < 0:
+			continue
+		var rest_q := animated_skel.get_bone_rest(id).basis.get_rotation_quaternion()
+		var q := Quaternion(Vector3(0.0, 1.0, 0.0), deg_to_rad(-float(par[1])))
+		animated_skel.set_bone_pose_rotation(id, rest_q * q)
+
+
 ## Direccion de un segmento de brazo a partir de dos angulos (grados):
 ## `abd` = abduccion respecto a la vertical (hacia el lado `signo`),
 ## `flex` = antepulsion (hacia +Z delante). Devuelve el vector unitario. :v
@@ -574,6 +608,21 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var polo := rodilla + giro * Vector3(0.0, 0.0, 0.9 * float(dat["l1"]))
 		_poner_ik(int(dat["ik_knee"]), polo)
 
+	# --- pecho: respiracion + inclinacion + contragiro/balanceo ----------
+	# VA ANTES DE LOS BRAZOS: el hombro se lee ya con el pecho girado, asi los
+	# brazos acompanan al tronco. Antes se resolvian con el pecho en reposo y
+	# la rotacion se aplicaba despues -> los brazos no iban con el torso. :v
+	if _id_pecho >= 0:
+		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
+		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
+			- TORSO_GOLPE * _golpe)
+		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
+		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
+		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
+			* Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3.RIGHT, resp)
+		_rotar_en_global(_id_pecho, r_pecho)
+		animated_skel.force_update_all_bone_transforms()
+
 	# --- brazos: postura por ANGULOS + IK_Hand/IK_Elbow -------------------
 	var cos_fase := cos(TAU * _phi)
 	for lado in ["L", "R"]:
@@ -581,6 +630,9 @@ func update(delta: float, intent: PoseIntent) -> void:
 		if dat.is_empty() or int(dat.get("ik_hand", -1)) < 0:
 			continue
 		var signo: float = dat["signo"]
+		# TWIST: la palma mira al cuerpo (ver `_aplicar_twist_brazo`); va antes
+		# del IK y el IK conserva el twist. :v
+		_aplicar_twist_brazo(dat)
 		var l1: float = dat["l1"]
 		var l2: float = dat["l2"]
 		var largo: float = dat["largo"]
@@ -616,17 +668,6 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var polo := punto_codo + giro \
 			* Vector3(signo * 0.30, 0.0, -0.90).normalized() * l1
 		_poner_ik(int(dat["ik_elbow"]), polo)
-
-	# --- pecho: respiracion + inclinacion + contragiro/balanceo ----------
-	if _id_pecho >= 0:
-		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
-		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
-			- TORSO_GOLPE * _golpe)
-		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
-		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
-		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
-			* Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3.RIGHT, resp)
-		_rotar_en_global(_id_pecho, r_pecho)
 
 	# --- resolver cadenas --------------------------------------------------
 	animated_skel.force_update_all_bone_transforms()
@@ -687,8 +728,12 @@ func _actualizar_secundarios(delta: float, intent: PoseIntent) -> void:
 		var q_lag := Quaternion.IDENTITY
 		if lag.length() > 0.00001:
 			q_lag = Quaternion(lag.normalized(), lag.length())
+		# OJO: `q_lag` esta en el marco del PADRE (omega del padre pasada a su
+		# espacio local) -> se PRE-multiplica; `q_cierre` esta en el Z local
+		# del hueso -> post-multiplica. Antes iba al reves y el retardo giraba
+		# los dedos en un eje equivocado (se veian TORCIDOS al andar). :v
 		animated_skel.set_bone_pose_rotation(int(d["id"]),
-			(d["rest"] as Quaternion) * q_lag * q_cierre)
+			q_lag * (d["rest"] as Quaternion) * q_cierre)
 	animated_skel.force_update_all_bone_transforms()
 
 

@@ -35,6 +35,36 @@ var _lag_max := 0.0
 var _dedos := 0
 ## Retardo maximo (grados) de un dedo del PIE durante la marcha (E2).
 var _toe_lag_max := 0.0
+## F) ESTABILIDAD del tronco caminando: vaiven lateral de la camara (1a
+## persona) y angulo de la palma respecto a "hacia el cuerpo". :v
+var _cam_x := [1e9, -1e9]
+var _palma_ang := {"L": 0.0, "R": 0.0}
+var _palma_n := 0
+
+
+func _muestrear_estab() -> void:
+	var cam: Node3D = _ch.get("camera_pivot")
+	if cam != null:
+		var x := cam.global_position.x
+		_cam_x[0] = minf(_cam_x[0], x)
+		_cam_x[1] = maxf(_cam_x[1], x)
+	var sk: Skeleton3D = _ch.get("physical_skel")
+	if sk == null:
+		return
+	for lado in ["L", "R"]:
+		var i := sk.find_bone("f_index.01." + lado)
+		if i < 0:
+			continue
+		var g: Transform3D = sk.global_transform * sk.get_bone_global_pose(i)
+		var palma := g.basis.x.normalized()
+		var dentro := Vector3(1.0 if lado == "L" else -1.0, 0.0, 0.0)
+		var ph := Vector3(palma.x, 0.0, palma.z)
+		if ph.length() < 0.01:
+			continue
+		# 0 = la palma mira al cuerpo; 90 = hacia atras; 180 = hacia afuera
+		_palma_ang[lado] = float(_palma_ang[lado]) \
+			+ rad_to_deg(acos(clampf(ph.normalized().dot(dentro), -1.0, 1.0)))
+	_palma_n += 1
 
 
 ## El retardo (`lag`, rad) de los huesos `toe.*` durante la marcha. :v
@@ -79,6 +109,7 @@ func _process(_d: float) -> bool:
 	if _fase == 5:
 		_contar_paso()
 		_muestrear_toe()
+		_muestrear_estab()
 	if _fase == 7:
 		# Retardo de los dedos durante el giro: se lee el propio muelle del
 		# dedo (`lag` = eje*angulo, rad) de la mano DERECHA (nunca agarra).
@@ -123,6 +154,9 @@ func _process(_d: float) -> bool:
 				# --- B) caminar y luego clic -----------------------------
 				_pasos = 0
 				_apoyo_l_ant = true
+				_cam_x = [1e9, -1e9]
+				_palma_ang = {"L": 0.0, "R": 0.0}
+				_palma_n = 0
 				Input.action_press("move_forward")
 				_fase = 5
 				_f0 = _f
@@ -317,6 +351,14 @@ func _fase_marcha() -> void:
 	_ok(paso >= 0.50, "paso largo >= 0.50 m (antes 0.275 = pasitos)")
 	print("    retardo maximo del dedo del pie (toe.*) andando = %.1f grados" % _toe_lag_max)
 	_ok(_toe_lag_max >= 0.5, "el dedo del PIE tiene retardo al andar (>= 0.5 grados)")
+	# --- F) ESTABILIDAD del tronco y palmas caminando ----------------------
+	var vaiven := float(_cam_x[1]) - float(_cam_x[0])
+	var pl := float(_palma_ang["L"]) / maxf(1.0, float(_palma_n))
+	var pr := float(_palma_ang["R"]) / maxf(1.0, float(_palma_n))
+	print("    camara: vaiven lateral=%.3f m (era 0.505)  palmas: L=%.0f R=%.0f grados al cuerpo" % [
+		vaiven, pl, pr])
+	_ok(vaiven <= 0.05, "camara estable caminando: vaiven lateral <= 0.05 m")
+	_ok(pl <= 45.0 and pr <= 45.0, "las palmas miran al cuerpo al caminar (<= 45 grados)")
 
 
 func _fase_giro() -> void:

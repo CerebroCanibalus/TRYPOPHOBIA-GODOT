@@ -851,3 +851,54 @@ Ver [`micro_red_bolsillo.md`](micro_red_bolsillo.md) §8 (descriptor + **6 salid
 - Medido con la red activa: `micro_red_test` TODO OK, `pose_test` TODO OK (Shiba intacto),
   `escaleras_test` 3/3, `PG_TEST` OK, `AGUA_TEST` 17/17.
 
+### 16. Ajustes de "feel" pedidos por el General (2026-12-30)
+
+**Torso estable + camara quieta.**
+- MEDIDO caminando (antes): el servo SOLO no seguia al tronco — pecho 20-41 grados por detras
+  y la cabeza +-0,15 m de lado (la camara en 1a persona, 0,505 m de vaiven lateral). Causa: el
+  teleport del cuerpo contra el pie anclado le mete par a la cadena y, como el joint de cada hueso
+  del tronco esta en su propio origen (`body_offset` identidad), al girar la pelvis su ancla (a
+  0,5 m) describe un arco y ARRASTRA al pecho.
+- `RagdollCharacter._anclar_tronco()` (antes del servo, tras `_calcular_objetivos`): a los cuerpos
+  del grupo `column` (pelvis, pecho, cabeza) se les escribe la ORIENTACION objetivo y w=0; al pecho
+  y la cabeza ademas la POSICION relativa a la pelvis segun la POSE (la pelvis conserva su origen,
+  que lo lleva el `Logic`). Igual que `_anclar_pies_en_apoyo` con los pies.
+- `_seguir_logic`: en marcha (antes `d.y = 0`) ahora sigue la altura objetivo suave
+  (`d.y = delta_y * 0.35`): la pelvis ya no cabecea +-6,5 cm.
+- `RagdollCamera._posicion_cabeza()`: usa la pose ESPEJADA del esqueleto fisico, no el nodo
+  `PhysicalBone3D` (que lo sincroniza la fisica con el estado de despues del paso).
+- Pose: `TORSO_YAW` 3 -> 1,0 y `TORSO_ROLL` 2 -> 0,6; el bloque del pecho va **antes** del bucle de
+  brazos (con `force_update`) para que el hombro se lea ya girado (los brazos siguen al tronco).
+- **Medido despues** (pose_test F): vaiven lateral de la camara **0,007 m** (era 0,505), torso
+  espejado con error 0,0 grados, up_col caminando 0,94-0,95.
+
+**Manos (palma al cuerpo + dedos).**
+- En el GLB la palma IZQUIERDA mira a -Z y la DERECHA a +Z (el marco de la mano derecha esta girado
+  180 grados); con el brazo colgando el giro minimo del IK dejaba una palma atras y la otra
+  adelante. `_aplicar_twist_brazo()` reparte un giro interno (hombro 40, codo 20, muneca 20 — los
+  topes del rig) sobre el Y local antes del IK (el IK conserva el twist). Medido: palma L a 22-24
+  grados y R a 3-7 grados de "hacia el cuerpo".
+- `_actualizar_secundarios`: el retardo (`q_lag`, omega del padre en su marco) va **pre**-multiplicado
+  (`q_lag * rest * q_cierre`); antes iba entre `rest` y el cierre y giraba los dedos en un eje que no
+  era (se veian torcidos al moverse).
+
+**Agarre y puntero en 3a persona.**
+- `RagdollPointer`: el rayo nacia en la camara con 0,9 m; en 3a la camara esta ~3,6 m DETRAS -> el
+  destino caia a la espalda y al pulsar (el brazo apunta al puntero) las manos iban hacia atras.
+  Ahora el rayo mide `dist(camara, pivote) + interact_range`, el destino por defecto cuelga del
+  PIVOTE (la cabeza) y solo vale un impacto que este DELANTE y a `interact_range` del personaje.
+- `RagdollCharacter`: AGARRE al pulsar = barrido de `get_overlapping_bodies()` (el `body_entered` no
+  dispara si la caja ya estaba dentro); solo `RigidBody3D` (antes entraba el suelo, capa 1); al
+  soltar se vacian los dos extremos del `PinJoint3D` y se hace tambien en `_physics_process`.
+- La sonda de `.heren/tmp/sonda_agarre_pointer.gd` verifico: 3a persona -> destino a +0,9 m delante
+  del pivote; pulsar con caja dentro -> `grabbing=true`, joint a la caja; soltar -> false; re-pulsar
+  -> true. (Box3D imprime un `ERROR: Parameter "joint" is null` en `_joint_disable...` al cablear
+  el joint: es ruido del plugin, el agarre funciona.)
+
+**Herramientas.**
+- `tests/ragdoll/shiba_shot.gd`: vistas de cerca (`mano`, `mano_lado`, `mano_atras`, `manos`,
+  `torso`) colgadas del hueso (esqueleto FISICO: el maestro no sigue al cuerpo), camara recolocada
+  cada frame (en `_ready` el esqueleto aun esta en T) y **sin capturar el raton**.
+- `tests/ragdoll/pose_test.gd`: seccion **F** — vaiven lateral de la camara <= 0,05 m y palmas a
+  <= 45 grados de "hacia el cuerpo" caminando.
+

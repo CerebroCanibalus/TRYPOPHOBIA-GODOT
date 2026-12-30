@@ -66,18 +66,43 @@ func _exclude_own_body() -> void:
 		add_exception_rid((b as CollisionObject3D).get_rid())
 
 
+## El pivote de la camara = la CABEZA del personaje. El alcance del brazo se
+## mide desde AQUI, no desde la camara. :v
+func _pivote() -> Node3D:
+	var root := _scene_root()
+	if root == null:
+		return null
+	var p: Variant = root.get("camera_pivot")
+	if p is Node3D:
+		return p as Node3D
+	return null
+
+
 func _physics_process(_delta: float) -> void:
 	if not _initialized:
 		return
-	target_position = Vector3(0.0, 0.0, -interact_range)
-
-	# Punto por defecto: el final del alcance, para que las manos apunten
-	# adelante sin estirarse cuando no hay nada que tocar.
-	var point := global_position - global_transform.basis.z * interact_range
+	# El rayo nace en la camara pero tiene que LLEGAR hasta `interact_range`
+	# del PERSONAJE: en 3a persona la camara esta ~3,6 m DETRAS y un rayo de
+	# 0,9 m no pasaba del personaje -> el destino caia a su ESPALDA y, al
+	# pulsar (que es cuando el brazo apunta al puntero), las manos iban hacia
+	# atras (medido 2026-12-30). :v
+	var centro := global_position
+	var piv := _pivote()
+	if piv != null:
+		centro = piv.global_position
+	var largo := centro.distance_to(global_position) + interact_range
+	target_position = Vector3(0.0, 0.0, -largo)
+	var dir := -global_transform.basis.z.normalized()
+	# Punto por defecto: sobre la linea de mira, a `interact_range` del personaje.
+	var point := global_position + dir * ((centro - global_position).dot(dir) + interact_range)
 	has_target = false
 	if is_colliding() and get_collider() is PhysicsBody3D:
-		point = get_collision_point()
-		has_target = true
+		var p := get_collision_point()
+		var rel := p - centro
+		# Vale solo lo que esta DELANTE y al alcance del brazo desde el personaje.
+		if rel.dot(dir) >= 0.0 and rel.length() <= interact_range + 0.001:
+			point = p
+			has_target = true
 
 	if pointer != null:
 		pointer.global_position = point

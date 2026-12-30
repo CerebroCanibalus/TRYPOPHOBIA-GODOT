@@ -28,8 +28,8 @@
         1.0,
         1.0
       ],
-      "score_base": 1.7923,
-      "score_pred": 1.9263
+      "score_base": 1.8085,
+      "score_pred": 1.953
     },
     {
       "cuerpo": "s0.85",
@@ -59,8 +59,8 @@
         1.0,
         1.0
       ],
-      "score_base": 1.8985,
-      "score_pred": 1.9829
+      "score_base": 1.8958,
+      "score_pred": 1.9792
     },
     {
       "cuerpo": "s0.95",
@@ -90,8 +90,8 @@
         1.0,
         1.0
       ],
-      "score_base": 1.9697,
-      "score_pred": 1.9944
+      "score_base": 1.9646,
+      "score_pred": 1.9922
     },
     {
       "cuerpo": "s1.00",
@@ -121,8 +121,8 @@
         1.0,
         1.0
       ],
-      "score_base": 2.0,
-      "score_pred": 2.0
+      "score_base": 1.996,
+      "score_pred": 1.996
     },
     {
       "cuerpo": "s1.10",
@@ -152,8 +152,8 @@
         1.0,
         1.0
       ],
-      "score_base": 0.4454,
-      "score_pred": 1.9915
+      "score_base": 0.4406,
+      "score_pred": 1.9877
     },
     {
       "cuerpo": "s1.25",
@@ -183,8 +183,8 @@
         1.0,
         1.0
       ],
-      "score_base": 0.3875,
-      "score_pred": 1.9839
+      "score_base": 0.3837,
+      "score_pred": 1.977
     },
     {
       "cuerpo": "s1.40",
@@ -214,8 +214,8 @@
         1.0,
         1.0
       ],
-      "score_base": 0.3619,
-      "score_pred": 1.9664
+      "score_base": 0.3355,
+      "score_pred": 1.9596
     },
     {
       "cuerpo": "masa_ligera",
@@ -245,8 +245,8 @@
         1.0,
         1.0
       ],
-      "score_base": 2.0,
-      "score_pred": 1.9897
+      "score_base": 1.996,
+      "score_pred": 1.9854
     },
     {
       "cuerpo": "masa_pesada",
@@ -276,12 +276,12 @@
         1.0,
         1.0
       ],
-      "score_base": 2.0,
-      "score_pred": 1.9843
+      "score_base": 1.996,
+      "score_pred": 1.9802
     }
   ],
-  "delta_medio": 0.5516,
-  "generado": "2026-12-30T02:17:20",
+  "delta_medio": 0.5548,
+  "generado": "2026-12-30T17:05:06",
   "json": "res://src/ragdoll/rig/micro_red_morfologica.json",
   "referencia": {
     "alcance_agachado": 0.7917,

@@ -6,6 +6,12 @@ extends Node3D
 ## pasan por entorno:
 ##   SHOT_NOMBRE=pasos1   -> tests/ragdoll/shots/pasos1.png
 ##   SHOT_VISTA=derecha   -> frente | derecha | atras | izquierda
+##   VISTAS DE CERCA (siguen al hueso en el mundo):
+##     mano        -> la mano izquierda desde delante-izquierda (fov 32)
+##     mano_lado   -> la mano izquierda desde el lado +X
+##     mano_atras  -> la mano izquierda desde atras
+##     manos       -> las dos manos de frente
+##     torso       -> el pecho de frente
 ##   SHOT_T=1.5           -> momento de la foto (s)
 ##   SHOT_ANDAR=1         -> camina hasta la foto
 ##
@@ -40,8 +46,10 @@ func _ready() -> void:
 	_cam.fov = 50.0
 	add_child(_cam)
 	_cam.make_current()
-	get_window().grab_focus()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# SIN capturar el raton: el personaje lo captura en su `_ready` (juego), pero
+	# esta herramienta se lanza muchas veces seguidas y no debe secuestrarle el
+	# cursor al usuario en cada foto. :v
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_colocar_camara()
 	if _andar:
 		Input.action_press("move_forward")
@@ -50,11 +58,26 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _andar:
-		_colocar_camara()
+	# SIEMPRE: las vistas de cerca cuelgan de un hueso y en `_ready` el
+	# esqueleto aun esta en reposo (T-pose): si solo se colocara al arrancar,
+	# la camara se quedaria mirando al sitio de la mano en T. :v
+	_colocar_camara()
 	if not _hecha and _t >= _momento:
 		_hecha = true
 		_capturar()
+
+
+## Posicion (mundo) del origen de un hueso del esqueleto FISICO (el que lleva
+## la malla: `PoseMirror` lo mantiene en la pose real). El maestro NO sigue al
+## cuerpo (se queda en el sitio de nacimiento), asi que no vale para encuadrar. :v
+func _hueso(nombre: String) -> Vector3:
+	var sk: Skeleton3D = shiba.get("physical_skel")
+	if sk == null:
+		return shiba.global_position + Vector3(0.0, 1.0, 0.0)
+	var i := sk.find_bone(nombre)
+	if i < 0:
+		return shiba.global_position + Vector3(0.0, 1.0, 0.0)
+	return sk.global_transform * sk.get_bone_global_pose(i).origin
 
 
 func _colocar_camara() -> void:
@@ -69,8 +92,35 @@ func _colocar_camara() -> void:
 			off = Vector3(0.0, 0.55, 2.4)
 		"izquierda":
 			off = Vector3(-2.4, 0.55, 0.0)
+		"mano", "mano_lado", "mano_atras", "manos", "torso":
+			return _colocar_cercana()
+	_cam.fov = 50.0
 	_cam.global_position = p + off
 	_cam.look_at(p + Vector3(0.0, 0.45, 0.0), Vector3.UP)
+
+
+## Vistas de cerca: la camara se cuelga del hueso (sigue al personaje).
+## OJO con el lado: el modelo mira a -Z, asi que su IZQUIERDA esta en -X
+## (medido: hand.L en x=-0,34). "afuera" para hand.L es -X. :v
+func _colocar_cercana() -> void:
+	_cam.fov = 32.0
+	var objetivo := _hueso("hand.L")
+	var despl := Vector3(-0.45, 0.10, -0.50)
+	match _vista:
+		"mano_lado":
+			despl = Vector3(-0.75, 0.05, 0.0)
+		"mano_atras":
+			despl = Vector3(-0.30, 0.12, 0.65)
+		"manos":
+			objetivo = (_hueso("hand.L") + _hueso("hand.R")) * 0.5
+			despl = Vector3(0.0, 0.15, -1.15)
+			_cam.fov = 36.0
+		"torso":
+			objetivo = _hueso("spine.003")
+			despl = Vector3(0.0, 0.15, -1.55)
+			_cam.fov = 42.0
+	_cam.global_position = objetivo + despl
+	_cam.look_at(objetivo, Vector3.UP)
 
 
 func _capturar() -> void:

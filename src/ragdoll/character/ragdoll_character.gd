@@ -555,13 +555,11 @@ func _input(event: InputEvent) -> void:
 	active_arm_left = Input.is_action_pressed("grab_left")
 	active_arm_right = Input.is_action_pressed("grab_right")
 	if (not active_arm_left and grabbing_arm_left) or ragdoll_mode:
-		grabbing_arm_left = false
-		if grab_joint_left:
-			grab_joint_left.node_a = NodePath()
+		_soltar_mano("L")
 	if (not active_arm_right and grabbing_arm_right) or ragdoll_mode:
-		grabbing_arm_right = false
-		if grab_joint_right:
-			grab_joint_right.node_a = NodePath()
+		_soltar_mano("R")
+	if not grabbing_arm_left and not grabbing_arm_right:
+		grabbed_object = null
 
 
 func _physics_process(delta: float) -> void:
@@ -573,6 +571,25 @@ func _physics_process(delta: float) -> void:
 	# nunca (medido).
 	active_arm_left = Input.is_action_pressed("grab_left")
 	active_arm_right = Input.is_action_pressed("grab_right")
+	# Soltar: tambien aqui (y no solo en `_input`), por el input sintetico de
+	# las pruebas y por si el boton se suelta sin evento. :v
+	if not active_arm_left and grabbing_arm_left:
+		_soltar_mano("L")
+	if not active_arm_right and grabbing_arm_right:
+		_soltar_mano("R")
+	if not grabbing_arm_left and not grabbing_arm_right:
+		grabbed_object = null
+	# AGARRE al PULSAR: `body_entered` no dispara si el cuerpo ya estaba dentro
+	# del area cuando se pulsa (p.ej. la mano ya descansando sobre la caja) ->
+	# al pulsar se BARREN los cuerpos que solapan el area. :v
+	if active_arm_left and not grabbing_arm_left and l_grab_area != null:
+		for cuerpo in l_grab_area.get_overlapping_bodies():
+			if _intentar_agarre("L", cuerpo):
+				break
+	if active_arm_right and not grabbing_arm_right and r_grab_area != null:
+		for cuerpo in r_grab_area.get_overlapping_bodies():
+			if _intentar_agarre("R", cuerpo):
+				break
 	walking = false
 	var dir := _direccion_de_movimiento()
 	# Sprint: gasta stamina; si se acaba, vuelve a paso de tortuga.
@@ -818,6 +835,11 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 		# Peldano abajo y bajada de marcha: se baja SUAVE y solo apoyado (si
 		# va por el aire, la gravedad ya lo trae y forzarlo seria un tiron).
 		d.y = maxf(delta_y, -MAX_PASO * _em(3)) * 0.25
+	elif is_on_floor:
+		# MARCHA: seguir la altura objetivo SUAVE. Antes aqui quedaba d.y = 0
+		# y la pelvis se quedaba a merced del solver: cabeceaba +-6.5 cm
+		# (medido 2026-12-30) y la camara en 1a persona subia y bajaba. :v
+		d.y = delta_y * 0.35
 	if d.length_squared() < 1e-10:
 		return
 	for b in skeleton.bones:
@@ -1052,6 +1074,9 @@ func _actualizar_pd() -> void:
 	if ragdoll_mode or skeleton == null or pose_source == null:
 		return
 	var objetivos := _calcular_objetivos()
+	# ANCLA DEL TRONCO antes del servo: asi el servo ve al padre ya en su pose
+	# y no manda velocidad angular de mas (ver `_anclar_tronco`). :v
+	_anclar_tronco(objetivos)
 	# El balance (upright + centro de masas + muelle de altura) esta
 	# DESACTIVADO por defecto: la ley del servo ya mantiene al personaje
 	# de pie y el balance le devolvia a la pelvis el par de todos los
@@ -1066,6 +1091,51 @@ func _actualizar_pd() -> void:
 	_anclar_pies_en_apoyo()
 	_objetivos_actuales = objetivos
 	mirror.mirror(physical_skel, animated_skel, skeleton.bones, physical_bone_body)
+
+
+## ANCLA EL TRONCO A LA POSE (los cuerpos del grupo "column": pelvis, pecho,
+## cabeza): se les escribe la ORIENTACION objetivo, velocidad angular 0, y
+## -para el pecho y la cabeza- la POSICION relativa a la pelvis segun la pose
+## (igual que se hace con los pies en apoyo en `_anclar_pies_en_apoyo`).
+##
+## MEDIDO (2026-12-30): caminando, el servo SOLO se quedaba 20-41 grados por
+## detras en el pecho y la cabeza se movia +-0.15 m de lado: el teleport del
+## cuerpo contra el pie anclado le mete par a la cadena, y como el joint de
+## cada hueso del tronco esta en su propio origen (body_offset = identidad),
+## al girar la pelvis el ancla del pecho describe un arco y lo arrastra de
+## lado (0.5 m de palanca). Con el tronco anclado la camara en 1a persona no
+## se menea y el unico balanceo es el de la POSE. Los hijos (brazos, piernas)
+## siguen siendo fisicos y leen al padre ya anclado dentro de `motor.drive`. :v
+func _anclar_tronco(objetivos: Dictionary) -> void:
+	if rig_config == null or pose_source == null or physical_bone_body == null:
+		return
+	var id_pelvis := physical_bone_body.get_bone_id()
+	if id_pelvis < 0 or not objetivos.has(id_pelvis):
+		return
+	# La PELVIS manda: su origen lo lleva la fisica/el teleport del `Logic`.
+	# El resto del tronco se coloca respecto a su origen con la POSE.
+	var boff_p: Transform3D = physical_bone_body.get("body_offset")
+	var pelvis_xf: Transform3D = RagdollMotor.body_transform(physical_bone_body)
+	var pelvis_o: Vector3 = (pelvis_xf * boff_p.affine_inverse()).origin
+	var w: Transform3D = animated_skel.global_transform
+	var pose_pelvis: Transform3D = w * pose_source.pose_of(id_pelvis)
+	for b in skeleton.bones:
+		if rig_config.group_of(b.bone_name) != "column":
+			continue
+		var id := b.get_bone_id()
+		if id < 0 or not objetivos.has(id):
+			continue
+		var objetivo: Transform3D = objetivos[id]
+		var boff: Transform3D = b.get("body_offset")
+		var origen: Vector3 = pelvis_o
+		if id != id_pelvis:
+			var pose_hijo: Transform3D = w * pose_source.pose_of(id)
+			origen += pose_hijo.origin - pose_pelvis.origin
+		var nuevo := Transform3D(objetivo.basis.orthonormalized(), origen) * boff
+		PhysicsServer3D.body_set_state(b.get_rid(),
+			PhysicsServer3D.BODY_STATE_TRANSFORM, nuevo)
+		PhysicsServer3D.body_set_state(b.get_rid(),
+			PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 
 
 ## PIE EN APOYO = CINEMATICO: planta PLANA y sin giro.
@@ -1296,24 +1366,74 @@ func _punto_de_mano_por_defecto() -> Vector3:
 
 
 ## === AGARRE ============================================================
+## Solo se agarra un RIGIDO (`RigidBody3D`, p.ej. las cajas). Antes valia
+## cualquier `PhysicsBody3D`: el SUELO (StaticBody3D, capa 1 que entra en la
+## mascara del area) pasaba el filtro y se podia pinear el escenario. :v
+func _es_agarrable(body: Node3D) -> bool:
+	if body == null or not (body is RigidBody3D):
+		return false
+	if physical_skel != null and body.get_parent() == physical_skel:
+		return false
+	return true
+
+
+## Suelta el agarre de la mano `lado` (si lo habia): vacia los dos extremos
+## del joint y el flag. :v
+func _soltar_mano(lado: String) -> void:
+	if lado == "L":
+		if not grabbing_arm_left:
+			return
+		grabbing_arm_left = false
+		if grab_joint_left:
+			grab_joint_left.node_a = NodePath()
+			grab_joint_left.node_b = NodePath()
+		return
+	if not grabbing_arm_right:
+		return
+	grabbing_arm_right = false
+	if grab_joint_right:
+		grab_joint_right.node_a = NodePath()
+		grab_joint_right.node_b = NodePath()
+
+
+## Intenta agarrar `body` con la mano `lado` ("L"/"R"). Devuelve true si lo
+## consiguio (ya habia click pulsado y el joint estaba libre). :v
+func _intentar_agarre(lado: String, body: Node3D) -> bool:
+	if not _es_agarrable(body) or rig_config == null or skeleton == null:
+		return false
+	if lado == "L":
+		if grabbing_arm_left or not active_arm_left or grab_joint_left == null or l_grab_area == null:
+			return false
+		var hueso := skeleton.find_in_skeleton(rig_config.grab_bone_left_name)
+		if hueso == null:
+			return false
+		grabbing_arm_left = true
+		grabbed_object = body
+		grab_joint_left.global_position = l_grab_area.global_position
+		# ORDEN: primero `node_b` (la caja) y luego `node_a` (el hueso); al
+		# reves el joint se intenta crear con un extremo vacio (ERROR joint null).
+		grab_joint_left.node_b = body.get_path()
+		grab_joint_left.node_a = hueso.get_path()
+		return true
+	if grabbing_arm_right or not active_arm_right or grab_joint_right == null or r_grab_area == null:
+		return false
+	var hueso_r := skeleton.find_in_skeleton(rig_config.grab_bone_right_name)
+	if hueso_r == null:
+		return false
+	grabbing_arm_right = true
+	grabbed_object = body
+	grab_joint_right.global_position = r_grab_area.global_position
+	grab_joint_right.node_b = body.get_path()
+	grab_joint_right.node_a = hueso_r.get_path()
+	return true
+
+
 func _on_l_grab_area_body_entered(body: Node3D) -> void:
-	if body is PhysicsBody3D and body.get_parent() != physical_skel:
-		if active_arm_left and not grabbing_arm_left and grab_joint_left:
-			grabbing_arm_left = true
-			grabbed_object = body
-			grab_joint_left.global_position = l_grab_area.global_position
-			grab_joint_left.node_a = skeleton.find_in_skeleton(rig_config.grab_bone_left_name).get_path() if rig_config else NodePath()
-			grab_joint_left.node_b = body.get_path()
+	_intentar_agarre("L", body)
 
 
 func _on_r_grab_area_body_entered(body: Node3D) -> void:
-	if body is PhysicsBody3D and body.get_parent() != physical_skel:
-		if active_arm_right and not grabbing_arm_right and grab_joint_right:
-			grabbing_arm_right = true
-			grabbed_object = body
-			grab_joint_right.global_position = r_grab_area.global_position
-			grab_joint_right.node_a = skeleton.find_in_skeleton(rig_config.grab_bone_right_name).get_path() if rig_config else NodePath()
-			grab_joint_right.node_b = body.get_path()
+	_intentar_agarre("R", body)
 
 
 func _on_jump_timer_timeout() -> void:
