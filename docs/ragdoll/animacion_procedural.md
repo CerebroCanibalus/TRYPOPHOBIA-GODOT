@@ -1213,3 +1213,55 @@ Medido (`pose_test` A): `vs_vert 31.0` (antes 20.9), `codo 157.9`, `dx 0.237` (a
 del autor 26..40 / 0.18..0.30 / |dz|<=0.06) · `PG_TEST` OK (up_col 0.944 peor 0.925, err max
 36.0 foot.R, salto 0.95 PASS, mano izq +0.594) · `escaleras` 3/3 · `ik_test` 0 · `micro_red` 0 ·
 `AGUA_TEST` 17/17.
+
+### 22. LEAN MAS FUERTE + AGARRE POR MUELLE (2026-12-30)
+
+**1) LEAN: el usuario no lo notaba ("demasiado bajo, casi no lo noto").**
+
+- `TORSO_LEAN_MIRAR` **12 -> 26** grados y `LEAN_PITCH_REFERENCIA` (en `ragdoll_character.gd`,
+  donde se normaliza `intent.pitch_norm`) **30 -> 25**: a 25 grados de camara ya inclina del todo.
+- Medido (`pose_test` G y `sonda_lean`): pecho **+26.6 / -25.4** grados; la cabeza fisica se mueve
+  **+0.131 / -0.121 m en Z** (antes +0.063 / -0.060). Es el doble y se satura antes.
+
+**2) AGARRE: la mano TIRA del objeto (muelle), sin teleport y sin PinJoint.**
+
+Sintoma del usuario: *"al agarrar cubos y asi, estos se teletransportan de golpe a mis manos y
+apenas los puedo levantar; la idea es que solo la mano jale el objeto de forma natural, y que
+pueda levantar estos cubos sin mucho problema"*. Medido con `sonda_agarre_vivo` (playground:
+camina hasta Box01, apunta, click, mira arriba):
+
+| | antes (PinJoint + `_acercar_caja`) | ahora (muelle) |
+|---|---|---|
+| salto max de la caja al pulsar | **1.03 m en 1 frame** (teleport) | 0.07 m (aceleracion del muelle) |
+| caja a 0.75 s del click | colgaba junto al antebrazo | **sube a y=1.28** y viene a la mano |
+| mirar arriba +25 (1 s) | sube **+0.010 m** | sube **+0.817 m** |
+| mirar arriba +50 (1 s) | +0.038 m | +0.154 m (ya arriba) |
+| caminar 1.5 s | la arrastra 0.48 m | la caja **sigue 1.88 m** con el jugador |
+| `ERROR: Parameter "joint" is null` | cada click | ninguno |
+
+**Por que no levantaba:** el `PinJoint3D` colgaba la caja (8 kg) del `forearm.L` (**0.8 kg**) y el
+servo solo mueve ORIENTACION del hueso: la masa del antebrazo no puede con la caja. Y el teleport
+era `_acercar_caja` (`caja.global_position += delta`).
+
+**Como funciona ahora** (`ragdoll_character.gd`, `=== AGARRE ===`):
+
+- Al agarrar (`_intentar_agarre`): se guarda el punto de la CAJA mas
+  cercano a la palma (`_punto_mas_cercano`, en espacio local de la caja), la orientacion relativa
+  caja/mano (`qrel`) y se EXCLUYE su colision con los huesos. NO se mueve nada.
+- Cada tick (`_actualizar_agarre(delta)` en `_physics_process`), por mano:
+  `F = m * (K*e - C*(v_punto - v_mano))` (tope `AGARRE_ACEL_MAX`), aplicada **en el punto
+  agarrado** (`apply_force(F, r)`: agarrar una esquina la hace girar sola al levantarla) +
+  gravedad compensada en el centro de masa (`apply_central_force(UP * m * 9.8)` -> no pesa en la
+  mano). Orientacion: PD `tau = m*(ROT_K*eje*ang - ROT_C*omega)` hacia `mano * qrel`.
+- Constantes: `AGARRE_K 64` (w=8 rad/s), `AGARRE_C 15` (critico), `AGARRE_ACEL_MAX 250`,
+  `AGARRE_ROT_K 18`, `AGARRE_ROT_C 6`, `AGARRE_PALMA 0.07` m (a lo largo del hueso `hand.*`).
+- `F = m*a` -> da igual que la caja pese 2 o 20 kg; la mano NO recibe reaccion (solo tira).
+- Se quita `_acercar_caja` (teleport) y los `grab_joint_left/right` (PinJoint) del script; los
+  nodos `GrabJointLeft/Right` de `shiba_player.tscn` quedan inertes (pendiente borrarlos por
+  MCP) y `rig.grab_bone_*_name` ya no se usa.
+- El 3er camino del click (puntero a `AGARRE_ALCANCE 1.45`) ya solo llama a `_intentar_agarre`:
+  la caja la trae el muelle.
+- Soltar sigue lanzando (`THROW_SPEED 7.5`, FEEL 2).
+
+**Bateria:** pose_test 0 (fase G con el lean nuevo) · PG_TEST OK (up_col 0.944, salto 0.95) ·
+escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17 · sonda_agarre_vivo (tabla).

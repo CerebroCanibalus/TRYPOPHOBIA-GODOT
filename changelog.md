@@ -6,6 +6,24 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
 
 ---
 
+## 2026-12-30 - Lean mas fuerte (26 grados) + agarre por muelle (sin teleport ni PinJoint)
+
+**Que:**
+- **Lean por pitch**: `TORSO_LEAN_MIRAR` 12 -> **26 grados**, `LEAN_PITCH_REFERENCIA` 30 -> 25
+  (satura antes). Medido: pecho +26.6/-25.4 grados, cabeza fisica +-13 cm (antes +-6).
+- **Agarre por MUELLE**: fuera `_acercar_caja` (teletransportaba la caja a la mano al pulsar) y
+  fuera el `PinJoint3D` al `forearm.L` (8 kg colgando de un hueso de 0.8 kg -> no se levantaba).
+  Ahora al agarrar se guarda el punto de la caja mas cercano a la palma y cada tick un muelle
+  amortiguado (`F = m*(K e - C v_rel)`, gravedad compensada, aplicada en el punto agarrado) la
+  lleva a la mano; la orientacion por PD. `F = m*a` -> levanta igual 2 que 20 kg.
+- Medido: salto al pulsar 1.03 m -> 0.07 m; a 0.75 s la caja sube a 1.28; mirar arriba +25
+  sube **+0.817 m** (antes +0.010); caminar la arrastra 1.88 m (antes 0.48).
+
+**Evidencia:** pose_test 0 (fase G) · PG_TEST OK · escaleras 3/3 · ik_test 0 · micro_red 0 ·
+AGUA_TEST 17/17 · sonda_agarre_vivo.
+
+---
+
 ## 2026-12-30 - Hombros: pose `idle` del autor + lean del torso por pitch
 
 **Que:**

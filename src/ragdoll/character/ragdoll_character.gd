@@ -26,8 +26,6 @@ signal murio
 @export var hand_target_l: Node3D
 @export var hand_target_r: Node3D
 @export var jump_timer: Timer
-@export var grab_joint_left: PinJoint3D
-@export var grab_joint_right: PinJoint3D
 
 ## === COMPONENTES (se crean en runtime) ==================================
 ##
@@ -86,7 +84,7 @@ const ATERRIZAJE_BAJADA := 0.16
 const ATERRIZAJE_TAU := 0.10
 ## Pitch (grados) que lleva el lean al maximo. Mirar 30 grados abajo ya
 ## inclina del todo: mas seria incÃ³modo en 1a persona.
-const LEAN_PITCH_REFERENCIA := 30.0
+const LEAN_PITCH_REFERENCIA := 25.0
 ## Altura de la capsula sobre el suelo que pisa (evita penetrar el `Floor`).
 const ALTURA_SOBRE_SUELO := 0.05
 ## Cuanto baja la pelvis al agacharse (m). La pose sube los pies lo mismo
@@ -138,17 +136,43 @@ const NADO_EMPUJE := 12.0
 ## Impulso UNICO de salida del agua (m/s hacia arriba).
 const SALIDA_AGUA := 8.0
 ## === AGARRE =============================================================
+## (2026-12-30) LA MANO TIRA DEL OBJETO CON UN MUELLE; sin teleport y sin
+## PinJoint. Antes `_acercar_caja` TELETRANSPORTABA la caja a la pinza al
+## pulsar ("se teletransportan de golpe a mis manos") y un `PinJoint3D` al
+## `forearm.L` la colgaba: con el antebrazo a 0.8 kg y la caja a 8 kg el joint
+## NO podia levantarla ("apenas los puedo levantar"). Ahora al agarrar se
+## guarda el punto de la CAJA mas cercano a la palma y su orientacion relativa
+## a la mano; cada tick un muelle amortiguado lleva ese punto a la palma con
+## `apply_force` EN EL PUNTO (asi la caja gira al tirar de una esquina) +
+## gravedad compensada, y un PD lleva la caja a la orientacion de la mano.
+## La fuerza escala con la masa (`F = m*a`) -> da igual que pese 2 o 20 kg y
+## la mano no recibe reaccion: solo tira. :v
 ## Radio (m) de la esfera de rastreo alrededor de la mano al pulsar: agarra
 ## lo que TOCA la mano aunque el area de la escena (r 0.11) no lo pille.
 const GRAB_RADIO_MANO := 0.24
 ## Alcance maximo (m, desde el PECHO) para agarrar el objetivo del PUNTERO
-## aunque la mano no llegue: el joint lo trae hasta la mano ("fuerza").
+## aunque la mano no llegue: el muelle lo trae hasta la mano ("jale").
 ## El puntero ya corta a `interact_range` (1.3) desde la CABEZA, que esta
 ## ~0.4 m por encima del pecho -> 1.45 deja pasar todo lo que el puntero marca.
 const AGARRE_ALCANCE := 1.45
 ## Velocidad (m/s) con la que sale lo agarrado al SOLTAR (lanzar hacia la
 ## camara). Antes solo se soltaba: no se podia lanzar. :v
 const THROW_SPEED := 7.5
+## Frecuencia natural (rad/s, al cuadrado) del muelle que lleva el punto
+## agarrado a la palma: k=64 -> w=8 rad/s, el objeto llega a la mano en
+## ~0.25 s y la sigue sin retraso visible en regimen.
+const AGARRE_K := 64.0
+## Amortiguacion del muelle (1/s): ~critica (2*zeta*w con zeta 0.94).
+const AGARRE_C := 15.0
+## Tope de aceleracion del muelle (m/s2): sin el, agarrar a 1.4 m da 90 m/s2
+## y la caja sale volando hacia la mano.
+const AGARRE_ACEL_MAX := 250.0
+## PD de ORIENTACION (multiplicado por la masa, igual que la fuerza): la caja
+## gira con la mano (rigidez 1/s2, amortiguacion 1/s).
+const AGARRE_ROT_K := 18.0
+const AGARRE_ROT_C := 6.0
+## Punto de la PALMA (m a lo largo del hueso `hand.*`, hacia los dedos). :v
+const AGARRE_PALMA := 0.07
 ## El cuerpo sigue a la camara (como el script ORIGINAL y la
 ## referencia) o mira hacia donde camina.
 ##
@@ -272,6 +296,13 @@ var _puntero_cuerpo: Node3D = null
 ## Lo que agarra cada mano (para lanzar/soltar y las excepciones de colision).
 var _agarrado_izq: RigidBody3D = null
 var _agarrado_der: RigidBody3D = null
+## Estado del agarre por mano (muelle): punto agarrado en el espacio LOCAL de
+## la caja, orientacion caja/mano al agarrar y ultima posicion de la palma
+## (para la velocidad de la mano). :v
+var _agarre_manos := {
+	"L": {"local": Vector3.ZERO, "qrel": Quaternion.IDENTITY, "palma_ant": Vector3.ZERO, "ok": false},
+	"R": {"local": Vector3.ZERO, "qrel": Quaternion.IDENTITY, "palma_ant": Vector3.ZERO, "ok": false},
+}
 ## Fuerza del ultimo golpe recibido (0..1); decae cada tick (ver `take_damage`).
 var _golpe_fuerza := 0.0
 var _alineado := false
@@ -377,10 +408,6 @@ func _resolver_refs() -> void:
 		hand_target_r = get_node_or_null("HandTargetR")
 	if jump_timer == null:
 		jump_timer = get_node_or_null("JumpTimer") as Timer
-	if grab_joint_left == null:
-		grab_joint_left = get_node_or_null("GrabJointLeft") as PinJoint3D
-	if grab_joint_right == null:
-		grab_joint_right = get_node_or_null("GrabJointRight") as PinJoint3D
 	if rig_config == null:
 		push_warning("[RagdollCharacter] sin rig_config: el personaje no se puede montar")
 
@@ -659,6 +686,8 @@ func _physics_process(delta: float) -> void:
 		_intentar_agarre_al_pulsar("L")
 	if active_arm_right and not grabbing_arm_right:
 		_intentar_agarre_al_pulsar("R")
+	# El muelle del agarre corre CADA tick de fisica mientras se sostiene. :v
+	_actualizar_agarre(delta)
 	walking = false
 	var dir := _direccion_de_movimiento()
 	# Sprint: gasta stamina; si se acaba, vuelve a paso de tortuga. Agachado
@@ -1510,28 +1539,25 @@ func _es_agarrable(body: Node3D) -> bool:
 	return true
 
 
-## Suelta el agarre de la mano `lado` (si lo habia): vacia los dos extremos
-## del joint, quita las excepciones de colision y LANZA la caja. :v
+## Suelta el agarre de la mano `lado` (si lo habia): olvida el agarre, quita
+## las excepciones de colision y LANZA la caja. (Con el muelle no hay joint
+## que vaciar: al dejar de llamar a `_actualizar_agarre` la caja queda libre.) :v
 func _soltar_mano(lado: String) -> void:
 	if lado == "L":
 		if not grabbing_arm_left:
 			return
 		grabbing_arm_left = false
-		if grab_joint_left:
-			grab_joint_left.node_a = NodePath()
-			grab_joint_left.node_b = NodePath()
 		var caja_l := _agarrado_izq
 		_agarrado_izq = null
+		_agarre_manos["L"]["ok"] = false
 		_soltar_caja(caja_l)
 		return
 	if not grabbing_arm_right:
 		return
 	grabbing_arm_right = false
-	if grab_joint_right:
-		grab_joint_right.node_a = NodePath()
-		grab_joint_right.node_b = NodePath()
 	var caja_r := _agarrado_der
 	_agarrado_der = null
+	_agarre_manos["R"]["ok"] = false
 	_soltar_caja(caja_r)
 
 
@@ -1573,7 +1599,9 @@ func _excluir_colision(caja: RigidBody3D, activar: bool) -> void:
 ##      escena se quedaba corta (medido 2026-12-30: el area no tocaba la caja
 ##      tipica delante del personaje);
 ##   3) el objetivo del PUNTERO si es agarrable y esta a `AGARRE_ALCANCE` del
-##      pecho: el joint lo TRAE a la mano ("fuerza" al agarrar). :v
+##      pecho. OJO (2026-12-30): ANTES se hacia `_acercar_caja` (teletransport
+##      de la caja a la pinza); ahora se agarra DONDE ESTA y el muelle de
+##      `_actualizar_agarre` la trae a la mano ("la mano jala el objeto"). :v
 func _intentar_agarre_al_pulsar(lado: String) -> void:
 	var area := l_grab_area if lado == "L" else r_grab_area
 	if area != null:
@@ -1585,29 +1613,7 @@ func _intentar_agarre_al_pulsar(lado: String) -> void:
 			return
 	var objetivo := _puntero_cuerpo
 	if _es_agarrable(objetivo) and _al_alcance_de_agarre(objetivo):
-		# La caja viene A LA MANO: el PinJoint conserva la distancia relativa
-		# del momento de crearse, asi que si se pinza a 1 m la caja se queda
-		# orbitando a 1 m de la mano (medido 2026-12-30: 0.97 m). :v
-		var caja := objetivo as RigidBody3D
-		var pinza := (l_grab_area if lado == "L" else r_grab_area).global_position
-		_acercar_caja(caja, pinza)
 		_intentar_agarre(lado, objetivo)
-
-
-## Mueve la caja para que su punto mas cercano caiga en `pinza` (el punto del
-## joint): el agarre a distancia "trae" la caja a la mano. :v
-func _acercar_caja(caja: RigidBody3D, pinza: Vector3) -> void:
-	if caja == null or not is_instance_valid(caja):
-		return
-	var xf := caja.global_transform
-	var local := xf.affine_inverse() * pinza
-	var punto_world := xf * _punto_mas_cercano(caja, local)
-	var delta := pinza - punto_world
-	if delta.length() < 0.04:
-		return
-	caja.global_position += delta
-	caja.linear_velocity = Vector3.ZERO
-	caja.angular_velocity = Vector3.ZERO
 
 
 ## Punto del cuerpo (en su espacio LOCAL) mas cercano a `local`, por las
@@ -1671,40 +1677,110 @@ func _al_alcance_de_agarre(body: Node3D) -> bool:
 
 
 ## Intenta agarrar `body` con la mano `lado` ("L"/"R"). Devuelve true si lo
-## consiguio (ya habia click pulsado y el joint estaba libre). :v
+## consiguio (ya habia click pulsado y el muelle no estaba ocupado).
+##
+## NO mueve la caja: se guarda el punto de la CAJA mas cercano a la palma (en
+## el espacio local de la caja), la orientacion relativa caja/mano, y a partir
+## de ahi `_actualizar_agarre` la lleva a la mano con un muelle. :v
 func _intentar_agarre(lado: String, body: Node3D) -> bool:
 	if not _es_agarrable(body) or rig_config == null or skeleton == null:
 		return false
 	var caja := body as RigidBody3D
 	if lado == "L":
-		if grabbing_arm_left or not active_arm_left or grab_joint_left == null or l_grab_area == null:
+		if grabbing_arm_left or not active_arm_left or caja == _agarrado_der:
 			return false
-		var hueso := skeleton.find_in_skeleton(rig_config.grab_bone_left_name)
-		if hueso == null:
+	else:
+		if grabbing_arm_right or not active_arm_right or caja == _agarrado_izq:
 			return false
+	var hueso := _cuerpo_de_mano(lado)
+	if hueso == null:
+		return false
+	var pose := _pose_de_cuerpo(hueso)
+	var palma := pose * Vector3(0.0, AGARRE_PALMA, 0.0)
+	var local := _punto_mas_cercano(caja, caja.global_transform.affine_inverse() * palma)
+	var qrel := pose.basis.get_rotation_quaternion().inverse() \
+		* caja.global_transform.basis.get_rotation_quaternion()
+	var dat: Dictionary = _agarre_manos[lado]
+	dat["local"] = local
+	dat["qrel"] = qrel
+	dat["palma_ant"] = palma
+	dat["ok"] = false
+	if lado == "L":
 		grabbing_arm_left = true
 		_agarrado_izq = caja
-		grabbed_object = body
-		grab_joint_left.global_position = l_grab_area.global_position
-		# ORDEN: primero `node_b` (la caja) y luego `node_a` (el hueso); al
-		# reves el joint se intenta crear con un extremo vacio (ERROR joint null).
-		grab_joint_left.node_b = body.get_path()
-		grab_joint_left.node_a = hueso.get_path()
-		_excluir_colision(caja, true)
-		return true
-	if grabbing_arm_right or not active_arm_right or grab_joint_right == null or r_grab_area == null:
-		return false
-	var hueso_r := skeleton.find_in_skeleton(rig_config.grab_bone_right_name)
-	if hueso_r == null:
-		return false
-	grabbing_arm_right = true
-	_agarrado_der = caja
+	else:
+		grabbing_arm_right = true
+		_agarrado_der = caja
 	grabbed_object = body
-	grab_joint_right.global_position = r_grab_area.global_position
-	grab_joint_right.node_b = body.get_path()
-	grab_joint_right.node_a = hueso_r.get_path()
 	_excluir_colision(caja, true)
 	return true
+
+
+## Cuerpo fisico del hueso de la MANO (`hand.L` / `hand.R`), el que tira. :v
+func _cuerpo_de_mano(lado: String) -> PhysicalBone3D:
+	if skeleton == null:
+		return null
+	return skeleton.find_in_skeleton("hand.L" if lado == "L" else "hand.R")
+
+
+## Pose (mundo) del HUESO a partir de su cuerpo fisico (deshace `body_offset`:
+## el cuerpo esta a media hueso). :v
+func _pose_de_cuerpo(b: PhysicalBone3D) -> Transform3D:
+	var boff: Transform3D = b.get("body_offset")
+	return RagdollMotor.body_transform(b) * boff.affine_inverse()
+
+
+## Cada tick de fisica, para cada mano que sostiene algo: MUELLE del punto
+## agarrado a la palma + PD de orientacion (ver la cabecera de === AGARRE).
+##
+##   F = m * (K*e - C*(v_punto - v_mano))          (tope: AGARRE_ACEL_MAX)
+##   + gravedad compensada en el centro de masa    (la caja no pesa en la mano)
+##   tau = m * (ROT_K*eje*ang - ROT_C*omega)
+##
+## Se aplica la fuerza EN EL PUNTO agarrado (`apply_force(F, r)`): si agarras
+## una esquina, el par `r x F` la hace girar sola al levantarla. :v
+func _actualizar_agarre(delta: float) -> void:
+	if delta <= 0.0 or skeleton == null:
+		return
+	for lado in ["L", "R"]:
+		var caja: RigidBody3D = _agarrado_izq if lado == "L" else _agarrado_der
+		if caja == null:
+			continue
+		if not is_instance_valid(caja) or not caja.is_inside_tree():
+			if lado == "L":
+				_agarrado_izq = null
+				grabbing_arm_left = false
+			else:
+				_agarrado_der = null
+				grabbing_arm_right = false
+			continue
+		var hueso := _cuerpo_de_mano(lado)
+		if hueso == null:
+			continue
+		var pose := _pose_de_cuerpo(hueso)
+		var dat: Dictionary = _agarre_manos[lado]
+		var palma := pose * Vector3(0.0, AGARRE_PALMA, 0.0)
+		var v_mano := Vector3.ZERO
+		if bool(dat["ok"]):
+			v_mano = (palma - (dat["palma_ant"] as Vector3)) / delta
+		dat["ok"] = true
+		dat["palma_ant"] = palma
+		var p := caja.global_transform * (dat["local"] as Vector3)
+		var r := p - caja.global_position
+		var v_p := caja.linear_velocity + caja.angular_velocity.cross(r)
+		var m := caja.mass
+		var F := m * (AGARRE_K * (palma - p) - AGARRE_C * (v_p - v_mano))
+		F = F.limit_length(AGARRE_ACEL_MAX * m)
+		caja.apply_force(F, r)
+		caja.apply_central_force(Vector3.UP * (GRAVEDAD_MUNDO * m))
+		# orientacion: la caja sigue a la mano como se agarro
+		var q_des: Quaternion = pose.basis.get_rotation_quaternion() * (dat["qrel"] as Quaternion)
+		var q_act := caja.global_transform.basis.get_rotation_quaternion()
+		var qe := q_des * q_act.inverse()
+		if qe.w < 0.0:
+			qe = -qe
+		var rot := Vector3(qe.x, qe.y, qe.z) * 2.0
+		caja.apply_torque(m * (AGARRE_ROT_K * rot - AGARRE_ROT_C * caja.angular_velocity))
 
 
 func _on_l_grab_area_body_entered(body: Node3D) -> void:

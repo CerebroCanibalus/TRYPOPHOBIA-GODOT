@@ -2101,3 +2101,31 @@ err servo 3.9.
   escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
 - Doc: `docs/ragdoll/animacion_procedural.md` §21 + README §2. Sondas: `sonda_convencion_bb.gd`,
   `sonda_lean.gd`, `sonda_foto_lean.gd`, `sonda_pesos.gd`, `sonda_hombro.gd`, `sonda_brazo_calc.gd`.
+
+
+## 🧲 LEAN MÁS FUERTE + AGARRE POR MUELLE (2026-12-30)
+
+Feedback del General: *"si hay lean es demasiado bajo, casi no lo noto"* · *"al agarrar cubos y así,
+estos se teletransportan de golpe a mis manos y apenas los puedo levantar, la idea es que solo la
+mano jale el objeto de forma natural, y que pueda levantar estos cubos sin mucho problema"*.
+
+- **Lean:** `TORSO_LEAN_MIRAR` 12 → **26°**; `LEAN_PITCH_REFERENCIA` 30 → **25°** (se satura a 25
+  grados de cámara). Medido: pecho **+26.6 / −25.4°**, cabeza física **±13 cm en Z** (antes ±6).
+- **Agarre = MUELLE** (`ragdoll_character.gd`, `=== AGARRE ===`): fuera `_acercar_caja`
+  (teleport) y fuera `PinJoint3D` (`grab_joint_left/right` y sus exports).
+  - Al agarrar: se guarda el punto de la CAJA más cercano a la palma (`_punto_mas_cercano`, local),
+    la orientación relativa caja/mano `qrel` y se excluye colisión con huesos. Nada se mueve.
+  - Cada tick (`_actualizar_agarre(delta)`): `F = m*(K*e − C*(v_punto − v_mano))` (`K 64`, `C 15`,
+    tope `AGARRE_ACEL_MAX 250`) aplicada **en el punto agarrado** (`apply_force(F, r)`) + gravedad
+    compensada en el CM (`apply_central_force(UP*m*9.8)`) + PD de orientación
+    (`m*(ROT_K 18*eje − ROT_C 6*ω)`). `F=m*a` → levanta igual 2 que 20 kg; la mano no recibe
+    reacción. Palma = `hand.*` + `AGARRE_PALMA 0.07` m.
+  - Medido (`sonda_agarre_vivo`): salto al pulsar **1.03 m → 0.07 m**; a 0.75 s la caja **sube a
+    1.28**; mirar arriba **+0.817 m** (antes +0.010); caminar la arrastra 1.88 m (antes 0.48);
+    sin `ERROR joint null`.
+  - Por qué no levantaba: `PinJoint` colgaba 8 kg del `forearm.L` (0.8 kg) y el servo solo mueve
+    orientación; la masa del antebrazo no puede con la caja.
+  - Pendiente de limpieza: nodos `GrabJointLeft/Right` en `shiba_player.tscn` (inertes),
+    `rig.grab_bone_*_name` sin uso. Soltar sigue lanzando (`THROW_SPEED 7.5`).
+- Doc: `docs/ragdoll/animacion_procedural.md` §22. Batería: pose_test 0 · PG_TEST OK · escaleras
+  3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.

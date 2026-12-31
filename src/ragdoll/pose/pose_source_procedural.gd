@@ -229,7 +229,7 @@ const TORSO_GOLPE := 18.0
 ## arriba"*. 12 grados mueven la cabeza (0.28 m sobre el pecho) 5.8 cm: se ve
 ## sin marear en 1a persona. Va en la POSE (y no en `_aplicar_lean`, que solo
 ## tocaba pelvis y cabeza y con 2 grados era invisible). :v
-const TORSO_LEAN_MIRAR := 12.0
+const TORSO_LEAN_MIRAR := 26.0
 
 ## --- AIRE / NADO / GOLPE --------------------------------------------------
 ## Recogida de piernas al SUBIR en el salto (fraccion del largo de pierna).
