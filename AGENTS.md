@@ -2155,3 +2155,39 @@ inestable (`w_n·dt = sqrt(3000)/60 = 0.91`, el tope es k < 3600).
 
 **Estado:** revertido (`git checkout shiba_player.tscn shiba_rig_config.tres`); queda el
 comentario en `_anclar_tronco`. **La palanca real del hombro es `BRAZO_ABD`** (abre los brazos).
+
+---
+
+## 📋 PLAN — ANIMACIONES EN JSON + SISTEMA PROCEDURAL REACTIVO (2026-12-31)
+
+**Estado:** 📋 aprobado, **sin implementar**. Doc:
+[`docs/ragdoll/animaciones_json.md`](docs/ragdoll/animaciones_json.md).
+
+**Decisión del General:** las animaciones/poses se definen en **JSON** (estilo Minecraft, una
+por archivo) pero con **valores procedurales** — NO es un config de sintonía (eso se descartó):
+es el formato de la animación. Y es buen momento para **acomplejar el procedural**: movimiento
+más natural/inteligente y que **reaccione al entorno**.
+
+- **Modelo:** `canal(u) = base + Σ pesoᵢ · curvaᵢ(uᵢ)`. **Canales semánticos** (vocabulario
+  cerrado: `pierna.frente/altura`, `pie.pitch`, `pecho.incl/yaw/roll`, `brazo.abd/flex/codo`,
+  `dedos.cierre`…, unidades deg / largo_pierna), **nunca** nombres de hueso (los mapea el rig).
+  Curvas = generadores procedurales: `constante`, `claves`, `seno`, `arco`, `espejo`. Reloj `fase`
+  (desplazamiento) o `tiempo` (`hz`). El **peso** lo da el runtime (marcha, sprint, aire_sub,
+  aire_baj, agachar, nado, golpe, lean, agarre…). Ficheros en
+  `resources/ragdoll/animaciones/` (`_canales.json` esquema con min/max, `_base.json`, una JSON
+  por animación); `RagdollRig.pose_set_dir` elige el set.
+- **Se queda en código:** solvers (IK, servo, mirror), foot lock, invariantes (fase por
+  desplazamiento, `stance_of`, alcance), **reloj de marcha (paso/duty)**, pesos de estado.
+  El tick evalúa floats (compilado a arrays tipadas al cargar); fallback si el JSON falta/está
+  roto; clamp + warning por rango.
+- **Red:** el esquema JSON (nombres/unidades/min-max) da el vector canónico normalizado; la
+  salida pasa a campos con nombre; dataset = JSON. (La MLP no lee JSON: lee el vector del esquema.)
+- **Reactivo al entorno:** falta geometría en `PoseIntent` → nuevo paquete `PoseEntorno` + capa
+  reactiva tras la suma de canales: pisadas reales por rayo al suelo (rampas/escalones/rocas),
+  inclinación por pendiente, pasos de giro (fase por yaw), inercia/anticipación, mirada a puntos
+  de interés, viento (globals de `Atmosfera`), ola de `Ocean`, paredes. Local/visual (no viaja).
+  Futuro: pasos independientes por pie.
+- **Fases:** **F0** esquema + intérprete + `marcha.json`/`idle.json` → paridad numérica con la
+  fórmula actual (<1e-4) y `pose_test` 0 · **F1** resto de estados, borrar `const` · **F2**
+  sensores de suelo/pendiente · **F3** pasos de giro + inercia · **F4** mirada/viento · **F5**
+  micro-red sobre el esquema.

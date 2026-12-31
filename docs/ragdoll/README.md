@@ -205,6 +205,7 @@ Comandos exactos y sus gotchas (`--path` con comillas, `--quit-after` en frames,
 | [`docs/ragdoll/ik_en_modelos.md`](ik_en_modelos.md) | 🟢 | **Estándar obligatorio de IK en los modelos**: huesos de objetivo y polo, cómo se añadieron (Shiba/Coneja), solver, evidencia (`ik_test`) |
 | [`docs/ragdoll/animacion_procedural.md`](animacion_procedural.md) | 🟢 P1 | **Eliminar los clips del jugador**: pose por código, capas, contrato, P0–P5; §10 con las medidas de P0.5/P0/P1 |
 | [`docs/ragdoll/micro_red_bolsillo.md`](micro_red_bolsillo.md) | 🟡 | Micro-red morfológica (`8→16→6`) + micro-red de reflejos opcional; entrenamiento local sin GPU |
+| [`docs/ragdoll/animaciones_json.md`](animaciones_json.md) | 📋 PLAN | **Animaciones en JSON** (canales semánticos con generadores procedurales, no keyframes de hueso) + **sistema procedural reactivo al entorno**: F0–F5 |
 | [`meta/docs/Sistema_Animacion_Ragdoll.md`](../../meta/docs/Sistema_Animacion_Ragdoll.md) | ✅ (con desfases) | Normativo histórico: PD, trampas T1–T30, rigs |
 | [`src/ragdoll/README.md`](../../src/ragdoll/README.md) | ✅ | Índice del código |
 
@@ -212,6 +213,10 @@ Comandos exactos y sus gotchas (`--path` con comillas, `--quit-after` en frames,
 
 ## 10. Pendientes conocidos (medidos, no supuestos)
 
+- **📋 Plan aprobado 2026-12-31 (SIN implementar): animaciones en JSON + sistema procedural
+  reactivo al entorno** — [`animaciones_json.md`](animaciones_json.md) (canales semánticos con
+  generadores procedurales; F0 intérprete + marcha/idle con paridad numérica · F1 resto de
+  estados · F2 terreno por pie · F3 pasos de giro + inercia · F4 mirada/viento · F5 micro-red).
 - Error de orientación en **pies** (~65–96° en vuelo: el clip levanta el talón) y en **manos** (~70°);
   hombro/clavícula con ~95° de twist (bajo la armadura).
 - El **pecho** (`spine.003`) está en un compromiso de reparto (cono 20/15: pecho ~24°, hombro ~9°);
