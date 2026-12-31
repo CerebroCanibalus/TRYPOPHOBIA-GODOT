@@ -35,13 +35,37 @@ class_name PoseSourceProcedural
 ##
 ## OJO (medido 2026-12-29): con 0.35 el paso era de 0.275 m y a 0.96 m/s salian
 ## 3.5 pasos/s ("pasitos"). 0.60 da 0.472 m y ~2.0 pasos/s (cadencia humana).
-const PASO_FACTOR := 0.80
+## 2026-12-30: la caminata pasa a 1.8 m/s (era 1.1) y el sprint a 4.0 (era 1.9).
+## La pierna mide 0.786 y en reposo esta TIESA (`rest_len` 0.782): el alcance
+## util sale de bajar la pelvis (`BAJADA_MARCHA`/`BAJADA_SPRINT`). Con 0.99 y
+## 0.14 de bajada la pelvis bajaba 0.16 m y la rodilla iba doblada como en
+## cuclillas (medido en foto 2026-12-30). 0.92 con 0.10 de bajada da paso
+## 0.72 m, cadencia 2.5 pasos/s y ratio de pierna 0.99. :v
+const PASO_FACTOR := 0.92
 ## Fraccion del ciclo en que el pie esta APOYADO (duty factor).
-const DUTY := 0.6
+## 0.52 = doble apoyo chico (andar). Al correr baja a
+## `DUTY * (1 - SPRINT_DUTY)` = 0.36: aparece fase de vuelo (correr).
+const DUTY := 0.52
+## Al SPRINTAR el paso se alarga y el apoyo se acorta:
+##   paso_actual = _paso * lerp(1, SPRINT_PASO, _w_sprint)
+##   duty        = DUTY * (1 - SPRINT_DUTY * _w_sprint)
+## MEDIDO: con duty 0.36 y paso 1.20 m el pie recorre +-0.44 m desde la cadera
+## (la pelvis baja 0.14 m -> ratio de pierna 0.99) y a 4.0 m/s la cadencia es
+## 3.0 pasos/s. Bajar duty es lo que deja alargar la zancada sin forzar la
+## rodilla: el cuerpo avanza en el vuelo. :v
+const SPRINT_PASO := 1.66
+const SPRINT_DUTY := 0.30
 ## Altura del arco de vuelo como fraccion del largo de pierna.
 const ALTURA_PASO_FACTOR := 0.13
+## Al CORRER el arco de vuelo se duplica (0.10 -> 0.20 m): zancada larga con
+## arco bajo se ve como patinaje; con el pie alto se ven las piernas. :v
+const ALTURA_SPRINT := 1.0
 ## Suavizado del peso de marcha (s): arrancar/parar no da tiron.
 const TAU_MARCHA := 0.18
+## Al SALTAR la marcha se apaga casi de golpe (s): seguir con la zancada
+## 0.18 s en el aire deja la pierna estirada a media zancada y el salto sale
+## aplastado (medido 2026-12-30: subia 0.35 m en vez de ~1). :v
+const TAU_MARCHA_SALTO := 0.03
 ## Por debajo de esta rapidez horizontal no se camina (m/s).
 const UMBRAL_VELOCIDAD := 0.12
 ## Peso de marcha a partir del cual el apoyo es por FASE (si no, los dos pies).
@@ -64,6 +88,9 @@ const RESP_GRADOS := 0.8
 ## empezar en 26 hacia un SALTO de 26 grados en el objetivo justo al levantar
 ## el pie (medido 2026-12-30). :v
 const PIE_PITCH_VUELO := 26.0
+## Al CORRER la puntera baja mas en el vuelo (26 -> 39 grados): el pie
+## despega con la planta mirando atras, como en una carrera. :v
+const PIE_PITCH_SPRINT := 0.5
 ## Puntera arriba justo antes de apoyar (s = 1 del vuelo).
 const PIE_PITCH_ANTES := -6.0
 ## Puntera abajo en el aire (salto/caida).
@@ -136,6 +163,14 @@ const BRAZO_CODO := 15.0
 const BRAZO_CIERRE := 15.0
 ## Amplitud del balanceo frontal al andar (grados de hombro).
 const BRAZO_SWING := 13.0
+## Extra de balanceo al CORRER (grados): el hombro va de ~-27 a +40. Antes
+## corria con los brazos casi quietos (13 grados) y se veia patetico. :v
+const BRAZO_SWING_SPRINT := 24.0
+## Antepulsion extra del hombro al correr (el brazo va algo adelante).
+const BRAZO_FLEX_SPRINT := 8.0
+## Flexion del CODO al correr (grados, se suma a BRAZO_CODO): el antebrazo
+## va recogido (~70 de codo) y acompana el balanceo del hombro. :v
+const CODO_SPRINT := 55.0
 ## Balanceo LATERAL (grados de abduccion) al andar.
 const BRAZO_SWAY := 3.0
 ## Separacion lateral (m) de cada mano respecto al puntero cuando agarra:
@@ -160,8 +195,14 @@ const CLAVICULA_PROTRACCION := 5.0
 const TORSO_YAW := 1.0
 ## Balanceo lateral del pecho al andar (grados).
 const TORSO_ROLL := 0.6
-## Inclinacion adelante al sprintar (grados).
-const TORSO_SPRINT := 5.0
+## Inclinacion adelante al sprintar (grados). Con 5 no se leia como correr;
+## 10 es lo que se inclina un corredor (la camara en 1a persona solo se
+## adelanta ~9 cm, y el peso `_w_sprint` lo suaviza). :v
+const TORSO_SPRINT := 10.0
+## Contragiro / balanceo extra del pecho al CORRER (grados): el hombro
+## acompania el braceo. De andar se queda en los de siempre (estabilidad). :v
+const TORSO_YAW_SPRINT := 2.5
+const TORSO_ROLL_SPRINT := 1.2
 ## Inclinacion adelante agachado (grados). MEDIDO 2026-12-30: con 16 el
 ## agachado "apenas se notaba"; 32 da la postura de agacharse de verdad.
 const TORSO_AGACHAR := 32.0
@@ -219,6 +260,9 @@ var _caida_ultima := 0.0
 var _media_ultima := 0.0
 
 var _phi := 0.0
+## Duty del tick (apoyado/ciclo): `_duty_v()` escalado por la micro-red y
+## acortado al correr (`SPRINT_DUTY`). Lo leen el apoyo, los pies y `_orientar_pies`. :v
+var _duty_actual := 0.5
 var _w_marcha := 0.0
 var _w_aire := 0.0
 ## 0..1 del peso de aire: cuanto se esta CAYENDO (para los pies en `_orientar_pies`).
@@ -239,6 +283,7 @@ func setup(p_rig: RagdollRig, p_animated_skel: Skeleton3D, p_root_node: Node) ->
 	root_node = p_root_node
 	_listo = false
 	_phi = 0.0
+	_duty_actual = 0.5
 	_w_marcha = 0.0
 	_w_aire = 0.0
 	_w_agachar = 0.0
@@ -538,6 +583,9 @@ func update(delta: float, intent: PoseIntent) -> void:
 		1.0 - exp(-delta / maxf(AGACHAR_TAU_POSE, 0.001)))
 	_w_sprint = lerpf(_w_sprint,
 		1.0 if (intent.esprintando and intent.en_suelo) else 0.0, a)
+	# duty del tick: al correr el apoyo se ACORTA (fase de vuelo) y por eso
+	# el paso se puede alargar sin sacar la pierna de su alcance. :v
+	_duty_actual = clampf(_duty_v() * (1.0 - SPRINT_DUTY * _w_sprint), 0.25, 0.80)
 	_golpe = maxf(0.0, _golpe - delta * 2.5)
 	if intent.golpe_fuerza > _golpe:
 		_golpe = clampf(intent.golpe_fuerza, 0.0, 1.0)
@@ -558,8 +606,11 @@ func update(delta: float, intent: PoseIntent) -> void:
 	# --- fase: AVANZA CON EL DESPLAZAMIENTO, no con el tiempo -----------
 	var quiere_marchar := intent.en_suelo and not intent.en_agua \
 		and rapidez > UMBRAL_VELOCIDAD
-	_w_marcha = lerpf(_w_marcha, 1.0 if quiere_marchar else 0.0, a)
-	var paso_actual := _paso * (1.0 + 0.25 * _w_sprint)
+	# En SALTO la zancada se CORTA de golpe: la marcha se apagaba con su TAU
+	# (0.18 s) y la pose seguia "andando" en el aire. :v
+	var a_marcha := 1.0 - exp(-delta / (TAU_MARCHA_SALTO if intent.en_salto else TAU_MARCHA))
+	_w_marcha = lerpf(_w_marcha, 1.0 if quiere_marchar else 0.0, a_marcha)
+	var paso_actual := _paso * lerpf(1.0, SPRINT_PASO, _w_sprint)
 	if quiere_marchar:
 		_phi = fposmod(_phi + rapidez * delta / maxf(2.0 * paso_actual, 0.01), 1.0)
 
@@ -568,7 +619,7 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
 		var en_apoyo := true
 		if quiere_marchar and _w_marcha > UMBRAL_APOYO:
-			en_apoyo = p < _duty_v()
+			en_apoyo = p < _duty_actual
 		# En SALTO no hay apoyo: si se anclara el pie al suelo, el teleport del
 		# salto subiria el cuerpo con los pies clavados (medido 2026-12-29:
 		# la pelvis solo subia 0,03 m a los 20 frames). :v
@@ -577,7 +628,7 @@ func update(delta: float, intent: PoseIntent) -> void:
 
 	# --- alcance de la pierna (metrica de la micro-red; ver `alcance_pierna`)
 	_caida_ultima = clampf(intent.caida_pelvis, -0.10, 0.65) if not intent.en_agua else 0.0
-	_media_ultima = _duty_v() * paso_actual * _w_marcha
+	_media_ultima = _duty_actual * paso_actual * _w_marcha
 	# Aire: 0..1 segun se SUBE o se CAE (para la pose de salto/aterrizaje).
 	var aire_sub := clampf(intent.velocidad_vertical / 4.0, 0.0, 1.0) * _w_aire
 	var aire_baj := clampf(-intent.velocidad_vertical / 4.0, 0.0, 1.0) * _w_aire
@@ -616,15 +667,21 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var despl := Vector3.ZERO
 		var altura := 0.0
 		if _w_marcha > 0.0 and dir_marcha != Vector3.ZERO:
-			var duty := _duty_v()
+			var duty := _duty_actual
 			var media := duty * paso_actual
 			if p < duty:
 				var u := p / duty
 				despl = dir_marcha * (media * (1.0 - 2.0 * u))
 			else:
 				var s := (p - duty) / (1.0 - duty)
-				despl = dir_marcha * (media * (2.0 * s - 1.0))
-				altura = _altura_paso * sin(PI * s)
+				# CORRER: el pie se queda ATRAS el primer tramo del vuelo
+				# (el talon sube detras del cuerpo) y luego barre adelante
+				# de golpe (`s^1.6`). La curva lineal del andar, con zancada
+				# larga, se ve como un pedaleo. :v
+				var s_desp := lerpf(s, pow(s, 1.6), _w_sprint)
+				despl = dir_marcha * (media * (2.0 * s_desp - 1.0))
+				altura = _altura_paso \
+					* (1.0 + ALTURA_SPRINT * _w_sprint) * sin(PI * s)
 			despl = giro * (despl * _w_marcha)
 			altura *= _w_marcha
 		var objetivo := rest_pie + despl + giro * Vector3.UP * altura
@@ -663,8 +720,10 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
 			- TORSO_GOLPE * _golpe + TORSO_AIRE * aire_sub
 			+ TORSO_ATERRIZAJE * intent.aterrizaje)
-		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
-		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
+		var yaw := deg_to_rad(TORSO_YAW + TORSO_YAW_SPRINT * _w_sprint) \
+			* sin(TAU * _phi) * _w_marcha
+		var roll := deg_to_rad(TORSO_ROLL + TORSO_ROLL_SPRINT * _w_sprint) \
+			* sin(TAU * _phi) * _w_marcha
 		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
 			* Basis(Vector3(0.0, 0.0, 1.0), roll) * Basis(Vector3.RIGHT, resp)
 		_rotar_en_global(_id_pecho, r_pecho)
@@ -683,9 +742,13 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var hombro: Vector3 = animated_skel.get_bone_global_pose(int(dat["raiz"])).origin
 		var sway := sin(TAU * _phi + (0.0 if lado == "L" else PI)) * BRAZO_SWAY * _w_marcha
 		var abd := BRAZO_ABD + sway + AIRE_BRAZO_ABD * _w_aire
-		var flex := BRAZO_FLEX \
-			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _w_marcha
-		var codo := BRAZO_CODO
+		# CORRER: el brazo contrario a la pierna va de ~-27 a +40 grados y el
+		# antebrazo recogido (~70 de codo). El signo ya es el correcto para
+		# el andar (mano izquierda atras cuando el pie izquierdo va delante).
+		var balanceo := BRAZO_SWING + BRAZO_SWING_SPRINT * _w_sprint
+		var flex := BRAZO_FLEX + BRAZO_FLEX_SPRINT * _w_sprint \
+			+ (-cos_fase if lado == "L" else cos_fase) * balanceo * _w_marcha
+		var codo := BRAZO_CODO + CODO_SPRINT * _w_sprint * _w_marcha
 		if _w_aire > 0.001:
 			# Brazos al aire: mas abiertos, algo adelante y (al SUBIR) hacia
 			# arriba; el codo se dobla un poco.
@@ -872,15 +935,16 @@ func _orientar_pies(giro: Basis) -> void:
 		if _w_marcha > 0.001:
 			var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
 			var pitch_m := 0.0
-			var duty_v := _duty_v()
+			var duty_v := _duty_actual
 			if p >= duty_v:
 				# s = 0 al despegar, 1 al apoyar. Curve CONTINUA en los dos
 				# extremos: 0 -> PIE_PITCH_VUELO (s=0.5) -> PIE_PITCH_ANTES.
+				var tope_v := PIE_PITCH_VUELO * (1.0 + PIE_PITCH_SPRINT * _w_sprint)
 				var s := (p - duty_v) / (1.0 - duty_v)
 				if s < 0.5:
-					pitch_m = lerpf(0.0, PIE_PITCH_VUELO, s / 0.5)
+					pitch_m = lerpf(0.0, tope_v, s / 0.5)
 				else:
-					pitch_m = lerpf(PIE_PITCH_VUELO, PIE_PITCH_ANTES, (s - 0.5) / 0.5)
+					pitch_m = lerpf(tope_v, PIE_PITCH_ANTES, (s - 0.5) / 0.5)
 			pitch += pitch_m * _w_marcha
 		var g_rest := animated_skel.get_bone_global_rest(pie).basis
 		var deseada := giro * Basis(Vector3.RIGHT, deg_to_rad(pitch)) * g_rest

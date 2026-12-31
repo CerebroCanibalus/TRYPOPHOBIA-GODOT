@@ -63,20 +63,23 @@ var is_sprinting := false
 ## Autoridad de movimiento: un `CharacterBody3D` HERMANO del ragdoll (no
 ## cambia la jerarquia). El ragdoll (visual) lo sigue; el suelo, las
 ## paredes y las escaleras los resuelve `move_and_slide`.
-## SALTO (2026-12-30, re-medido): la trayectoria se integra por TELEPORT con
-## `_salto_v`. OJO: el cuerpo fisico TAMBIEN sufre la gravedad del motor
-## (~9.8 m/s2) durante el vuelo, y anularle `LINEAR_VELOCITY` cada tick NO lo
-## quita (medido). Por eso la gravedad TOTAL del salto es
-## `GRAVEDAD_SALTO + GRAVEDAD_MUNDO` y `GRAVEDAD_SALTO` solo compensa la
-## parte que hace falta (1.4). Antes con G=12 habia gravedad DOBLE (apex
-## 0.57 m) y ademas `is_on_floor` seguia en true (la capsula `Logic` no
-## salta) -> cortaba el salto en el apex. El aterrizaje se detecta por la
-## ALTURA de la pelvis contra el objetivo. Apex ~1.0 m, ~0.85 s de vuelo.
+## SALTO (2026-12-30, re-medido 2 veces): trayectoria ABSOLUTA por teleport:
+##   pelvis(t) = `_salto_y` + JUMP_SPEED*t - 0.5*JUMP_G*t^2
+## `_salto_y` es el `objetivo_y` del tick de despegue. Antes se integraba con
+## `d.y = v*delta` y la fisica le restaba su gravedad: el apex dependia del
+## estado al despegar (caminando la pelvis va 8-20 cm baja y con v_y ~-2 ->
+## saltaba 0.35-0.55 m en vez de ~1). Con la trayectoria absoluta el teleport
+## fija la pelvis cada tick y da igual la fisica. El aterrizaje se detecta
+## por la ALTURA de la pelvis contra el objetivo (no por `is_on_floor`: la
+## capsula `Logic` no salta). Apex ~1.1 m, ~0.9 s de vuelo.
 const JUMP_SPEED := 5.0
-## Gravedad del salto (m/s2) que se SUMA a la del motor (ver arriba).
+## Gravedad del SALTO (m/s2) = la del salto + la del mundo que el motor aplica
+## igualmente (la trayectoria absoluta ya la compensa).
 const GRAVEDAD_SALTO := 1.4
 ## Gravedad del mundo (m/s2) que el motor aplica igualmente (documental).
 const GRAVEDAD_MUNDO := 9.8
+## Gravedad EFECTIVA de la parabola del salto (m/s2).
+const JUMP_G := GRAVEDAD_SALTO + GRAVEDAD_MUNDO
 ## Cuanto baja la pelvis al AMPLIAR el aterrizaje (m) y su tiempo caracteristico
 ## de recuperacion (s). Se suma a la bajada del objetivo y a `caida_pelvis`.
 const ATERRIZAJE_BAJADA := 0.16
@@ -102,8 +105,14 @@ const AGACHAR_VELOCIDAD := 0.55
 ## necesita ir a ~0.69 m (con 0.075 la pelvis quedaba a 0.75 y el alcance
 ## horizontal era 0.33 < 0.377; medido 2026-12-30). La pose lo compensa
 ## subiendo los pies con `intent.caida_pelvis`. :v
-const BAJADA_MARCHA := 0.075
-const BAJADA_SPRINT := 0.09
+## 2026-12-30 (velocidades nuevas): andar 1.8 m/s -> paso 0.72 y media
+## zancada 0.37 m -> 0.10 de bajada (ratio de pierna 0.99); correr 4.0 ->
+## paso 1.20 y media zancada 0.44 m -> 0.14 de bajada (ratio 0.99). Con
+## 0.14/0.20 la pelvis bajaba 0.16-0.30 m y la rodilla iba doblada como en
+## cuclillas (visto en foto); sin la bajada el `ResolverIK` recorta el
+## objetivo del pie a mitad de zancada. :v
+const BAJADA_MARCHA := 0.10
+const BAJADA_SPRINT := 0.14
 ## Rapidez del suavizado de la bajada de marcha (1/s).
 const BAJADA_MARCHA_TAU := 8.0
 ## Decaimiento de la fuerza del golpe recibido (1/s).
@@ -221,7 +230,12 @@ var _bajada_marcha := 0.0
 ## (medido: pelvis a 0.22 m caminando con PASO_FACTOR 0.80).
 var _offset_listo := false
 ## Tope de desplazamiento del pie por tick (m). 0.05 a 60 Hz son 3 m/s.
+## Ese valor era justo el limite con el andar viejo (1.1 m/s: el pie en vuelo
+## recupera a v/(1-duty) = 2.75 m/s). Con 1.8/4.0 m/s el pie tiene que avanzar
+## 3.5 / 6.3 m/s (0.058 / 0.105 m por tick): el tope se ESCALA con la velocidad
+## (`PIE_VUELO_FACTOR` x v x dt) y este queda como minimo. :v
 const PIE_VUELO_MAX := 0.05
+const PIE_VUELO_FACTOR := 3.0
 ## === MICRO-RED MORFOLOGICA (P4) ========================================
 ## 6 multiplicadores (clampados 0.6..1.5; 1.0 = los defaults del Shiba) que
 ## predice `MicroRedMorfologica` desde el descriptor del cuerpo. Los 4
@@ -232,16 +246,19 @@ const PIE_VUELO_MAX := 0.05
 const ESCALA_MIN := 0.6
 const ESCALA_MAX := 1.5
 var escalas_morfo := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
-## Velocidad del salto (m/s) integrada por el TELEPORT: en este rig el motor
-## de fisica no conserva velocidades lineales entre ticks, asi que el salto
-## se mueve con la misma autoridad que el resto del personaje.
+## Velocidad vertical del salto (m/s). Distinto de 0 = EN EL AIRE (lo leen
+## `en_aire`, `en_salto`, el agua y la pose).
 var _salto_v := 0.0
-## Tiempo en el aire desde el despegue (s): la gravedad del MOTOR se acumula
-## con el tiempo (`GRAVEDAD_MUNDO * _salto_t`), ver `_salto_vz`.
+## Tiempo en el aire desde el despegue (s): parametriza la parabola.
 var _salto_t := 0.0
-## Velocidad vertical REAL del salto (m/s): `_salto_v - GRAVEDAD_MUNDO*_salto_t`.
+## Velocidad vertical REAL del salto (m/s) = `JUMP_SPEED - JUMP_G * t`.
 ## Es la que usan la pose (subir/caer) y el ATERRIZAJE.
 var _salto_vz := 0.0
+## Altura de la pelvis (mundo) de la que cuelga la parabola: el `objetivo_y`
+## del tick de despegue. Fija = el salto no depende del estado de la fisica. :v
+var _salto_y := 0.0
+## El salto se acaba de disparar: hay que capturar `_salto_y` en `_seguir_logic`.
+var _salto_nuevo := false
 var oxigeno: Oxygen = null
 var _cabeza_fisica: Node3D = null
 var _salto_evento := false
@@ -664,7 +681,17 @@ func _physics_process(delta: float) -> void:
 			_salto_v = JUMP_SPEED
 			_salto_t = 0.0
 			_salto_vz = JUMP_SPEED
+			_salto_nuevo = true
 			_aterrizaje = 0.0
+			# VERTICAL a cero al despegar: caminando, el teleport de la pelvis
+			# deja a la fisica una `v_y` muy negativa acumulada (-2 m/s). El
+			# vertical del salto lo lleva la parabola del teleport
+			# (`_salto_y + altura`), asi que esa velocidad sobra y solo resta. :v
+			for b in skeleton.bones:
+				var v := RagdollMotor.body_linear_velocity(b)
+				PhysicsServer3D.body_set_state(b.get_rid(),
+					PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY,
+					Vector3(v.x, 0.0, v.z))
 			current_stamina = maxf(current_stamina - stats.jump_stamina_cost, 0.0)
 			if jump_timer:
 				jump_timer.start()
@@ -906,11 +933,24 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 		# vuelo (la capsula `Logic` no salta) -> cortaba el salto en el apex.
 		# El ATERRIZAJE se detecta por la ALTURA de la pelvis contra el
 		# objetivo, no por `is_on_floor`.
+		# OJO (medido 2026-12-30, 2a vez): con `d.y = _salto_v*delta` la altura
+		# dependia del estado que la fisica tuviera al despegar. Caminando la
+		# pelvis va 8-20 cm por DEBAJO de su objetivo y con v_y ~-2: al saltar
+		# desde ahi el salto subia 0.35-0.55 m (y dependia de la FASE de la
+		# zancada: 1.44 tras andar 2 s, 1.11 tras 3 s) en vez de ~1 m.
+		# Ahora la trayectoria es ABSOLUTA: pelvis = `_salto_y` + parabola, y
+		# el teleport la impone en cada tick (la gravedad del motor no puede
+		# moverla). `_salto_y` se toma del `objetivo_y` del tick de despegue.
+		if _salto_nuevo:
+			_salto_nuevo = false
+			_salto_y = objetivo_y
 		_salto_t += delta
-		_salto_v -= GRAVEDAD_SALTO * delta
-		_salto_vz = _salto_v - GRAVEDAD_MUNDO * _salto_t
-		d.y = _salto_v * delta
-		if _salto_vz < 0.0 and p.y + d.y <= objetivo_y:
+		_salto_vz = JUMP_SPEED - JUMP_G * _salto_t
+		# OJO: `_salto_v` NO se toca aqui: es el "estoy en el aire" (`!= 0`).
+		# Copiarle `_salto_vz` lo dejaba a 0 EXACTAMENTE en el apice y ese
+		# tick `en_aire` daba false -> rama de suelo y la pelvis caia. :v
+		var altura := JUMP_SPEED * _salto_t - 0.5 * JUMP_G * _salto_t * _salto_t
+		if _salto_vz < 0.0 and altura <= 0.0:
 			# ATERRIZA: se clava en el suelo y se deja una amortiguacion.
 			d.y = objetivo_y - p.y
 			_aterrizaje = clampf(-_salto_vz / JUMP_SPEED, 0.3, 1.0)
@@ -918,6 +958,8 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 			_salto_t = 0.0
 			_salto_vz = 0.0
 			en_aire = false
+		else:
+			d.y = (_salto_y + altura) - p.y
 	elif delta_y > ALTURA_ESCALON_MIN:
 		# Peldano arriba: sube hasta el tope por tick.
 		d.y = minf(delta_y, MAX_PASO * _em(3))
@@ -941,8 +983,16 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 		# servo de orientacion lo arrastraba y acumulaba desfase con el
 		# cuerpo, asi que los pies se veian trabados. Re-anclar es
 		# determinista: su posicion la fija el ancla, no el servo.
+		# OJO (medido 2026-12-30): `pose_source.stance_of()` es la del tick
+		# ANTERIOR (la pose se actualiza despues de este movimiento). En el
+		# tick en que arranca el SALTO el pie todavia figura en apoyo: se
+		# quedaba clavado en el suelo mientras la pelvis subia y el solver
+		# le metia -1.8 m/s de velocidad vertical a la pelvis en UN tick ->
+		# el salto subia 0.35 m en vez de ~1 m, y DEPENDIA DE LA FASE de la
+		# zancada (tras andar 2 s subia 1.44, tras 3 s 1.11). En el aire no
+		# hay apoyo que re-anclar: `en_aire` lo corta desde el primer tick. :v
 		if rig_config != null and rig_config.is_foot(b.bone_name) \
-				and pose_source != null and pose_source.stance_of(id):
+				and pose_source != null and pose_source.stance_of(id) and not en_aire:
 			var xf_pie := RagdollMotor.body_transform(b)
 			if not _ancla_pie.has(id):
 				_ancla_pie[id] = xf_pie.origin
@@ -954,10 +1004,15 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 		_ancla_pie.erase(id)
 		var xf := RagdollMotor.body_transform(b)
 		# PIE EN VUELO: se lleva a su objetivo del CLIP, pero TRASLADADO al
-		# cuerpo actual. Sin esto el pie solo acompaÃ±a al cuerpo y nunca
+		# cuerpo actual. Sin esto el pie solo acompaña al cuerpo y nunca
 		# recupera hacia DELANTE, asi que el ciclo no se cierra y el pie se
 		# queda atras arrastrandose (medido: la zancada no avanzaba nunca).
-		if rig_config != null and rig_config.is_foot(b.bone_name):
+		# EN EL AIRE (salto) NO: ahi el pie va con `d` como todo el cuerpo y
+		# la POSE lo recoge con el servo. Teleportar el pie a un objetivo que
+		# aun es el de la zancada (la marcha se apaga en ~0,18 s) estiraba la
+		# pierna 0.39 m de lado y el solver tiraba de la pelvis -1.8 m/s en un
+		# tick: el salto despues de andar subia 0.35 m en vez de ~1 m. :v
+		if rig_config != null and rig_config.is_foot(b.bone_name) and not en_aire:
 			var obj := _objetivo_de_pie_en_cuerpo(id)
 			if obj != Vector3.INF:
 				# TOPE por tick SOLO en el plano XZ: sin el, un objetivo
@@ -970,7 +1025,9 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 				# presupuesto y el pie solo subia 2 cm (medido 2026-12-29:
 				# objetivo y=0.249, pie y=0.165). :v
 				var dif := obj - xf.origin
-				var plano := Vector3(dif.x, 0.0, dif.z).limit_length(PIE_VUELO_MAX)
+				var tope_pie := maxf(PIE_VUELO_MAX,
+					_velocidad_horizontal() * delta * PIE_VUELO_FACTOR)
+				var plano := Vector3(dif.x, 0.0, dif.z).limit_length(tope_pie)
 				xf.origin += Vector3(plano.x, dif.y, plano.z)
 				PhysicsServer3D.body_set_state(b.get_rid(),
 					PhysicsServer3D.BODY_STATE_TRANSFORM, xf)

@@ -6,6 +6,28 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
 
 ---
 
+## 2026-12-30 - Velocidad: caminar 1.8, correr 4.0 con piernas y brazeo
+
+**Que:**
+- **Stats del Shiba:** `walk_speed` 1.1 -> **1.8 m/s**, `sprint_speed` 1.9 -> **4.0 m/s**
+  (`stats_shiba.tres`, por MCP).
+- **Marcha por velocidad:** `PASO_FACTOR 0.92`, `DUTY 0.52`; al correr el paso x1.66 y el duty
+  baja a 0.36 (fase de vuelo). `BAJADA_MARCHA 0.10`, `BAJADA_SPRINT 0.14` (la pelvis bajaba
+  demasiado con 0.99/0.14 -> rodillas en cuclillas). Medido: 1.80 m/s / 2.67 pasos/s andando,
+  4.00 m/s / 3.00 pasos/s corriendo.
+- **Correr:** arco de pie 0.20 m, barrido `s^1.6` (talon atras y barrido), puntera 39 grados en
+  el vuelo, brazos +-37 grados con codo ~70, tronco 10 grados con 2.5/1.2 de contragiro, tope del
+  pie en vuelo escalado con la velocidad.
+- **SALTO — bug de fondo arreglado:** el apex dependia del estado al despegar (0.35-0.55 m tras
+  andar). Ahora la trayectoria es ABSOLUTA (`_salto_y + v t - g t^2/2`, `JUMP_G = 11.2`):
+  1.03-1.12 m siempre.
+
+**Evidencia:** sonda_sprint (1.80 / 4.00 m/s, up_min 0.94) · sonda_espera_salto (1.03-1.12 m con
+K = 3..36) · sonda_feel (salto 1.05, agachado 0.44, agarre 3.45 m) · pose_test 0 · PG_TEST OK
+(salto 0.95 PASS, up_col 0.944) · escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+
+---
+
 ## 2026-12-30 - Feel: salto real, agachado profundo, agarre con fuerza y texturas nearest
 
 **Que:**

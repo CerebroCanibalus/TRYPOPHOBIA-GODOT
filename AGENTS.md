@@ -2055,3 +2055,19 @@ brazo corregida: era `hombro_L→brazo1_L→mano_L`, ahora `brazo1_L→brazo2_L�
 - **Herramientas:** `pose_test` exige agachado 0.30..0.55 y salto ≥ 0.65; el playground `_salto_ok > 0.60`; `shiba_shot` con `SHOT_AGACHAR=1`, `SHOT_SALTO=1` (+ `SHOT_SALTO_ANTES`), encuadre que sigue a la pelvis.
 - **Batería:** pose_test 0 · PG_TEST OK (up_col 0.945 peor 0.922, err max 58.4 foot.L) · AGUA_TEST 17/17 · micro_red 0 · escaleras 3/3 · ik_test 0.
 - Doc: `docs/ragdoll/animacion_procedural.md` §19 + `docs/ragdoll/README.md` §2/§8/§10.
+
+
+## 🏃 VELOCIDAD Y CARRERA (2026-12-30)
+
+Pedido del General: *"la velocidad de caminata normal debe ser más rápida, es lentísima, y luego el correr debe ser más rápido y con mejor movimiento de piernas, incluyendo mover los brazos, actualmente se ve patético"*.
+
+- **Stats (`src/player/stats_shiba.tres`, por MCP):** `walk_speed` 1.1 -> **1.8**, `sprint_speed` 1.9 -> **4.0** m/s. (Stamina 50 / 12 por s = sprint de ~4.2 s; NO se tocó.)
+- **Marcha (`pose_source_procedural.gd`):** `PASO_FACTOR` 0.80 -> **0.92** (paso 0.72), `DUTY` 0.6 -> **0.52**; al correr `paso_actual = _paso * lerp(1, SPRINT_PASO 1.66, _w_sprint)` (1.20 m) y `duty = DUTY*(1 - SPRINT_DUTY 0.30 * _w_sprint)` = **0.36** (fase de vuelo). `_duty_actual` nuevo (se usa en apoyo, `_media_ultima`, piernas y `_orientar_pies`).
+- **`BAJADA_MARCHA` 0.075 -> 0.10, `BAJADA_SPRINT` 0.09 -> 0.14.** La pierna (0.786) está TIESA en reposo: el alcance sale de bajar la pelvis. **Con 0.99/0.14 y 1.72/0.16 la pelvis bajaba 0.16-0.30 m -> rodilla en cuclillas (visto en foto)** -> reducido. `ratio^2 = ((0.782-caida)/0.786)^2 + (duty*factor)^2`.
+- **Medido (sonda_sprint):** andar **1.80 m/s**, 2.67 pasos/s, duty 0.52, pelvis 0.67-0.69, up_min 0.94, err_max 30; correr **4.00 m/s**, 3.00 pasos/s, duty 0.36, pelvis 0.59, up_min 0.94, err_max 90 (foot.R, pico de 1 tick).
+- **Correr — piernas:** `ALTURA_SPRINT 1.0` (arco de pie 0.10 -> 0.20 m); curva de barrido `s_desp = lerp(s, s^1.6, _w_sprint)` (el talón sube detrás y luego barre); `PIE_PITCH_SPRINT 0.5` (puntera 26 -> 39 grados en el vuelo); `PIE_VUELO_MAX` pasa a `max(0.05, v*dt*3)` (`PIE_VUELO_FACTOR`): con 0.05 el pie en vuelo no llegaba (hace falta v/(1-duty) = 3.5 / 6.3 m/s).
+- **Correr — brazos/tronco:** `BRAZO_SWING_SPRINT 24` (±37 grados), `CODO_SPRINT 55` (~70 de codo), `BRAZO_FLEX_SPRINT 8`, `TORSO_SPRINT` 5 -> **10** grados, `TORSO_YAW_SPRINT 2.5`, `TORSO_ROLL_SPRINT 1.2`.
+- **GOTA — el SALTO dependía del estado al despegar:** con `d.y = _salto_v*delta`, tras andar la pelvis va 8-20 cm por debajo de su objetivo (y `v_y` ~ -2) -> el apex salía **0.35-0.55 m** y cambiaba con la FASE de la zancada (1.44 tras 2 s, 1.11 tras 3 s). **FIX: trayectoria ABSOLUTA** `pelvis = _salto_y + v t - 0.5*JUMP_G*t^2` (`JUMP_G = GRAVEDAD_SALTO 1.4 + GRAVEDAD_MUNDO 9.8`), `_salto_y` = `objetivo_y` del tick de despegue, `d.y = y_obj - p.y` (el teleport manda). Aterriza con `altura <= 0` y `_salto_vz < 0`. Medido: **1.03-1.12 m** para esperas K = 3..36 ticks. `sonda_feel`: 1.05 m desde reposo. PG_TEST 0.92-0.95 PASS.
+- **OJO:** `_salto_v` es el flag de "en el aire" (`!= 0`): NO copiarle `_salto_vz` (valdría 0 exacto en el ápice -> `en_aire` false -> rama de suelo). Al despegar se anula la `v_y` de los 15 huesos; `en_aire` corta el re-anclaje del pie en apoyo y el teleport del pie en vuelo (la fase del tick anterior dejaba el pie clavado); y la marcha se apaga con `TAU_MARCHA_SALTO 0.03` (antes seguía "andando" 0.18 s en el aire).
+- **Batería:** pose_test 0 · PG_TEST OK (salto 0.95 PASS, up_col 0.944 peor 0.924, omega max 10.4, err max 37.8 foot.R) · escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+- Doc: `docs/ragdoll/animacion_procedural.md` §20 + `docs/ragdoll/README.md` §2. Sondas: `.heren/tmp/sonda_sprint.gd`, `sonda_espera_salto.gd`, `sonda_fotos_marcha.gd`.

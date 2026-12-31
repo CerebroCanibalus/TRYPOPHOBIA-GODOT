@@ -344,8 +344,11 @@ func _maquetar_fases() -> void:
 				Input.action_release("jump")
 			_salto_max = maxf(_salto_max, _pos(_body).y)
 			if Engine.get_physics_frames() % 6 == 0:
-				print("[salto] t=%.2f pel_y=%.3f v_y=%.2f" % [_fase_t,
-					_pos(_body).y, RagdollMotor.body_linear_velocity(_body).y])
+				var chs := character as RagdollCharacter
+				print("[salto] t=%.2f pel_y=%.3f v_y=%.2f sv=%.2f floor=%s" % [_fase_t,
+					_pos(_body).y, RagdollMotor.body_linear_velocity(_body).y,
+					float(chs.get("_salto_v")) if chs != null else 0.0,
+					str(chs.is_on_floor) if chs != null else "?"])
 			if _fase_t > 1.8:
 				_salto_ok = (_salto_max - _pel_y_reposo) > 0.60
 				print("[pg] salto: reposo=%.3f max=%.3f subida=%.3f -> %s" % [

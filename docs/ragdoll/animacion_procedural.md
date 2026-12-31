@@ -1073,3 +1073,87 @@ pequeñas y aventarlas"* y *"el texture filtering ponlo en nearest porque es pix
 `_salto_ok` ahora > 0.60; `shiba_shot` gana `SHOT_AGACHAR=1`, `SHOT_SALTO=1` (+ `SHOT_SALTO_ANTES`,
 default 0.35 = cerca del apex) y el encuadre sigue a la pelvis (fov 56) porque con encuadre fijo el
 salto sale de plano.
+
+### 20. VELOCIDAD: ANDAR 1.8 / CORRER 4.0 + BRACEO (2026-12-30)
+
+Pedido del General: *"la velocidad de caminata normal debe ser más rápida, es lentísima, y luego el
+correr debe ser más rápido y con mejor movimiento de piernas, incluyendo mover los brazos, actualmente
+se ve patético"*.
+
+**Velocidades (`stats_shiba.tres`, via MCP):** `walk_speed` 1.1 -> **1.8 m/s**, `sprint_speed`
+1.9 -> **4.0 m/s** (ratio x2.1). OJO: la stamina del Shiba es 50 con coste 12/s -> el sprint dura
+**~4.2 s** (no se toco la stamina; es decision de balance aparte).
+
+**La geometria manda (medido):** la pierna mide 0.786 y en reposo esta TIESA (`rest_len` 0.782,
+rodilla 0 grados). El alcance util sale de BAJAR LA PELVIS (`BAJADA_MARCHA`/`BAJADA_SPRINT`); el
+`ResolverIK` recorta el pie si el objetivo queda fuera (`alcance_pierna` = ratio).
+`ratio^2 = ((0.782 - caida)/0.786)^2 + (DUTY*PASO_FACTOR)^2`  (media zancada = duty * paso).
+
+**Marcha por velocidad (`PoseSourceProcedural`):**
+
+| | andar | correr |
+|---|---|---|
+| `PASO_FACTOR` | **0.92** (paso 0.72 m) | x `SPRINT_PASO` **1.66** (paso 1.20 m) |
+| `DUTY` | **0.52** (doble apoyo chico) | `DUTY*(1-SPRINT_DUTY 0.30)` = **0.36** (fase de vuelo) |
+| `BAJADA_*` (`RagdollCharacter`) | 0.075 -> **0.10** | 0.09 -> **0.14** |
+| cadencia (medida) | **2.67 pasos/s** | **3.00 pasos/s** |
+| velocidad real (sonda) | **1.80 m/s** | **4.00 m/s** |
+| pelvis (medida) | 0.67-0.69 | 0.59 |
+| ratio de pierna | 0.99 | 0.99 |
+
+- **Bajar `duty` es lo que deja alargar la zancada** sin forzar la rodilla: con duty 0.36 el pie
+  recorre +-0.44 m y el cuerpo avanza en el VUELO (sin vuelo, 4 m/s pedia duty*paso > alcance).
+- **OJO con pasarse de bajada:** con 0.99 / 0.14 (y sprint 1.72/0.16) la pelvis bajaba 0.16-0.30 m
+  y la rodilla iba doblada como en cuclillas (se vio en las fotos de perfil). Se bajo a 0.92/0.10
+  y 1.66/0.14. La pelvis fisica queda ~0.03 (andar) / ~0.08 (correr) por debajo del objetivo: es
+  el error de seguimiento del servo de las piernas (subir el P de altura `d.y` de 0.35 a 0.9 solo
+  la subio 0.02 -> no es el P; se dejo 0.35).
+- **El modelo de reposo ya es jorobado** (hueso `spine` a 18 grados de la vertical, `up_col` 0.95):
+  parte de la "chepa" de las fotos es anatomia, no la marcha.
+
+**Correr — piernas:**
+- `ALTURA_SPRINT` **1.0**: el arco de vuelo pasa de 0.10 a **0.20 m** (zancada larga con arco bajo
+  se ve como patinaje).
+- Curva de barrido del pie en el vuelo: `s_desp = lerp(s, s^1.6, _w_sprint)` — el pie se queda
+  ATRAS el primer tramo (el talon sube detras) y luego barre adelante de golpe; la lineal del
+  andar con zancada 1.2 m parece un pedaleo.
+- `_orientar_pies`: puntera abajo en el vuelo x1.5 (`PIE_PITCH_SPRINT` 0.5 -> 39 grados).
+- `PIE_VUELO_MAX` deja de ser fijo: `max(0.05, v*dt*3)` (`PIE_VUELO_FACTOR`). Con 0.05 (=3 m/s) el
+  pie en vuelo no llegaba: andando necesita v/(1-duty) = 3.5 m/s y corriendo 6.3 m/s.
+
+**Correr — brazos y tronco (`PoseSourceProcedural`):**
+- `BRAZO_SWING_SPRINT` **24** (total 37): el hombro va de ~-27 a +40 grados, alternado con la
+  pierna contraria (el signo ya era correcto; solo se sumo amplitud).
+- `CODO_SPRINT` **55** (se suma a `BRAZO_CODO` 15 -> ~70 de codo) y `BRAZO_FLEX_SPRINT` 8.
+- `TORSO_SPRINT` 5 -> **10 grados**; `TORSO_YAW_SPRINT` 2.5 y `TORSO_ROLL_SPRINT` 1.2 de contragiro
+  del pecho (de andar se queda en 1.0/0.6 por estabilidad).
+- Peso `_w_sprint` suavizado con `TAU_MARCHA` (0.18 s): el braceo y el paso entran progresivos.
+
+**SALTO — la trayectoria paso a ser ABSOLUTA (bug medido):**
+- Al subir la velocidad se destapo que el salto **dependia del estado al despegar**: caminando la
+  pelvis va 8-20 cm por debajo de su objetivo y con `v_y` ~ -2 m/s (el teleport la baja cada tick y
+  la fisica conserva la velocidad); con `d.y = _salto_v*delta` el apex salia **0.35-0.55 m** y
+  cambiaba con la FASE de la zancada (1.44 tras andar 2 s, 1.11 tras 3 s; 0.99 desde reposo).
+- Ahora: `pelvis(t) = _salto_y + JUMP_SPEED*t - 0.5*JUMP_G*t^2` (`JUMP_G = 1.4 + 9.8`), con
+  `_salto_y` = `objetivo_y` del tick de despegue; `d.y = y_obj - p.y` cada tick (el teleport manda,
+  la gravedad del motor no puede moverla). Aterrizaje con `altura <= 0` y `_salto_vz < 0`.
+- Extras de la caza: (a) al despegar se anula la `v_y` de los 15 huesos; (b) `en_aire` corta el
+  re-anclaje de pie en apoyo (la fase del tick anterior quedaba clavada) y el teleport del pie en
+  vuelo; (c) al saltar la marcha se apaga con `TAU_MARCHA_SALTO` 0.03 (seguia "andando" 0.18 s).
+- **`_salto_v` NO se copia a `_salto_vz`:** es el flag de "en el aire" (`!= 0`); con `vz` valdria 0
+  EXACTAMENTE en el apice y ese tick `en_aire` daria false.
+- Medido con `sonda_espera_salto` (salto tras andar 1 s esperando K ticks): **1.03-1.12 m** para
+  K = 3, 6, 12, 18, 24, 36 (antes 0.59-1.20 y con K=3 solo 0.59). `sonda_feel` desde reposo:
+  **1.05 m** (max 1.87). PG_TEST: **0.92-0.95 m PASS**.
+
+**Bateria (medida):** `pose_test` 0 fallos (cadencia 2.40 pasos/s en 2.5 s, paso 0.724) · `PG_TEST`
+OK (salto 0.95 PASS, up_col 0.944 peor 0.924, omega max 10.4, err max 37.8 foot.R) ·
+`escaleras` 3/3 · `ik_test` 0 · `micro_red` 0 · `AGUA_TEST` 17/17.
+`err_max` del sprint (sonda): 90 grados de `foot.R` en picos de un tick (el resto 0-30).
+
+**Ficheros:** `src/player/stats_shiba.tres` (1.8 / 4.0) · `src/ragdoll/character/ragdoll_character.gd`
+(bajadas, `JUMP_G`, `_salto_y`, trayectoria absoluta, `PIE_VUELO_FACTOR`, guardas de `en_aire`) ·
+`src/ragdoll/pose/pose_source_procedural.gd` (`PASO_FACTOR`, `DUTY`, `SPRINT_*`, `ALTURA_SPRINT`,
+`BRAZO_SWING_SPRINT`, `CODO_SPRINT`, `TORSO_*_SPRINT`, `PIE_PITCH_SPRINT`, `_duty_actual`,
+`TAU_MARCHA_SALTO`, `s^1.6`) · `tools/ragdoll_playground/ragdoll_playground.gd` (el print del salto
+trae `sv` y `floor`).
