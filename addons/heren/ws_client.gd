@@ -15,7 +15,7 @@ const HerenConstants := preload("constants.gd")
 
 const DEFAULT_URL := "ws://127.0.0.1:%d" % HerenConstants.WS_PORT_DEFAULT
 const RECONNECT_DELAY := 2.0
-const MAX_RECONNECT_DELAY := 30.0
+const MAX_RECONNECT_DELAY := 5.0
 const PING_INTERVAL := 10.0
 const POLL_INTERVAL := 0.1  # 10 Hz — suficiente para MCP, 6× menos carga que _process
 
@@ -36,6 +36,11 @@ var _last_known_port: int = 0  # último puerto leído del discovery file
 
 func _ready() -> void:
 	_project_path = ProjectSettings.globalize_path("res://")
+	# Capturas ancladas viajan como JPEG base64 dentro de una respuesta WS:
+	# el buffer por defecto (64 KiB) hacia fallar en silencio capturas
+	# grandes (ERR_OUT_OF_MEMORY en wslay -> tool timeout). (o(###o))
+	socket.inbound_buffer_size = 4 * 1024 * 1024
+	socket.outbound_buffer_size = 4 * 1024 * 1024
 
 	_reconnect_timer = Timer.new()
 	_reconnect_timer.one_shot = true
@@ -54,10 +59,10 @@ func _ready() -> void:
 	add_child(_poll_timer)
 	_poll_timer.start()
 
-	# Discovery: verificar `.heren/server_port.json` cada 5s para reconectar
+	# Discovery: verificar `.heren/server_port.json` cada 1s para reconectar
 	# al server correcto cuando OpenCode reinicia (fix 2026-09-03).
 	_discovery_timer = Timer.new()
-	_discovery_timer.wait_time = 5.0
+	_discovery_timer.wait_time = 1.0
 	_discovery_timer.timeout.connect(_check_discovery)
 	add_child(_discovery_timer)
 	_discovery_timer.start()
@@ -166,6 +171,12 @@ func _check_discovery() -> void:
 		# Forzar reconexión inmediata al nuevo puerto.
 		if socket.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 			socket.close()
+		_current_reconnect_delay = RECONNECT_DELAY
+		_attempt_connection()
+	elif new_port > 0 and socket.get_ready_state() == WebSocketPeer.STATE_CLOSED and _current_reconnect_delay >= MAX_RECONNECT_DELAY:
+		# Server reiniciado en el MISMO puerto (9099+N libre): el fichero no
+		# cambio, pero hay que reintentar ya en vez de seguir esperando el
+		# backoff (verificado E2E 2026-12-10: puertos estables entre restarts).
 		_current_reconnect_delay = RECONNECT_DELAY
 		_attempt_connection()
 
