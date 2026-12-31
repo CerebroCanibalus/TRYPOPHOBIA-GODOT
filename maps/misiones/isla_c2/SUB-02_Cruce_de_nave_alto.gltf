@@ -1,0 +1,284 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"extensionsUsed": [
+		"KHR_materials_emissive_strength",
+		"KHR_materials_specular"
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "SUB-02_Cruce_de_nave_alto-col",
+			"extras": {
+				"huella_generada": "b701d9774581c7d5a1a9e5938f538340",
+				"generado_por": "construir_sub02.py",
+				"colision": "trimalla",
+				"radio_sala": 16.7,
+				"ancho_util": 28.4,
+				"bocas": 1,
+				"rumbos": [
+					1.5707963267948966
+				],
+				"facetas_abiertas": 4,
+				"luminarias_vivas": 1,
+				"luz_w": 45.0,
+				"parpadeo_s": 1.7
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "SUB-02_Cruce_de_nave_alto",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
+					},
+					"indices": 4,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 5,
+						"NORMAL": 6,
+						"TEXCOORD_0": 7,
+						"COLOR_0": 8
+					},
+					"indices": 9,
+					"material": 1
+				}
+			]
+		}
+	],
+	"materials": [
+		{
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
+				}
+			},
+			"name": "SUB_base",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8500000238418579
+			}
+		},
+		{
+			"doubleSided": true,
+			"emissiveFactor": [
+				1,
+				0.9779249005174815,
+				0.155629138855004
+			],
+			"extensions": {
+				"KHR_materials_emissive_strength": {
+					"emissiveStrength": 1.9932000830650338
+				},
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
+				}
+			},
+			"name": "SUB_sodio",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 1
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8500000238418579
+			}
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 7748,
+			"type": "VEC3",
+			"min": [
+				-16.700000762939453,
+				0.0,
+				-16.700000762939453
+			],
+			"max": [
+				16.700000762939453,
+				6.0,
+				16.700000762939453
+			]
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 7748,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 7748,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 7748,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 30018,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 4,
+			"type": "VEC3",
+			"min": [
+				-0.6499999761581421,
+				5.739999771118164,
+				9.4399995803833
+			],
+			"max": [
+				0.6499999761581421,
+				5.739999771118164,
+				9.760000228881836
+			]
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 4,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 4,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5121,
+			"count": 4,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5123,
+			"count": 6,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 92976,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 92976,
+			"byteLength": 92976,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 185952,
+			"byteLength": 61984,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 247936,
+			"byteLength": 30992,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 278928,
+			"byteLength": 60036,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 338964,
+			"byteLength": 48,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 339012,
+			"byteLength": 48,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 339060,
+			"byteLength": 32,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 339092,
+			"byteLength": 16,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 339108,
+			"byteLength": 12,
+			"target": 34963
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 339120,
+			"uri": "SUB-02_Cruce_de_nave_alto.bin"
+		}
+	],
+	"textures": [
+		{
+			"sampler": 0,
+			"source": 0
+		},
+		{
+			"sampler": 0,
+			"source": 0
+		}
+	],
+	"images": [
+		{
+			"mimeType": "image/png",
+			"name": "SUB-01_atlas",
+			"uri": "SUB-01_atlas.png"
+		}
+	],
+	"samplers": [
+		{
+			"magFilter": 9728,
+			"minFilter": 9984
+		}
+	]
+}

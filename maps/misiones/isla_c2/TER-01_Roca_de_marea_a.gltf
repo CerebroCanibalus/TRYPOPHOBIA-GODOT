@@ -1,244 +1,272 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"extras":{
-				"blendermcp_server_running":1
+			"extras": {
+				"blendermcp_server_running": 1
 			},
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"706e309d06d89ef08745813537a76b58",
-				"generado_por":"construir_ter01.py"
+			"extras": {
+				"huella_generada": "706e309d06d89ef08745813537a76b58",
+				"generado_por": "construir_ter01.py"
 			},
-			"mesh":0,
-			"name":"TER-01_Roca_de_marea_a-convcol"
+			"mesh": 0,
+			"name": "TER-01_Roca_de_marea_a-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.23999999463558197
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.23999999463558197
 				}
 			},
-			"name":"TER-01_piedra",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "TER-01_piedra",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.949999988079071
+				"metallicFactor": 0,
+				"roughnessFactor": 0.949999988079071
 			}
 		},
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.23999999463558197
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.23999999463558197
 				}
 			},
-			"name":"TER-01_sal",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
+			"name": "TER-01_sal",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 1
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8199999928474426
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8199999928474426
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"TER-01_Roca_de_marea_a",
-			"primitives":[
+			"name": "TER-01_Roca_de_marea_a",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				},
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5,
-						"TEXCOORD_0":6
+					"attributes": {
+						"POSITION": 5,
+						"NORMAL": 6,
+						"TEXCOORD_0": 7,
+						"COLOR_0": 8
 					},
-					"indices":7,
-					"material":1
+					"indices": 9,
+					"material": 1
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		},
 		{
-			"sampler":0,
-			"source":1
+			"sampler": 0,
+			"source": 1
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"ter01_piedra",
-			"uri":"ter01_piedra.png"
+			"mimeType": "image/png",
+			"name": "ter01_piedra",
+			"uri": "ter01_piedra.png"
 		},
 		{
-			"mimeType":"image/png",
-			"name":"ter01_sal",
-			"uri":"ter01_sal.png"
+			"mimeType": "image/png",
+			"name": "ter01_sal",
+			"uri": "ter01_sal.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":579,
-			"max":[
-				0.9195038080215454,
-				1.850000023841858,
-				0.9447935223579407
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 348,
+			"type": "VEC3",
+			"min": [
+				-1.0232254266738892,
+				0.0,
+				-0.9482184648513794
 			],
-			"min":[
-				-0.8773967623710632,
-				0,
-				-1
+			"max": [
+				0.825655460357666,
+				1.8823448419570923,
+				0.9941791892051697
+			]
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 348,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 348,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 348,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 591,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 135,
+			"type": "VEC3",
+			"min": [
+				-0.4455339014530182,
+				0.5565916299819946,
+				-0.8047595024108887
 			],
-			"type":"VEC3"
+			"max": [
+				0.7458049654960632,
+				1.7010449171066284,
+				0.7706723213195801
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":579,
-			"type":"VEC3"
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 135,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":579,
-			"type":"VEC2"
+			"bufferView": 7,
+			"componentType": 5126,
+			"count": 135,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":852,
-			"type":"SCALAR"
+			"bufferView": 8,
+			"componentType": 5121,
+			"count": 135,
+			"type": "VEC4",
+			"normalized": true
 		},
 		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":72,
-			"max":[
-				0.7249925136566162,
-				1.6236000061035156,
-				0.7496077418327332
-			],
-			"min":[
-				-0.6468663215637207,
-				0.6119999885559082,
-				-0.7498289942741394
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":72,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":6,
-			"componentType":5126,
-			"count":72,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":7,
-			"componentType":5123,
-			"count":108,
-			"type":"SCALAR"
+			"bufferView": 9,
+			"componentType": 5123,
+			"count": 228,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":6948,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 4176,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":6948,
-			"byteOffset":6948,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 4176,
+			"byteLength": 4176,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4632,
-			"byteOffset":13896,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 8352,
+			"byteLength": 2784,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1704,
-			"byteOffset":18528,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 11136,
+			"byteLength": 1392,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":864,
-			"byteOffset":20232,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 12528,
+			"byteLength": 1182,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":864,
-			"byteOffset":21096,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 13712,
+			"byteLength": 1620,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":576,
-			"byteOffset":21960,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 15332,
+			"byteLength": 1620,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":216,
-			"byteOffset":22536,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 16952,
+			"byteLength": 1080,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 18032,
+			"byteLength": 540,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 18572,
+			"byteLength": 456,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":22752,
-			"uri":"TER-01_Roca_de_marea_a.bin"
+			"byteLength": 19028,
+			"uri": "TER-01_Roca_de_marea_a.bin"
 		}
 	]
 }

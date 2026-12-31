@@ -6,6 +6,110 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
 
 ---
 
+## 2026-12-30 - Lean mas fuerte (26 grados) + agarre por muelle (sin teleport ni PinJoint)
+
+**Que:**
+- **Lean por pitch**: `TORSO_LEAN_MIRAR` 12 -> **26 grados**, `LEAN_PITCH_REFERENCIA` 30 -> 25
+  (satura antes). Medido: pecho +26.6/-25.4 grados, cabeza fisica +-13 cm (antes +-6).
+- **Agarre por MUELLE**: fuera `_acercar_caja` (teletransportaba la caja a la mano al pulsar) y
+  fuera el `PinJoint3D` al `forearm.L` (8 kg colgando de un hueso de 0.8 kg -> no se levantaba).
+  Ahora al agarrar se guarda el punto de la caja mas cercano a la palma y cada tick un muelle
+  amortiguado (`F = m*(K e - C v_rel)`, gravedad compensada, aplicada en el punto agarrado) la
+  lleva a la mano; la orientacion por PD. `F = m*a` -> levanta igual 2 que 20 kg.
+- Medido: salto al pulsar 1.03 m -> 0.07 m; a 0.75 s la caja sube a 1.28; mirar arriba +25
+  sube **+0.817 m** (antes +0.010); caminar la arrastra 1.88 m (antes 0.48).
+
+**Evidencia:** pose_test 0 (fase G) · PG_TEST OK · escaleras 3/3 · ik_test 0 · micro_red 0 ·
+AGUA_TEST 17/17 · sonda_agarre_vivo.
+
+---
+
+## 2026-12-30 - Hombros: pose `idle` del autor + lean del torso por pitch
+
+**Que:**
+- **Pose de brazos en reposo = la `idle` del autor** (`shiba.bbmodel`, euler ZYX base+kf):
+  `BRAZO_ABD 35.6`, `FLEX 0`, `CODO 0`, `CIERRE 22.1` → brazo 31° de la vertical en el plano
+  lateral y mano `dz=0` (antes 24/5/15/15: brazo 21° y antebrazo 20° adelante).
+- **Lean por pitch en la pose**: `TORSO_LEAN_MIRAR 12°` sumado a la inclinacion del pecho
+  (`- pitch_norm`): mirar abajo inclina adelante, mirar arriba atras (±12.6° medido). Se borra
+  el `_aplicar_lean` viejo del servo (2° en pelvis/cabeza, invisible).
+- **Clavicula descartada como palanca** (medido: elevar 12 y 40° no cambia la silueta; la
+  hombrera pesa al brazo y `shoulder.L` no tiene cuerpo). La palanca del hombro es `BRAZO_ABD`.
+- `pose_test`: umbrales de la fase A a la pose del autor + fase G (lean por pitch).
+
+**Evidencia:** pose_test 0 · PG_TEST OK (up_col 0.944, salto 0.95 PASS) · escaleras 3/3 ·
+ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+
+---
+
+## 2026-12-30 - Velocidad: caminar 1.8, correr 4.0 con piernas y brazeo
+
+**Que:**
+- **Stats del Shiba:** `walk_speed` 1.1 -> **1.8 m/s**, `sprint_speed` 1.9 -> **4.0 m/s**
+  (`stats_shiba.tres`, por MCP).
+- **Marcha por velocidad:** `PASO_FACTOR 0.92`, `DUTY 0.52`; al correr el paso x1.66 y el duty
+  baja a 0.36 (fase de vuelo). `BAJADA_MARCHA 0.10`, `BAJADA_SPRINT 0.14` (la pelvis bajaba
+  demasiado con 0.99/0.14 -> rodillas en cuclillas). Medido: 1.80 m/s / 2.67 pasos/s andando,
+  4.00 m/s / 3.00 pasos/s corriendo.
+- **Correr:** arco de pie 0.20 m, barrido `s^1.6` (talon atras y barrido), puntera 39 grados en
+  el vuelo, brazos +-37 grados con codo ~70, tronco 10 grados con 2.5/1.2 de contragiro, tope del
+  pie en vuelo escalado con la velocidad.
+- **SALTO — bug de fondo arreglado:** el apex dependia del estado al despegar (0.35-0.55 m tras
+  andar). Ahora la trayectoria es ABSOLUTA (`_salto_y + v t - g t^2/2`, `JUMP_G = 11.2`):
+  1.03-1.12 m siempre.
+
+**Evidencia:** sonda_sprint (1.80 / 4.00 m/s, up_min 0.94) · sonda_espera_salto (1.03-1.12 m con
+K = 3..36) · sonda_feel (salto 1.05, agachado 0.44, agarre 3.45 m) · pose_test 0 · PG_TEST OK
+(salto 0.95 PASS, up_col 0.944) · escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+
+---
+
+## 2026-12-30 - Feel: salto real, agachado profundo, agarre con fuerza y texturas nearest
+
+**Que:**
+- **Salto real (apex ~1.0 m, ~0.85 s):** la gravedad del motor de fisica NO se apaga en el
+  ragdoll (medido), asi que `GRAVEDAD_SALTO (1.4) + GRAVEDAD_MUNDO (9.8)` dan ~11.2 m/s2 real;
+  el aterrizaje se detecta por altura de pelvis (no por `is_on_floor`) y deja una amortiguacion
+  (`_aterrizaje`). Disparo por edge; pose de aire (recoge piernas al subir, las estira al caer).
+- **Agachado profundo (pelvis baja 0.44 m):** `ALTURA_AGACHADO 0.38`, `AGACHAR_VELOCIDAD 0.55`,
+  la capsula ya no baja; `is_on_floor` cae al raycast de la capsula cuando las espinillas no ven
+  (fallaban ~15 % en cuclillas profundas).
+- **Agarre con fuerza:** el rayo del puntero nunca veia las cajas (mascara 1 vs capa 4) ->
+  `mask_objetivos = 1|4`, `interact_range 1.3`; radio de mano 0.24 y alcance 1.45; la caja se
+  ACERCA a la pinza al agarrar (`_acercar_caja`) y al soltar sale a 7.5 m/s.
+- **Texturas nearest (pixel art):** `filter_nearest` en el shader de recorte del personaje y
+  `project.godot [rendering]` (`use_nearest_mipmap_filter=true`, `anisotropic_filtering_level=0`).
+
+**Evidencia:** sonda de feel (salto 0.994 m, agachado 0.440 m, agarre caja 0.8 m + lanzar 3.4 m);
+pose_test 0, PG_TEST OK (salto 0.751 PASS, up_col 0.945), AGUA_TEST 17/17, micro_red 0,
+escaleras 3/3, ik_test 0.
+
+---
+
+## 2026-12-30 - Modelo nuevo del Shiba (shiba_V3 con skin) + manos (palma +X/-X)
+
+**Que:**
+- El `shiba_V3.glb` (estatico, sin skin) se convierte al modelo jugable **con skin**:
+  `tools/ragdoll/bbmodel_a_glb.py` reconstruye la malla desde `shiba_symmetric.bbmodel`
+  (6754 tris, 20262 verts, pesos) con el esqueleto de `shiba_V3.glb` renombrado a la
+  nomenclatura canonica y la textura `shiba_V3_shiba.png`; `ik_en_modelos.py` anade los 9 IK.
+  Se **sobrescribe `assets/players/shiba/shiba_V2.glb`** (mismo path/uid: ninguna escena cambia).
+- **Bug del skin resuelto:** la inversa rigida de la conversion usaba columnas donde iban
+  filas (`-R^T * t`) -> `G_rest * IBM != I` en 62/77 joints -> el modelo salia "explotado"
+  al posar. Fix + verificacion (peor error 5.6e-7). `neutral_bone` conserva su rotacion.
+- **Manos:** la palma es **+X local en L / -X local en R** (medido: en T-pose la palma mira
+  abajo). `palma_mundo`, `_orientar_manos` y el eje de cierre por geometria actualizados;
+  puños simetricos en `shiba_shot` (`SHOT_VISTA=manos|fp`, `SHOT_AGARRE=1`).
+- `shiba_player.tscn`: quitado el override obsoleto `capa_001` (re-guardado por MCP; sin
+  warnings de carga).
+- **Capa fuera:** `MALLAS_EXCLUIDAS = {"Cube.011"}` en `bbmodel_a_glb.py` (la vieja `capa.001`);
+  se re-hara como `SoftBody3D` (6510 tris / 19530 verts).
+
+**Evidencia:** pose_test 0, micro_red OK, escaleras 3/3, ik_test 0, PG_TEST OK (up_col 0.945
+peor 0.921, err max 51.0 foot.L, salto 0.35), AGUA_TEST 17/17.
+
+---
+
 ## 2026-11-03 - Ragdoll: los huesos fisicos pasan a la ESCENA (regla dura)
 
 **Que:** el `RagdollSkeleton` ya **no crea ni un solo `PhysicalBone3D`**. Los 21

@@ -15,7 +15,10 @@ uniform float clip_radius : hint_range(0.0, 2.0) = 0.0;
 uniform float clip_forward_scale : hint_range(0.1, 4.0) = 2.0;
 
 uniform vec4 albedo_color : source_color = vec4(1.0);
-uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable;
+// PIXEL ART (2026-12-30): NEAREST. Con `filter_linear_mipmap` (lo que tenia)
+// la textura del personaje se veia BORROSA en el juego: este material de
+// recorte sustituye al del GLB SIEMPRE (es el que se ve). :v
+uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_enable;
 uniform bool use_albedo_texture = false;
 uniform bool use_vertex_color = false;
 uniform float roughness : hint_range(0.0, 1.0) = 0.5;

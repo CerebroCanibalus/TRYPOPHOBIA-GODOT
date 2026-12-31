@@ -9,7 +9,6 @@ extends SceneTree
 ##     --body=spine --head=head \
 ##     --hands=hand.L,hand.R --feet=foot.L,foot.R \
 ##     --extra=spine.003,spine.005 \
-##     --clips=res://src/player/shiba_anim.tres \
 ##     --rig=res://src/ragdoll/rig/shiba_rig_config.tres \
 ##     --scene=res://src/player/shiba_player.tscn
 ## }}}
@@ -21,7 +20,6 @@ extends SceneTree
 ##   --hands=   lista de manos (o antebrazos) separados por coma
 ##   --feet=    lista de pies separados por coma
 ##   --extra=   huesos extra con cuerpo (columna, cuello...) separados por coma
-##   --clips=   biblioteca de animacion de donde tomar los nombres de los clips
 ##   --rig=     donde guardar el .tres del rig
 ##   --scene=   (opcional) donde guardar la escena del personaje
 ##   --name=    nombre del nodo raiz de la escena (por defecto "Character")
@@ -56,7 +54,6 @@ func _init() -> void:
 	opts.hands = _lista(args, "hands")
 	opts.feet = _lista(args, "feet")
 	opts.extra = _lista(args, "extra")
-	opts.clips_path = _valor(args, "clips")
 	opts.mass_total = float(_valor(args, "mass")) if _valor(args, "mass") != "" else 50.0
 	var look := _lista(args, "look")
 	if look.size() > 0:
@@ -86,7 +83,6 @@ func _init() -> void:
 			print("        + %s" % b)
 	for w in res.warnings:
 		printerr("[forge] aviso: " + w)
-	print("[forge] clips encontrados: %s" % ", ".join(res.clips_found))
 	print("[forge] masa total: %.1f kg" % _masa_total(res.rig))
 
 	# --- Informe de validacion -----------------------------------------
@@ -109,7 +105,6 @@ func _init() -> void:
 		var sopt := RagdollSceneBuilder.Options.new()
 		sopt.model_path = opts.model_path
 		sopt.rig = res.rig
-		sopt.clips_path = opts.clips_path
 		sopt.output_path = ruta_scene
 		sopt.root_name = _valor(args, "name")
 		if sopt.root_name == "":

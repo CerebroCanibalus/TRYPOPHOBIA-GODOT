@@ -1,150 +1,164 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"5bb79c4db428268a0b2b9a73ed6b0598",
-				"generado_por":"construir_mob02.py",
-				"masa_kg":35.0
+			"extras": {
+				"huella_generada": "5bb79c4db428268a0b2b9a73ed6b0598",
+				"generado_por": "construir_mob02.py",
+				"masa_kg": 35.0
 			},
-			"mesh":0,
-			"name":"MOB-02_Cajon_de_suministros-convcol"
+			"mesh": 0,
+			"name": "MOB-02_Cajon_de_suministros-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.2800000011920929
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.2800000011920929
 				}
 			},
-			"name":"MOB-02_Cajon_de_suministros",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "MOB-02_Cajon_de_suministros",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"MOB-02_Cajon_de_suministros",
-			"primitives":[
+			"name": "MOB-02_Cajon_de_suministros",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MOB-02_atlas",
-			"uri":"MOB-02_atlas.png"
+			"mimeType": "image/png",
+			"name": "MOB-02_atlas",
+			"uri": "MOB-02_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":212,
-			"max":[
-				0.3619999885559082,
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1511,
+			"type": "VEC3",
+			"min": [
+				-0.3961978554725647,
+				0.0,
+				-0.26100000739097595
+			],
+			"max": [
+				0.3961978554725647,
 				0.5,
-				0.2619999945163727
-			],
-			"min":[
-				-0.3619999885559082,
-				0,
-				-0.2619999945163727
-			],
-			"type":"VEC3"
+				0.2639999985694885
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":212,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1511,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":212,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1511,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":312,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1511,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 2190,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2544,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 18132,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2544,
-			"byteOffset":2544,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 18132,
+			"byteLength": 18132,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1696,
-			"byteOffset":5088,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 36264,
+			"byteLength": 12088,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":624,
-			"byteOffset":6784,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 48352,
+			"byteLength": 6044,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 54396,
+			"byteLength": 4380,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":7408,
-			"uri":"MOB-02_Cajon_de_suministros.bin"
+			"byteLength": 58776,
+			"uri": "MOB-02_Cajon_de_suministros.bin"
 		}
 	]
 }

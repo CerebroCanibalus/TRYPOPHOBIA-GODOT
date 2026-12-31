@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"FLO-12_Enredadera_de_cordel"
+			"extras": {
+				"generado_por": "FLO-12_Enredadera_de_cordel"
 			},
-			"mesh":0,
-			"name":"FLO-12_Enredadera_de_cordel"
+			"mesh": 0,
+			"name": "FLO-12_Enredadera_de_cordel"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"FLO-12_Enredadera_de_cordel",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-12_Enredadera_de_cordel",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-12_Enredadera_de_cordel",
-			"primitives":[
+			"name": "FLO-12_Enredadera_de_cordel",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO_cisterna_atlas",
-			"uri":"FLO_cisterna_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO_cisterna_atlas",
+			"uri": "FLO_cisterna_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":878,
-			"max":[
-				0.5457781553268433,
-				3.0178964138031006,
-				0.2269180864095688
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1282,
+			"type": "VEC3",
+			"min": [
+				-0.47062039375305176,
+				-0.08151522278785706,
+				-0.2538584768772125
 			],
-			"min":[
-				-0.5300405621528625,
-				-0.04904120787978172,
-				-0.19384334981441498
-			],
-			"type":"VEC3"
+			"max": [
+				0.5538533926010132,
+				3.0154035091400146,
+				0.3221770226955414
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":878,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1282,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":878,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1282,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1254,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1282,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1887,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":10536,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 15384,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":10536,
-			"byteOffset":10536,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 15384,
+			"byteLength": 15384,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":7024,
-			"byteOffset":21072,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 30768,
+			"byteLength": 10256,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2508,
-			"byteOffset":28096,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 41024,
+			"byteLength": 5128,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 46152,
+			"byteLength": 3774,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":30604,
-			"uri":"FLO-12_Enredadera_de_cordel.bin"
+			"byteLength": 49926,
+			"uri": "FLO-12_Enredadera_de_cordel.bin"
 		}
 	]
 }

@@ -1,163 +1,177 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"4e2c397a042ea21f47c6c50a81a5a539",
-				"generado_por":"construir_sub01.py",
-				"colision":"trimalla",
-				"modulo_m":7.0,
-				"ancho_util":10.0,
-				"ancho_caja":10.2,
-				"plano_mamparo":5.0,
-				"costado_sala":0,
-				"hueco_sala":[
+			"extras": {
+				"huella_generada": "4e2c397a042ea21f47c6c50a81a5a539",
+				"generado_por": "construir_sub01.py",
+				"colision": "trimalla",
+				"modulo_m": 7.0,
+				"ancho_util": 10.0,
+				"ancho_caja": 10.2,
+				"plano_mamparo": 5.0,
+				"costado_sala": 0,
+				"hueco_sala": [
 					4.2,
 					4.0
 				],
-				"vuelo_amarre":0.2,
-				"separacion_base":5.4,
-				"luminarias":2,
-				"luminarias_vivas":0
+				"vuelo_amarre": 0.2,
+				"separacion_base": 5.4,
+				"luminarias": 2,
+				"luminarias_vivas": 0
 			},
-			"mesh":0,
-			"name":"SUB-01_Tramo_de_nave-col"
+			"mesh": 0,
+			"name": "SUB-01_Tramo_de_nave-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.5
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
 				}
 			},
-			"name":"SUB_base",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "SUB_base",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8500000238418579
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"SUB-01_Tramo_de_nave",
-			"primitives":[
+			"name": "SUB-01_Tramo_de_nave",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"SUB-01_atlas",
-			"uri":"SUB-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "SUB-01_atlas",
+			"uri": "SUB-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":612,
-			"max":[
-				3.5,
-				6,
-				5.099999904632568
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1744,
+			"type": "VEC3",
+			"min": [
 				-3.5,
-				0,
+				0.0,
 				-5.099999904632568
 			],
-			"type":"VEC3"
+			"max": [
+				3.5,
+				6.0,
+				5.099999904632568
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":612,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1744,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":612,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1744,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":972,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1744,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 6060,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":7344,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 20928,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":7344,
-			"byteOffset":7344,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 20928,
+			"byteLength": 20928,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4896,
-			"byteOffset":14688,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 41856,
+			"byteLength": 13952,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1944,
-			"byteOffset":19584,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 55808,
+			"byteLength": 6976,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 62784,
+			"byteLength": 12120,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":21528,
-			"uri":"SUB-01_Tramo_de_nave.bin"
+			"byteLength": 74904,
+			"uri": "SUB-01_Tramo_de_nave.bin"
 		}
 	]
 }

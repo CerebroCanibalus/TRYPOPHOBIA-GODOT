@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"PAN-02_Juncal_ralo"
+			"extras": {
+				"generado_por": "PAN-02_Juncal_ralo"
 			},
-			"mesh":0,
-			"name":"PAN-02_Juncal_ralo"
+			"mesh": 0,
+			"name": "PAN-02_Juncal_ralo"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"PAN-02_Juncal_ralo_0",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "PAN-02_Juncal_ralo_0",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"PAN-02_Juncal_ralo",
-			"primitives":[
+			"name": "PAN-02_Juncal_ralo",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MAD-01_atlas",
-			"uri":"MAD-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "MAD-01_atlas",
+			"uri": "MAD-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":128,
-			"max":[
-				0.35849717259407043,
-				1.2539023160934448,
-				0.8094242811203003
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 240,
+			"type": "VEC3",
+			"min": [
+				-0.7826115489006042,
+				-0.001833454822190106,
+				-0.5936429500579834
 			],
-			"min":[
-				-0.5391035079956055,
-				0,
-				-0.46552684903144836
-			],
-			"type":"VEC3"
+			"max": [
+				0.719207227230072,
+				0.9852810502052307,
+				0.45852378010749817
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":128,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 240,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":128,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 240,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":192,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 240,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 480,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":1536,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 2880,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1536,
-			"byteOffset":1536,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 2880,
+			"byteLength": 2880,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1024,
-			"byteOffset":3072,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 5760,
+			"byteLength": 1920,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":384,
-			"byteOffset":4096,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 7680,
+			"byteLength": 960,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 8640,
+			"byteLength": 960,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":4480,
-			"uri":"PAN-02_Juncal_ralo.bin"
+			"byteLength": 9600,
+			"uri": "PAN-02_Juncal_ralo.bin"
 		}
 	]
 }

@@ -190,9 +190,21 @@ Post-proceso de horror (viñeta, estática, scan lines, glitch) en `src/shaders/
 `WASD`/flechas: moverse · `Espacio`: saltar · `Ctrl`: agacharse · `Shift`: sprint · `E`: interactuar/lanzar · `Ratón`: mirar · `Escape`: menú/soltar ratón
 
 ## Documentación Clave (en `docs/`)
+- **NUEVO (2026-12-29) — [`docs/README.md`](docs/README.md)**: índice técnico.
+  - `docs/arquitectura.md` — mapa de sistemas, flujo del jugador, convenciones y comandos de prueba.
+  - `docs/ragdoll/README.md` — índice del ragdoll (estado actual + reglas duras).
+  - `docs/ragdoll/ik_en_modelos.md` — 🟡 **ESTÁNDAR OBLIGATORIO de IK en los modelos**: `IK_Foot/IK_Knee/IK_Hand/IK_Elbow` (.L/.R), no deformantes; glTF no exporta constraints → solver propio (`ResolverIK`).
+  - `docs/ragdoll/animacion_procedural.md` — 🟡 **plan para eliminar los clips del jugador**: pose por código desde `PoseIntent` (capas, IK, fases P0→P5).
+  - `docs/ragdoll/micro_red_bolsillo.md` — 🟡 micro-red `8→16→6` (parámetros procedurales según morfología) + reflejos opcionales; CPU, $0, sin ONNX.
+- (los enlaces antiguos de esta lista a `docs/` no existían; el material real está en `meta/docs/` y `src/`)
 - `Menu_System_Guide.md` — Arquitectura del menú, sistema de traducción, cómo agregar menús
 - `Interactive_Background_System.md` — Efecto de paralaje/sacudida con MouseTracker
 - `README_MOVEMENT_SYSTEM.md` — Sistema de stamina y recursos CharacterStat
+- **`meta/docs/Isla_C2_Criticos.md`** — CRÍTICOS de la Isla (medido 2026-12-29): 12.596
+  `MeshInstance3D` sin instanciar (MultiMesh/join), el `mar.tscn` nuevo a dos alturas (2.56 /
+  1.226) y solapado sobre el terreno (el mapa está hecho para mar a −0.35), `PantanoAgua` a 4.19
+  vs `PAN-03` a 1.56–1.96, rama `mar` muerta en `acabado_isla.gd`, e `isla.blend` desincronizado
+  del `isla.gltf` (el gltf es la única fuente de verdad). Medido con `..\TallerBlender\scripts\espacial.py`.
 
 ---
 
@@ -1840,3 +1852,306 @@ se puede agarrar** (antes el cuerpo invisible le robaba el click a la bolita).
 nodos dentro de `_initialize()` **se cuelga**; todo el trabajo va en el primer
 `_process` y los `quit()` desde ahi.
 
+
+---
+
+## 🎞️ SISTEMA DE ANIMACIÓN PROCEDURAL — `PoseSource` (2026-12-29)
+
+**Docs:** [`docs/ragdoll/animacion_procedural.md`](docs/ragdoll/animacion_procedural.md) (§10 = medidas) ·
+[`docs/ragdoll/ik_en_modelos.md`](docs/ragdoll/ik_en_modelos.md) (§9 = implementación).
+Fases hechas: **P0.5 + P0 + P1 v0**. El Shiba funciona en modo `procedural` (idle, marcha, salto,
+agarre por servo, escaleras). **No** hay que tocar la malla ni la textura del modelo (solo huesos).
+
+### Piezas
+
+| Archivo | Clase | Papel |
+|---|---|---|
+| `src/ragdoll/pose/pose_intent.gd` | `PoseIntent` | estado del tick (reutilizado; `limpiar()` + campos) |
+| `src/ragdoll/pose/pose_source.gd` | `PoseSource` | contrato: `setup` · `update(delta,intent)` · `pose_of` · `is_ready` · `stance_of` · `observar_altura` |
+| `src/ragdoll/pose/pose_source_clips.gd` | `PoseSourceClips` | envuelve `AnimationDriver` (modo `clips`, por defecto) |
+| `src/ragdoll/pose/pose_source_procedural.gd` | `PoseSourceProcedural` | P1: reposo + marcha por distancia + IK piernas/brazos |
+| `src/ragdoll/runtime/resolver_ik.gd` | `ResolverIK` | IK analítico 2 huesos + polo, recorte `0.999*(L1+L2)` |
+| `tools/ragdoll/ik_en_modelos.py` | — | añade `IK_Root` + 8 huesos IK al `.glb` (parche quirúrgico, sin Blender) |
+| `tests/ragdoll/ik_test.gd` | — | test headless IK por modelo: `-s res://tests/ragdoll/ik_test.gd` |
+
+Interruptor: `@export modo_pose` del `RagdollCharacter` (`clips` por defecto) y entorno
+**`POSE_MODE=procedural|clips`** (pisa la escena; es como se hicieron las pruebas A/B).
+
+### Huesos IK en los modelos (hecho)
+
+`shiba_V2.glb` (68→**77** huesos) y `coneja.glb` (53→**62**) traen `IK_Root` (hueso raíz nuevo, sin
+cuerpo) → `IK_Foot.L/R`, `IK_Knee.L/R`, `IK_Hand.L/R`, `IK_Elbow.L/R`. El script **solo añade** nodos
+al JSON, joints al `skin` y matrices IBM al final del chunk binario: el prefijo binario viejo es
+**idéntico byte a byte** y `meshes/images/materials/textures` no cambian (verificado antes/después).
+`RagdollRig` gana `ik_bones` (mapeo canónico→real: `foot_l`…`elbow_r`), `ik_leg_left/right`;
+`RigForge` detecta y `RigReport` FALLA si falta uno o si un IK está en la tabla física. Los `.tres`
+de Shiba y Coneja ya lo llevan (coneja además `model_path`/`skeleton_path_in_model` y la cadena de
+brazo corregida: era `hombro_L→brazo1_L→mano_L`, ahora `brazo1_L→brazo2_L→mano_L`).
+
+### Medido (CLI 4.7.1, headless) — clips vs procedural
+
+| Prueba | clips | procedural |
+|---|---|---|
+| playground `PG_TEST=1` dXZ (3 s) | 3,35 m | **3,36 m** |
+| up_col final (peor) | 0,917 (0,867) | **0,921 (0,823)** |
+| pie en suelo | 75 % | **63 %** |
+| patinaje pie↔cuerpo | −0,48 m/s | **+0,02 m/s** |
+| `dp/dt` sigma/media | 0,24 | **0,14** |
+| salto / agarre / veredicto | PASS / +0,184 m / OK | **PASS / +0,179 m / OK** |
+| `escaleras_test` | 3/3 | **3/3** |
+| `ik_test` | — | **0 fallos** (Shiba y Coneja) |
+| `AGUA_TEST=1` | **17/17** | (P2: nado procedural aún no) |
+
+### GOTAS nuevas (medidas)
+
+- **Reimport tras tocar un `.glb`**: `Godot --headless --path <proj> --import`. Si una importación
+  falló antes, Godot deja `valid=false` + quita `path=`/`dest_files=` en el `.import` y **no vuelve a
+  reimportar nunca** (`_test_for_reimport` linea `valid=false`). Fix: `git checkout -- <x>.import` y
+  re-importar. Si el proyecto tiene un editor abierto, la copia de la DLL de Box3D falla (ruido).
+- **`heren.run_script` con `project_path`** auto-lanza un editor **Godot 4.8** que (a) se queda como
+  GUI abierto y bloquea la DLL (matarlo al terminar), (b) **al guardar un `.tscn` materializa nodos
+  del GLB** (Skeleton3D + `bones/N/skin_scale`) → NO guardar escenas del Shiba con él (se revirtió);
+  sí sirve para `.tres` (conserva el `uid` del header; un `-s` de 4.7 lo PIERDE).
+  **Editor 4.7.1 para guardar escenas sin ruido:** lanzar en segundo plano
+  `Godot_v4.7.1-stable_win64_console.exe --headless --editor --path <proj>` (el plugin se conecta a
+  heren por ws; `heren.health` lo lista) → `heren.run_script` con `project_path` → matar el editor.
+  Así se guardó `modo_pose = "procedural"` en `shiba_player.tscn` (solo añadió esa línea y regeneró
+  los `parent_id_path`/`unique_id` que cambian al reimportar el `.glb` + ruido float ~1 ulp).
+- **`ctx.output(clave, valor)`** son DOS argumentos; con uno el worker aborta en silencio.
+- **`const X: PackedStringArray = PackedStringArray([...])`** no es expresión constante → usar
+  `const X := [...]`.
+- **`PoseSourceClips.stance_of` NO puede muestrear la pose viva**: el AnimationTree corre en idle y
+  `_seguir_logic` lee antes del tick → cambió la conducta vs clips (pie en suelo 67 %→36 %, peor
+  up_col 0,83→0,68 = FALLO). El personaje le pasa la ALTURA DEL OBJETIVO con `observar_altura(id, y)`
+  desde `_calcular_objetivos` (antes del foot lock), como tenía `_alturas_objetivo`. :v
+- **La pose procedural se resetea a reposo cada tick** (`set_bone_pose_position/rotation` de los 77
+  huesos) y luego se colocan los IK; el solver lee `get_bone_global_pose` (sirve en árbol; en
+  `-s` hay que `add_child` la instancia antes de resolver). :v
+- **`shiba_player.tscn` trae `modo_pose = "procedural"`** (guardado por MCP con el editor 4.7.1): el
+  Shiba va en procedural por defecto; `POSE_MODE=clips` (o `modo_pose`) vuelve al clip para A/B.
+
+
+### Diagnostico de brazos + plan de cierre (2026-12-29, sonda; plan en animacion_procedural.md Sec. 11)
+
+- **El servo cumple**: en reposo (5 s) el error del brazo es 3,9 / 6,4 / 6,3 grados (hombro/antebrazo/mano) y la mano fisica esta a 0,062 m del objetivo. El 28,7 grados que imprime el playground a los 1,5 s es el transitorio de asentamiento.
+- **El problema es la POSTURA** que define `PoseSourceProcedural`: `mano = hombro + (0.09L, -0.94L, 0.05L)` = 94 % del alcance -> brazo casi recto (codo 144 grados) y pegado al costado (mano a 5 cm vs 17 cm del clip IDLE; brazo a 19 grados de la vertical vs 28). Ademas `shoulder.L/R` (clavicula) y `hand.L/R` quedan en reposo (T-pose).
+- **`_estirar_brazo_agarrado` mezcla marcos**: pivote Fisico + objetivos del MAESTRO (que se queda en el spawn). Tras caminar 3 m el hombro objetivo sale en (0.09, -1.43, 1.88) = 3,27 m de desfase. Aguanta porque el servo solo usa BASES.
+- **Plan Sec. 11**: A) postura por angulos (ABD 24-28, FLEX_CODO 20-26, clavicula, mano; orden clavicula -> hombro vivo -> IK); B) agarre por IK_Hand con `dir_esq = basis_maestro^-1 * (punto_mundo - hombro_fisico)`; C) resto P2 (aire, agachar, nado, sprint, golpe); D) retirada de clips (inventario: `Anim/` en shiba/coneja/ragdoll_character, `animation_driver.gd`, `pose_source_clips.gd`, `clip_*`/`walk_*` de RagdollRig, forge/builder, telemetria del playground, `shiba_anim.tres`).
+- Sondas usadas (NO commitear): `.heren/tmp/sonda_brazos.gd` y `sonda_brazos2.gd` (`--headless --fixed-fps 60 -s ...`).
+
+
+### Fases A/B/C de la pose procedural + retirada de clips (2026-12-29, §12 del doc)
+
+- **BRAZOS (A)**: `PoseSourceProcedural` ya no pone `mano = hombro + (0.09L,-0.94L,0.05L)` (94 % del alcance = brazo recto pegado). Ahora por ANGULOS: `BRAZO_ABD=24, BRAZO_FLEX=5, BRAZO_CODO=15, BRAZO_CIERRE=15`, clavicula (`CLAVICULA_DEPRESION=3, PROTRACCION=5`) antes de leer el hombro VIVO, pecho con yaw/roll del ciclo (3/2) e inclinacion. Medido: brazo 20.8 grados vs vertical (clip 28.4), codo 159.7 (154.9), dx 0.164 (0.172), error servo 4.9.
+- **GOTA**: `_hueso_pecho()` devolvia el PADRE DIRECTO del hombro = `shoulder.L` (clavicula). Ahora sube hasta un ancestro con `group_of == "column"` (spine.003).
+- **AGARRE (B)**: `PoseIntent.puntero_dir_izq/der` (direccion al puntero en el marco del esqueleto). El personaje la mide en MUNDO desde el hombro FISICO y aplica SOLO la rotacion del maestro (`_dir_puntero`): el maestro NO sigue al cuerpo (tras caminar 3 m el pivote fisico y los objetivos estaban a 3,27 m). `_estirar_brazo_agarrado` solo se llama ya en `PoseSourceClips`. Medido tras caminar: 13.1 grados de desvio.
+- **ESTADOS (C)**: agacharse (`ALTURA_AGACHADO=0.16` → pelvis -0.29 m; con 0.28 eran -0.46 = cuclillas), aire/salto (`_apoyo` excluye `intent.en_salto`: si no, el pie anclado dejaba el salto en +0.03 m), nado (`giro = Basis(RIGHT, 70)` sobre pelvis + brazada/pataleo: sonda en `mar.tscn` → tumbado y flotando, 0 errores), sprint, golpe (`take_damage` → `_golpe_fuerza`, decae 2.5/s).
+- **TEST NUEVO**: `tests/ragdoll/pose_test.gd` (`--headless --fixed-fps 60 -s ...`) → TODO OK (0 fallos).
+- **D PENDIENTE**: `shiba_player.tscn` aun trae `Anim/` + `shiba_anim.tres` INERTES. El MCP-editor NO conecto: `.heren/server_port.json` apuntaba a 9101 (muerto) y los heren-server vivos (9099/9100) no atienden WS. NO se edito el .tscn a mano. Cuando vuelva el MCP: editor 4.7.1 headless + `run_script` que borre `Anim` y ponga `animation_player/tree` a null; despues borrar `shiba_anim.tres`.
+- **GOTA MCP**: `heren.health` `editor_count:0` aunque el editor 4.7.1 headless este vivo = el plugin lee `.heren/server_port.json` (puede estar rancio). Mirar ahi antes de sospechar del editor.
+
+
+### D HECHA (Shiba sin clips) + como conectar el MCP-editor (2026-12-29 noche)
+
+- **`shiba_player.tscn` YA NO TIENE `Anim/`** (ni exports animation_player/tree); `shiba_anim.tres` BORRADO. Hecho por MCP con editor 4.7.1 headless + `heren.run_script` mode edit. Tests tras D: pose_test OK, ik_test 0, PG_TEST OK (up_col 0.958 peor 0.855, salto 0.47, mano izq +0.589), escaleras 3/3.
+- **El editor hizo un cambio extra al guardar**: `Physical.visible=true` y `Animated.visible=false` (antes al reves). Es lo CORRECTO: `PoseMirror.mirror(physical_skel, animated_skel, ...)` escribe la pose FISICA en el esqueleto visible; con Animated visible se veia la pose OBJETIVO pura (sin los errores del servo).
+- **POR QUE EL MCP NO CONECTABA** (NO era el WS: 9099/9100 SI hacen handshake): `.heren/server_port.json` estaba RANCIO (9101 de un heren-server muerto). El discovery lo reescribe `ensure_editor_connected` SOLO en una tool call con `project_path`. Secuencia buena: (1) lanzar `Godot_v4.7.1 --headless --editor --path <proj>` y esperar ~25 s; (2) llamar `heren.health({project_path})` -> escribe discovery con el puerto real, el plugin ve el cambio (`_check_discovery`) y reconecta; la respuesta trae `project.connected: true` y la siguiente `heren.health` da `editor_count: 1`.
+- **Auto-launch**: el server lanza el Godot MAS NUEVO de `D:\Mis Juegos\Godot` (4.8) y SIN redirigir stdout -> contamina el stdio MCP (`opencode.log`: `mcp transport error ... JSON parse error ... "Godot"/"Vulkan"/"HEREN"`). Lanzar el editor a mano.
+- `plugin_stale: true` en health es falso positivo (la version llega con comillas: `"\"6.0.0\""`).
+- Pendiente P3: `coneja_player.tscn` y `ragdoll_character.tscn` siguen en clips (Character.glb no tiene huesos IK) -> se conservan `PoseSourceClips`, `AnimationDriver`, `clip_*`.
+
+
+### RUMBO, MARCHA Y MAESTRO SIN `Animated` (2026-12-29 noche)
+
+- **`body_follows_camera = true` en `shiba_player.tscn`** (estaba en false = "cuerpo mira a donde camina"): sin eso el cuerpo NO gira al mirar atras (medido dot(frente pelvis, cam_fwd) = -1.00) y la cabeza solo llega a 55 grados. Con true dot = +1.00. `pose_test` gano la fase D (giro de camara 180).
+- **Marcha**: `PASO_FACTOR` 0.35 -> 0.60 (paso 0.275 -> 0.472 m) y `ALTURA_PASO_FACTOR` 0.11 -> 0.13: cadencia **3.5 -> 2.0 pasos/s** (sonda_marcha). Con 0.50 sale PEOR (up_col 0.944, pecho 54): se queda 0.60. PG_TEST: up_col 0.967 (peor 0.822), sigma/media 0.11.
+- **BUG del pie (dos)**: (1) el foot lock `_pie_en_suelo` (raycast 0.18 m; el hueso del pie en reposo esta a 0.144) lockeaba el pie SIEMPRE, tambien en el aire -> el objetivo del IK se perdia y el pie no se levantaba. NO se toca el lock (sin el, 138 grados de error en foot.R); `_objetivo_de_pie_en_cuerpo()` lee `pose_source.pose_of()` y la pelvis de la fuente, NO `_objetivos_actuales`. (2) `PIE_VUELO_MAX` se aplica solo al plano XZ y la Y va directa al objetivo.
+- **`Animated` FUERA del Shiba**: `_crear_maestro_de_pose()` (nodo `MaestroPose` + `Skeleton3D` con los huesos del fisico: mismos nombres/parents/rest/ORDEN, 77, sin malla). Nodo `Animated` borrado de `shiba_player.tscn` por MCP (editor 4.7.1 headless). El contrato de `rotation.y` se conserva (padre con el giro de 180; esqueleto local identidad). `ragdoll_character.tscn` y coneja SIGUEN con `Animated` (modo clips).
+- Tests: pose_test TODO OK (A/B/C + C2 cadencia + D rumbo), PG_TEST OK, escaleras 3/3, ik_test 0 fallos, AGUA_TEST 17/17.
+- Sondas: `.heren/tmp/sonda_giro.gd`, `sonda_marcha.gd`, `sonda_pie.gd` (no commitear).
+
+
+### MARCHA DE PASOS GRANDES (2026-12-30)
+
+- **`PASO_FACTOR` 0.60 -> 0.80**: paso **0.629 m** (ciclo 1.258 m), cadencia **1.50 pasos/s**, apertura del pie **±0.377 m** respecto a la cadera (el usuario: "pasos grandes, como cuando se camina de verdad"; con 0.60 aun eran pasitos).
+- Para que la pierna (0.786 m) alcance esa apertura la pelvis baja al caminar:
+  - **`_offset_pelvis` CONGELADO**: se calibra UNA vez (`_alineado` + `is_on_floor`; medido 0.773). Recalibrarlo cada tick era una realimentacion: con la pierna doblada la pelvis cedia -> el offset la seguia -> se hundia (0.22 m; oscilaba 0.61<->0.73).
+  - **`BAJADA_MARCHA` = 0.075** (sprint 0.09; `BAJADA_MARCHA_TAU` 8): `intent.caida_pelvis` = bajada deseada (marcha + agacharse) y `PoseSourceProcedural` SUBE los objetivos de pie lo mismo -> el IK (cadera en rest 0.922) dobla la rodilla. NUNCA medir la caida de la pelvis real: lazo positivo (se hundia a 0.32 m).
+  - `_seguir_logic(delta, dir)` recibe `dir`; la rama de bajada usa `UMBRAL_BAJADA` 0.01 (antes `ALTURA_ESCALON_MIN` 0.12 y la bajada de marcha no reaccionaba).
+- Medido: pelvis caminando ~0.69; error servo pie en apoyo 6.3 grados; desvio 0.042 m; PG_TEST up_col 0.956 (peor 0.814), pie en suelo 54%, sigma/media 0.13, salto PASS; pose_test TODO OK (C2: cadencia 1.2..3.0 y `_paso >= 0.50`), escaleras 3/3, ik_test 0, AGUA_TEST 17/17.
+- PENDIENTE fino: en el aire el pie supera el umbral del foot lock (0.18) y el servo lo gira a su rest -> PG_TEST error max **148.9 grados en foot.R** (transitorio). Falta darle orientacion de vuelo (planta horizontal / puntera abajo) en `PoseSourceProcedural`.
+- Doc: `docs/ragdoll/animacion_procedural.md` §13.4.
+
+
+### PIE: PLANTA EXPLICITA + APOYO CINEMATICO (2026-12-30)
+
+- **`_orientar_pies(giro)` en `PoseSourceProcedural`** (tras `ResolverIK`): el pie (`foot.L/R`, extremo de la cadena) se quedaba en su rotacion de reposo respecto a la espinilla; con la rodilla doblada apuntaba para atras. Ahora tiene orientacion GLOBAL: plana en apoyo, puntera abajo en el vuelo (`PIE_PITCH_VUELO` 26, `PIE_PITCH_ANTES` -6, continua), `PIE_PITCH_AIRE` 14 en salto.
+- **CAUSA del "pie volteado 100 grados" en apoyo:** el servo de un hijo calcula el error RELATIVO al padre; con el lock (objetivo = su propia pose) al pie le llegaba el error del SHIN y le mandaba 35 rad/s. Medido: 40 -> 110 grados en dos ticks.
+- **`RagdollCharacter._anclar_pies_en_apoyo()`** (tras `motor.drive`, SOLO procedural): pie EN CONTACTO = cinematico -> planta de la pose (plana) + `ANGULAR_VELOCITY` = 0. Va por `_pie_en_suelo()` (contacto) y NO por `stance_of()` (fase): en el arranque del vuelo el pie aun toca y ahi el servo lo giraba 58 grados.
+- PG_TEST: error max **52.5 (hand.R)** (antes 148.9 foot.R), up_col 0.969 (peor 0.823), dp/dt 1.10 m/s, sigma/media 0.13, salto PASS. pose_test OK (1.60 pasos/s, paso 0.629), escaleras 3/3, ik_test 0, AGUA_TEST 17/17.
+- Doc: `docs/ragdoll/animacion_procedural.md` 13.5. Sondas: `.heren/tmp/sonda_pie_*.gd` (no commitear).
+
+
+## P3 — RETIRADA DEL SISTEMA DE CLIPS (2026-12-30)
+
+- **Borrados:** `pose_source_clips.gd`, `animation_driver.gd`, `arm_ik.gd` (todos + .uid), `tools/ragdoll/forge_anim.gd`. `ragdoll_character.gd`: fuera `modo_pose`, `animation_player/tree`, `POSE_MODE`, `_estirar_brazo_agarrado`. `pose_source.gd`: fuera `player/tree/observar_altura/ruta_...`. `RagdollRig`: fuera `clip_*`, `walk_stride/cycle` (los .tres re-guardados por MCP). `RigForge` sin clips; `RagdollSceneBuilder` sin `_construir_animacion`; `forge.gd` sin `--clips`; playground sin telemetria de `animation_tree`.
+- **Escenas (MCP editor 4.7.1 headless):** coneja y ragdoll_character sin `AnimationTree`/`AnimationPlayer`/`ArmIK`/`PoleTarget*`; shiba_player sin `modo_pose`; escaleras_test y shiba_shot sin overrides `animation_*` y con `body_follows_camera` heredado (true).
+- **Character.glb**: + huesos IK (`ik_en_modelos.py`, nuevo `CONFIG["Character.glb"]` con cadenas LArm1/LArm2/LArm2.001 y LLeg1/LLeg2/LLeg2.001); `character_rig_config.tres` con `ik_bones` + `ik_leg_*` + `model_path` (MCP).
+- **Medido:** pose_test TODO OK · PG_TEST OK (err max 52.5 hand.R, up_col 0.969) · escaleras 3/3 · ik_test 0 · AGUA_TEST 17/17 (ragdoll_character ya procedural) · coneja procedural de pie (up_col 0.98; sin nodo `Logic` en su escena -> no camina).
+- Doc: `docs/ragdoll/animacion_procedural.md` §14; README actualizado.
+
+
+## P4 (parcial) — SECUNDARIOS (DEDOS) + MICRO-RED M0/M3 (2026-12-30)
+
+- **Dedos (`PoseSourceProcedural._actualizar_secundarios`):** los 38 huesos SIN cuerpo de la mano (`palm*`, `f_index*`, `f_middle*`, `f_ring*`, `f_pinky*`, `thumb*`) se escriben con su rotacion LOCAL = rest * retardo * cierre. Cierre: `DEDO_RELAJADO` 8 grados (mano suelta) -> `DEDO_AGARRE` 55 al agarrar (`intent.agarre_izq/der`), eje Z LOCAL negativo (medido en shiba_V2.glb: el dedo va por su X local, la palma mira a -Y). Retardo (spring-lag): omega del padre desde su cuaternion de MUNDO (el yaw de camara rota el NODO maestro y no aparece en la pose relativa); `SEC_LAG_ESCALA` 0.06, tau 0.09, tope 25 grados.
+- **Medido (pose_test, seccion E):** 38 huesos dedo, relajado 8.0, agarre 55.0 (la otra mano 8.0), retardo max en el giro 4.2 grados. OJO al testear: medir el angulo total de la pose no sirve (retardo perpendicular al cierre daba 1.0); se lee el vector `lag`.
+- **Micro-red morfologica (M0 + M3):** `src/ragdoll/runtime/micro_red_morfologica.gd` (`MicroRedMorfologica`): MLP 8->16->6 tanh, pesos JSON, clamp 0.6..1.5, fallback 1.0 + un aviso. `descriptor(skel, rig)` da 8 floats fisicos (Shiba: altura 1.61, femur 0.386, tibia 0.400, brazo 0.589, torso 0.782, masa 36.6, CoM 1.05, fuerza 1.0). (Las 6 salidas se redefinieron despues: ver seccion siguiente.)
+- Docs: `docs/ragdoll/micro_red_bolsillo.md` 8-9, `docs/ragdoll/animacion_procedural.md` 15, README.
+
+
+## P4 · MICRO-RED MORFOLOGICA FUNCIONAL Y ACTIVA (2026-12-30)
+
+- **Red activa:** `src/ragdoll/rig/micro_red_morfologica.json` (la escribe `tools/ragdoll_autotune/entrenar_micro_red.py`: 8->16->6 tanh, L2 0.01, `sonda` x2 en el MSE, 28 s). **Salida = AJUSTE respecto a la referencia**: `escala = 1.0 + 0.55*(tanh(z(d)) - tanh(z(DESC_REF)))` -> el Shiba (descriptor = `DESC_REF` exacto) recibe **1.0 exacto** con cualquier peso. La carga vive en `RagdollCharacter._crear_componentes` (`cargar` + `descriptor` + `predecir` + `aplicar_escalas_morfo`; ya NO en `PoseSourceProcedural.setup`).
+- **6 salidas = los parametros que NO escalan con el cuerpo** (en metros) + 2 de pose: `[0 bajada=BAJADA_MARCHA/SPRINT, 1 agachado=ALTURA_AGACHADO, 2 sonda=STEP_SONDA, 3 paso_max=MAX_PASO]` (aplicadas por `RagdollCharacter._em(i)`), `[4 paso=PASO_FACTOR, 5 duty=DUTY]` (reenviadas a `PoseSourceProcedural.aplicar_escalas`, que ahora tiene 2 escalas; `_altura_paso` ya no se escala).
+- **Banco (`autoajuste.gd`):** mide primero la REFERENCIA (Shiba: alcance andando 1.0198, agachado 0.7917) con `PoseSourceProcedural.alcance_pierna()` (ratio analitico `sqrt((rest_len-caida)^2+media^2)/(l1+l2)`; >0.999 = el IK recorta). Corrida = asentar 100 + caminar 180 + agacharse 60 + subir escalon de 0.40 m 120. Candidatos 0.8/1.25/1.5 por coord (19 corridas/cuerpo). Score: dinamica con ZONA MUERTA (up_col/sigma tienen ruido de fase: solo vetar caerse/vibrar) + `-2*|alcance-REF|` (andando y agachado) + `-1.5` si no sube el escalon + regularizer. Al personaje se le asigna un rig duplicado con la masa escalada (descriptor = el del banco).
+- **Dataset (171 filas, 80 s, `dataset_m1.json`):** etiquetas = s0.75/s0.85 `[.8,.8,1,1,1,1]`; s0.95/s1.00 `[1,1,1,1,1,1]`; s1.10 `[1,1,1.25,1,1,1]`; s1.25 `[1.25,1.25,1.25,1,1,1]`; s1.40 `[1.25,1.5,1.5,1,1,1]`; masas `[1]*6`. Motivo: los cuerpos grandes NO subian el escalon con el default (capsula R=0.3*s > STEP_SONDA 0.32 -> se choca y no ve el peldaño); bajada/agachado (metros) deben escalar con el cuerpo; paso/duty quedan 1.0 (ya relativos al largo de pierna).
+- **Validacion `AUTO_VALIDAR=1` (`validacion_m2.json`): delta medio +0.5516** (s0.75 +0.134, s0.85 +0.084, s0.95 +0.025, s1.00 0.000, s1.10 +1.546, s1.25 +1.596, s1.40 +1.605, masa_ligera -0.010, masa_pesada -0.016). LOO err max medio 0.108 / peor 0.215.
+- **Bateria con la red activa:** micro_red_test OK (incl. M4: JSON activo), pose_test OK (0 fallos; Shiba intacto), escaleras 3/3, ik_test 0, PG_TEST OK (up_col 0.969, err max 52.5 hand.R, salto PASS), AGUA_TEST 17/17.
+- Docs: `docs/ragdoll/micro_red_bolsillo.md` 8-11, `animacion_procedural.md` 15.2, README.
+
+- **Dedos del PIE y otros (solo retardo, 2026-12-30):** `SEC_LAG_TOKENS = ["toe","tail","cola","ear","oreja"]` entran en `_secundarios` con `cierra=false` (sin cierre, solo spring-lag). 40 secundarios en el Shiba; retardo max de `toe.*` andando 7.2 grados. El Shiba NO trae cola ni orejas (77 huesos, medido en shiba_v2.glb): la capa queda generica por tokens. pose_test secciones E/E2.
+
+
+## 🎯 FEEL — TORSO ESTABLE, MANOS, AGARRE Y PUNTERO (2026-12-30)
+
+- **Torso:** `RagdollCharacter._anclar_tronco()` (antes de `motor.drive`): a los cuerpos "column" (pelvis, pecho, cabeza) se les escribe la ORIENTACION objetivo + w=0, y al pecho/cabeza la POSICION relativa a la pelvis segun la POSE (la pelvis conserva su origen). MEDIDO antes: el servo solo se quedaba 20-41 grados en el pecho y la cabeza se movia +-0,15 m de lado (camara en 1a: 0,505 m de vaiven; el joint del tronco esta en el origen del hueso -> al girar la pelvis su ancla a 0,5 m arrastra al pecho). `_seguir_logic` en marcha: `d.y = delta_y * 0.35` (antes d.y=0 -> pelvis cabeceaba +-6,5 cm). `RagdollCamera._posicion_cabeza()` usa la pose ESPEJADA (no el nodo PhysicalBone3D). Pose: TORSO_YAW 1.0, TORSO_ROLL 0.6; el bloque del pecho va ANTES de los brazos (+force_update) -> los brazos siguen al tronco. MEDIDO: vaiven camara 0,007 m; error torso espejado 0,0 grados; pose_test F.
+- **Manos:** twist interno `_aplicar_twist_brazo` (40/20/20, los topes del rig) sobre el Y local antes del IK: en el GLB la palma L mira -Z y la R +Z (marcos a 180 grados) -> colgando, una palma atras y la otra adelante. Ahora L 22-24 grados y R 3-7 grados de "hacia el cuerpo". `_actualizar_secundarios`: `q_lag` (marco del PADRE) va PRE-multiplicado: `q_lag * rest * q_cierre` (antes giraba los dedos en un eje falso -> dedos torcidos).
+- **Puntero 3a persona (`ragdoll_pointer.gd`):** el rayo media 0,9 m desde la CAMARA: en 3a (camara a ~3,6 m detras) el destino caia a la ESPALDA y las manos iban atras al pulsar. Ahora largo = dist(camara,pivote)+interact_range, destino por defecto en el PIVOTE (cabeza) a interact_range y solo vale un impacto DELANTE y a interact_range del personaje.
+- **Agarre (`ragdoll_character.gd`):** barrido `get_overlapping_bodies()` al pulsar (body_entered no dispara si la caja ya estaba dentro); solo `RigidBody3D` (el suelo capa 1 ya no), node_b antes que node_a, soltar en `_physics_process` y en `_input` vaciando los 2 extremos. Sonda: 3a -> +0,9 m delante del pivote; pulsar con caja dentro -> grabbing=true + joint a la caja; soltar -> false; re-pulsar -> true. (Box3D escupe `ERROR: Parameter "joint" is null` al cablear: ruido del plugin, el agarre funciona.)
+- **`shiba_shot.gd`:** vistas de cerca `mano|mano_lado|mano_atras|manos|torso` (esqueleto FISICO, camara cada frame) y SIN capturar el raton (shiba_shot NO secuestra el cursor; el personaje si lo captura en su `_ready` en juego).
+- Bateria: pose_test OK (0 fallos, nuevas F), micro_red_test OK, escaleras 3/3, ik_test 0, PG_TEST OK (up_col 0.947 peor 0.922, salto 0.35 PASS), AGUA_TEST 17/17; AUTO_VALIDAR delta medio +0.5548.
+- Doc: `docs/ragdoll/animacion_procedural.md` 16.
+
+
+## MANOS - la palma es +X LOCAL (L) / -X LOCAL (R) + MODELO NUEVO shiba_V3 (2026-12-30)
+
+- **CORRIGE la convencion (palma = +Z): era otra equivocada.** Sintoma (General): con click en 1a persona las manos seguian "torcidas / miran hacia mi". MEDIDO: en T-pose la palma mira **ABAJO** y el cierre de dedos va hacia -Y en el nudillo (metacarpiano (0.98,-0.08,0.19) -> falange (0.94,-0.32,0.16)); pulgar +Z abajo-delante. En el marco LOCAL de `hand`: **la palma es +X en L y -X en R** (X local apunta hacia abajo con signo opuesto por lado). +Z local NO es la palma (es a lo largo de la mano).
+- **Arreglo (`pose_source_procedural.gd`):** `palma_mundo[lado] = basis.x * (+1 L / -1 R)`; eje de cierre por geometria `Y_local x palma_local` (curl hacia la palma; dedos y pulgar); `_orientar_manos()` tras `ResolverIK`: `xt = p * s_palma`, `zt = xt.cross(y)` (roll: la palma mira a la linea media con el brazo colgando o apuntando); `MANO_SEPARACION` 0.08 m; `CIERRE_PALM` 0.18 / `CIERRE_THUMB` 0.75; `_aplicar_twist_brazo` BORRADO. `pose_test.gd` F lee `hand.basis.x * signo` (L=5 R=6 caminando). Capturas: `shiba_shot` `SHOT_VISTA=manos|fp` + `SHOT_AGARRE=1` -> dos punos simetricos, dedos cerrando hacia la palma.
+- **MODELO NUEVO (`shiba_V3` con skin):** el `shiba_V3.glb` de main es ESTATICO (sin Skeleton3D/skin). Se reconstruye con skin desde `shiba_symmetric.bbmodel` + esqueleto de `shiba_V3.glb` (marcos identicos al V2) + textura `shiba_V3_shiba.png` y **se sobrescribe `assets/players/shiba/shiba_V2.glb`** (mismo path/uid: ninguna escena cambia). Herramienta NUEVA: `tools/ragdoll/bbmodel_a_glb.py` (68 huesos renombrados a canonico + malla 6754 tris / 20262 verts / 0 sin peso + JOINTS_0/WEIGHTS_0 + IBM), luego `ik_en_modelos.py` (77 huesos). **La CAPA (`Cube.011`, 244 tris, el viejo `capa.001`) se EXCLUYE** (`MALLAS_EXCLUIDAS` en el script; 6510 tris / 19530 verts): el General la re-hara como `SoftBody3D`. Godot extrae la textura a `shiba_V2_shiba.png` (el png viejo `shiba_V2_Pluma dorada...` se borro: sin refs).
+- **GOTA (el modelo salia "explotado" al posar):** `mat_inversa_rigida` del script usaba columnas donde iban filas en `-R^T * t`; `G_rest * IBM != I` en 62/77 joints (2.8 en brazos). Fix + verificacion en Python: peor error 5.6e-7. Y `neutral_bone` de la plantilla trae rotacion (-90 X): hay que CONSERVAR su TRS (la capa `Cube.011` se apoya en el). **Regla: tras generar un GLB con skin, comprobar `G_rest * IBM = I` para todos los joints.**
+- **Escena:** `shiba_player.tscn` tenia el override obsoleto `capa_001` (visible=false) de la instancia vieja -> quitado con editor 4.7.1 headless + heren (`run_script` con `scene_path` + `save: true`); el re-guardado mato los 2 warnings de carga y materializo `Skeleton3D` con sus 77 `bones/N/skin_scale = Vector3(1,1,1)` (ruido del guardado, defaults) + reindijo los `PhysicalBone3D` (index 1..15).
+- **Bateria:** pose_test 0, micro_red OK, escaleras 3/3, ik_test 0, PG_TEST OK (up_col 0.945 peor 0.921, err 51.0 foot.L, salto 0.35), AGUA_TEST 17/17.
+- Doc: `docs/ragdoll/animacion_procedural.md` 17 y 18.
+- Nota: `shiba.bbmodel` (el de main) trae armature + 7 animaciones (idle, walking, hands_front, lean_back, lean_front, hand_grab, character_pose).
+
+
+## 🎮 FEEL 2 — SALTO REAL, AGACHADO PROFUNDO, AGARRE CON FUERZA, NEAREST (2026-12-30)
+
+- **Salto:** la trayectoria se integra por teleport con `_salto_v`/`_salto_t`, pero la gravedad del **motor sigue actuando** (anular `BODY_STATE_LINEAR_VELOCITY` cada tick NO la quita en este ragdoll: medido ~9.8 m/s²; en un `RigidBody3D` suelto sí). Se deja de pelear: `JUMP_SPEED = 5.0`, `GRAVEDAD_SALTO = 1.4` + `GRAVEDAD_MUNDO = 9.8` = ~11.2 real; `_salto_vz = _salto_v - GRAVEDAD_MUNDO*_salto_t` (velocidad REAL, para pose y aterrizaje). **Aterrizaje por ALTURA de pelvis** contra `objetivo_y` (no `is_on_floor`: la cápsula no salta y cortaba en el ápice) → `_aterrizaje` 0..1 (`ATERRIZAJE_BAJADA 0.16`, `TAU 0.10`) suma a `intent.caida_pelvis`. Disparo por edge (`_jump_apretado`). Pose de aire: `TORSO_AIRE 8`, `AIRE_RECOGER 0.20`/`0.06`, brazos abd 16/flex 10/sube 12. `agua.apoyado = is_on_floor and _salto_v == 0.0`. Medido: subida **0.994 m**, ápice ~0.42 s, vuelo ~0.87 s; pose_test 0.965, PG_TEST 0.751 PASS.
+- **Agachado:** `ALTURA_AGACHADO 0.38`, `AGACHAR_TAU 0.09`, `AGACHAR_VELOCIDAD 0.55`; la cápsula `Logic` YA NO baja (se quita la línea): la pelvis baja por `_seguir_logic` + `intent.caida_pelvis` (clamp 0.40→0.65), `TORSO_AGACHAR 32`. **GOTA**: en cuclillas los ShapeCast de las espinillas fallaban ~15 % → `_calcular_suelo()` da `is_on_floor = true` si el raycast de la cápsula existe y está a su altura. Medido: pelvis baja 0.440, cámara 0.440, `w_agach 1.00`, up_col 0.95.
+- **Agarre:** `PointerRay` tenía `collision_mask = 1` y las cajas están en la capa 4 → `mask_objetivos = 1|4` en `ragdoll_pointer.gd` + `interact_range 0.9→1.3`. `_intentar_agarre_al_pulsar` prueba: Area → esfera `GRAB_RADIO_MANO 0.24` en la mano → `puntero_cuerpo` si `_al_alcance_de_agarre` (≤ `AGARRE_ALCANCE 1.45` del pecho). **`_acercar_caja`**: la caja viene a la pinza (si no, el PinJoint conserva el offset y orbita a 1 m). `_excluir_colision(caja,on/off)` caja↔huesos mientras se sostiene; refs `_agarrado_izq/der`; al soltar `THROW_SPEED 7.5`. Medido: caja a 0.8 m → `grabbing=true`, se levanta, al soltar 3.4 m.
+- **Texturas NEAREST:** el material que SIEMPRE se ve es el `ShaderMaterial` de `FpClip` (`fp_body_clip_tex.gdshader`, tenía `filter_linear_mipmap`) → `filter_nearest`. **GOTA shader: comentarios con `//`, con `##` da `Tokenizer: Unknown character #35`.** `project.godot [rendering]`: `textures/default_filters/use_nearest_mipmap_filter=true` y `anisotropic_filtering_level=0`.
+- **GOTA project.godot:** guardarlo desde el editor **4.7** reescribe TODO (compacta los `InputEvent`) y **cambia `config/features` de "4.8" a "4.7"** → revertido con `git checkout` + las 2 líneas a mano; `git diff project.godot` = **2 insertions exactas**. Revisar siempre.
+- **Herramientas:** `pose_test` exige agachado 0.30..0.55 y salto ≥ 0.65; el playground `_salto_ok > 0.60`; `shiba_shot` con `SHOT_AGACHAR=1`, `SHOT_SALTO=1` (+ `SHOT_SALTO_ANTES`), encuadre que sigue a la pelvis.
+- **Batería:** pose_test 0 · PG_TEST OK (up_col 0.945 peor 0.922, err max 58.4 foot.L) · AGUA_TEST 17/17 · micro_red 0 · escaleras 3/3 · ik_test 0.
+- Doc: `docs/ragdoll/animacion_procedural.md` §19 + `docs/ragdoll/README.md` §2/§8/§10.
+
+
+## 🏃 VELOCIDAD Y CARRERA (2026-12-30)
+
+Pedido del General: *"la velocidad de caminata normal debe ser más rápida, es lentísima, y luego el correr debe ser más rápido y con mejor movimiento de piernas, incluyendo mover los brazos, actualmente se ve patético"*.
+
+- **Stats (`src/player/stats_shiba.tres`, por MCP):** `walk_speed` 1.1 -> **1.8**, `sprint_speed` 1.9 -> **4.0** m/s. (Stamina 50 / 12 por s = sprint de ~4.2 s; NO se tocó.)
+- **Marcha (`pose_source_procedural.gd`):** `PASO_FACTOR` 0.80 -> **0.92** (paso 0.72), `DUTY` 0.6 -> **0.52**; al correr `paso_actual = _paso * lerp(1, SPRINT_PASO 1.66, _w_sprint)` (1.20 m) y `duty = DUTY*(1 - SPRINT_DUTY 0.30 * _w_sprint)` = **0.36** (fase de vuelo). `_duty_actual` nuevo (se usa en apoyo, `_media_ultima`, piernas y `_orientar_pies`).
+- **`BAJADA_MARCHA` 0.075 -> 0.10, `BAJADA_SPRINT` 0.09 -> 0.14.** La pierna (0.786) está TIESA en reposo: el alcance sale de bajar la pelvis. **Con 0.99/0.14 y 1.72/0.16 la pelvis bajaba 0.16-0.30 m -> rodilla en cuclillas (visto en foto)** -> reducido. `ratio^2 = ((0.782-caida)/0.786)^2 + (duty*factor)^2`.
+- **Medido (sonda_sprint):** andar **1.80 m/s**, 2.67 pasos/s, duty 0.52, pelvis 0.67-0.69, up_min 0.94, err_max 30; correr **4.00 m/s**, 3.00 pasos/s, duty 0.36, pelvis 0.59, up_min 0.94, err_max 90 (foot.R, pico de 1 tick).
+- **Correr — piernas:** `ALTURA_SPRINT 1.0` (arco de pie 0.10 -> 0.20 m); curva de barrido `s_desp = lerp(s, s^1.6, _w_sprint)` (el talón sube detrás y luego barre); `PIE_PITCH_SPRINT 0.5` (puntera 26 -> 39 grados en el vuelo); `PIE_VUELO_MAX` pasa a `max(0.05, v*dt*3)` (`PIE_VUELO_FACTOR`): con 0.05 el pie en vuelo no llegaba (hace falta v/(1-duty) = 3.5 / 6.3 m/s).
+- **Correr — brazos/tronco:** `BRAZO_SWING_SPRINT 24` (±37 grados), `CODO_SPRINT 55` (~70 de codo), `BRAZO_FLEX_SPRINT 8`, `TORSO_SPRINT` 5 -> **10** grados, `TORSO_YAW_SPRINT 2.5`, `TORSO_ROLL_SPRINT 1.2`.
+- **GOTA — el SALTO dependía del estado al despegar:** con `d.y = _salto_v*delta`, tras andar la pelvis va 8-20 cm por debajo de su objetivo (y `v_y` ~ -2) -> el apex salía **0.35-0.55 m** y cambiaba con la FASE de la zancada (1.44 tras 2 s, 1.11 tras 3 s). **FIX: trayectoria ABSOLUTA** `pelvis = _salto_y + v t - 0.5*JUMP_G*t^2` (`JUMP_G = GRAVEDAD_SALTO 1.4 + GRAVEDAD_MUNDO 9.8`), `_salto_y` = `objetivo_y` del tick de despegue, `d.y = y_obj - p.y` (el teleport manda). Aterriza con `altura <= 0` y `_salto_vz < 0`. Medido: **1.03-1.12 m** para esperas K = 3..36 ticks. `sonda_feel`: 1.05 m desde reposo. PG_TEST 0.92-0.95 PASS.
+- **OJO:** `_salto_v` es el flag de "en el aire" (`!= 0`): NO copiarle `_salto_vz` (valdría 0 exacto en el ápice -> `en_aire` false -> rama de suelo). Al despegar se anula la `v_y` de los 15 huesos; `en_aire` corta el re-anclaje del pie en apoyo y el teleport del pie en vuelo (la fase del tick anterior dejaba el pie clavado); y la marcha se apaga con `TAU_MARCHA_SALTO 0.03` (antes seguía "andando" 0.18 s en el aire).
+- **Batería:** pose_test 0 · PG_TEST OK (salto 0.95 PASS, up_col 0.944 peor 0.924, omega max 10.4, err max 37.8 foot.R) · escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+- Doc: `docs/ragdoll/animacion_procedural.md` §20 + `docs/ragdoll/README.md` §2. Sondas: `.heren/tmp/sonda_sprint.gd`, `sonda_espera_salto.gd`, `sonda_fotos_marcha.gd`.
+
+
+## 🧍 HOMBROS (pose `idle` del autor) + LEAN POR PITCH (2026-12-30)
+
+Queja del General: *"los hombros están demasiado caídos en todas las animaciones, pareciera que
+tuviera los brazos rotos"* + *"no tiene lean back ni front: inclinarse ligeramente hacia delante
+desde el torso si mira abajo y atrás si mira arriba"*.
+
+**Pose de brazos = la `idle` del modelo (`shiba.bbmodel`).** Convención medida con
+`sonda_convencion_bb`: el bbmodel compone euler **ZYX** y la keyframe **SUMA** a la base del hueso
+`upper_armL` (base -163.5/83.4/166.9 + kf 68.0/-48.1/64.9 = brazo **35.6°** de la vertical, plano
+lateral, codo **13.5°**). `pose_source_procedural.gd`: `BRAZO_ABD 24→35.6`, `BRAZO_FLEX 5→0`,
+`BRAZO_CODO 15→0`, `BRAZO_CIERRE 15→22.1`, `AIRE_BRAZO_ABD 16→10`. Medido (`pose_test` A):
+`vs_vert 31.0` (antes 20.9), `codo 157.9`, `dx 0.237`, **`dz 0.000`** (antes 0.125 = mano adelantada),
+err servo 3.9.
+
+- **La clavícula NO sirve (medido):** `CLAVICULA_ELEVACION` 12 y 40° no cambian la silueta — la
+  hombrera pesa al `upper_arm` y `shoulder.L` no tiene cuerpo físico (15 cuerpos). Queda en 0 (rest,
+  como la `idle` del autor); protracción 5→2. **La palanca real del hombro es `BRAZO_ABD`** (probado
+  24/32/45: 45 = pingüino; 35.6 = la del autor).
+- **LEAN por PITCH en la POSE:** `TORSO_LEAN_MIRAR := 12.0` en `incl` del pecho como
+  `- TORSO_LEAN_MIRAR * intent.pitch_norm` (pitch_norm = pitch/30° clamp ±1; mirar abajo → +12
+  adelante; arriba → -12 atrás). **Se eliminó `_aplicar_lean`** de `ragdoll_character.gd` (2° en
+  pelvis y cabeza, invisible) y sus 5 `@export` (también su set en `ragdoll_scene_builder.gd` y
+  `construct_coneja.gd`). Medido: pitch -30 → pecho +12.6°, cabeza +6.3 cm Z; +30 → -11.4°, -6.0 cm.
+- `pose_test.gd`: umbrales de A actualizados (26..40 / 0.18..0.30 / |dz|≤0.06) + **fase G** (lean).
+- Batería: pose_test 0 · PG_TEST OK (up_col 0.944 peor 0.925, err max 36.0 foot.R, salto 0.95) ·
+  escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+- Doc: `docs/ragdoll/animacion_procedural.md` §21 + README §2. Sondas: `sonda_convencion_bb.gd`,
+  `sonda_lean.gd`, `sonda_foto_lean.gd`, `sonda_pesos.gd`, `sonda_hombro.gd`, `sonda_brazo_calc.gd`.
+
+
+## 🧲 LEAN MÁS FUERTE + AGARRE POR MUELLE (2026-12-30)
+
+Feedback del General: *"si hay lean es demasiado bajo, casi no lo noto"* · *"al agarrar cubos y así,
+estos se teletransportan de golpe a mis manos y apenas los puedo levantar, la idea es que solo la
+mano jale el objeto de forma natural, y que pueda levantar estos cubos sin mucho problema"*.
+
+- **Lean:** `TORSO_LEAN_MIRAR` 12 → **26°**; `LEAN_PITCH_REFERENCIA` 30 → **25°** (se satura a 25
+  grados de cámara). Medido: pecho **+26.6 / −25.4°**, cabeza física **±13 cm en Z** (antes ±6).
+- **Agarre = MUELLE** (`ragdoll_character.gd`, `=== AGARRE ===`): fuera `_acercar_caja`
+  (teleport) y fuera `PinJoint3D` (`grab_joint_left/right` y sus exports).
+  - Al agarrar: se guarda el punto de la CAJA más cercano a la palma (`_punto_mas_cercano`, local),
+    la orientación relativa caja/mano `qrel` y se excluye colisión con huesos. Nada se mueve.
+  - Cada tick (`_actualizar_agarre(delta)`): `F = m*(K*e − C*(v_punto − v_mano))` (`K 64`, `C 15`,
+    tope `AGARRE_ACEL_MAX 250`) aplicada **en el punto agarrado** (`apply_force(F, r)`) + gravedad
+    compensada en el CM (`apply_central_force(UP*m*9.8)`) + PD de orientación
+    (`m*(ROT_K 18*eje − ROT_C 6*ω)`). `F=m*a` → levanta igual 2 que 20 kg; la mano no recibe
+    reacción. Palma = `hand.*` + `AGARRE_PALMA 0.07` m.
+  - Medido (`sonda_agarre_vivo`): salto al pulsar **1.03 m → 0.07 m**; a 0.75 s la caja **sube a
+    1.28**; mirar arriba **+0.817 m** (antes +0.010); caminar la arrastra 1.88 m (antes 0.48);
+    sin `ERROR joint null`.
+  - Por qué no levantaba: `PinJoint` colgaba 8 kg del `forearm.L` (0.8 kg) y el servo solo mueve
+    orientación; la masa del antebrazo no puede con la caja.
+  - Pendiente de limpieza: nodos `GrabJointLeft/Right` en `shiba_player.tscn` (inertes),
+    `rig.grab_bone_*_name` sin uso. Soltar sigue lanzando (`THROW_SPEED 7.5`).
+- Doc: `docs/ragdoll/animacion_procedural.md` §22. Batería: pose_test 0 · PG_TEST OK · escaleras
+  3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+
+### ❌ CLAVÍCULA FÍSICA — probado y REVERTIDO (2026-12-30)
+
+El General eligió *"elevar el hombro de verdad (clavícula con cuerpo)"*. Se añadieron por MCP
+(editor 4.7.1 headless) los `PhysicalBone3D` `shoulder.L/R` en `shiba_player.tscn` (BoxShape
+0.14×0.12×0.12 en offset 0.1074, masa 1.5, cone joint 30/15, `body_offset` identidad) y se
+midió con `sonda_clavicula.gd` (playground, 3.3 s):
+
+| variante | err clavícula | err `spine.003` | `upper_arm.L` y |
+|---|---|---|---|
+| sin clavícula física (15 cuerpos) | — | 8-12° | ~1.30-1.34 |
+| clavícula 1.5 kg, caja 0.12 | **27°** (ω 7 constante) | 8° | 1.297 |
+| + anclada en `_anclar_tronco` (grupo `clavicle`) | **44°** y **el brazo cae a y=0.887** | 10° | 0.887 |
+| caja a 0.14×0.24×0.14 + masa 2.5 | 9.4° | **19.5°** | 1.317 |
+| caja 0.12 + masa 4.0 | 18° | **20.2°** | 1.287 |
+
+**Por qué falla:** la ley del servo es de **velocidad angular** (sin par máximo) y la inercia de
+la clavícula (caja 0.12) es diminuta: el par del brazo colgando (~2.6 kg a 0.2 m) se come
+~14 rad/s de corrección por paso → el error de equilibrio queda en **27°** (la hombrera caída,
+peor que antes). Subir masa/inercia baja el error de la clavícula pero **tuerce el pecho**
+(que es de donde cuelga), y anclarla con `_anclar_tronco` **rompe el joint clavícula→brazo**
+(el brazo se cae 0.5 m: en Box3D el joint no sigue un teleport del padre). Con k mayor sería
+inestable (`w_n·dt = sqrt(3000)/60 = 0.91`, el tope es k < 3600).
+
+**Estado:** revertido (`git checkout shiba_player.tscn shiba_rig_config.tres`); queda el
+comentario en `_anclar_tronco`. **La palanca real del hombro es `BRAZO_ABD`** (abre los brazos).

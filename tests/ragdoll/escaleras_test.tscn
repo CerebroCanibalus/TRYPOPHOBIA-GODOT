@@ -1,10 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4oss12wnxhlw"]
 
-[ext_resource type="Script" path="res://tests/ragdoll/escaleras_test.gd" id="1_g7gwm"]
-[ext_resource type="PackedScene" path="res://src/player/shiba_player.tscn" id="2_sgpfq"]
-[ext_resource type="Script" path="res://src/ragdoll/character/ragdoll_character.gd" id="3_a2pn2"]
-[ext_resource type="Resource" path="res://src/ragdoll/rig/shiba_rig_config.tres" id="4_7daug"]
-[ext_resource type="Resource" path="res://src/player/stats_shiba.tres" id="5_ployf"]
+[ext_resource type="Script" uid="uid://ct2u1te76juem" path="res://tests/ragdoll/escaleras_test.gd" id="1_g7gwm"]
+[ext_resource type="PackedScene" uid="uid://hd7ltfufcvh" path="res://src/player/shiba_player.tscn" id="2_sgpfq"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dj7w8"]
 size = Vector3(40, 1, 40)
@@ -94,13 +91,5 @@ transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.766
 light_energy = 1.4
 shadow_enabled = true
 
-[node name="Shiba" type="Node3D" parent="." unique_id=35073120 node_paths=PackedStringArray("animation_player", "animation_tree") instance=ExtResource("2_sgpfq")]
+[node name="Shiba" parent="." unique_id=35073120 instance=ExtResource("2_sgpfq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4.6)
-script = ExtResource("3_a2pn2")
-rig_config = ExtResource("4_7daug")
-animation_player = NodePath("Anim/AnimationPlayer")
-animation_tree = NodePath("Anim/AnimationTree")
-stats = ExtResource("5_ployf")
-body_follows_camera = false
-fp_clip_radius = 0.15
-fp_clip_meshes = PackedStringArray()

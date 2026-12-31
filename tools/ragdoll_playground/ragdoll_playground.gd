@@ -285,14 +285,6 @@ func _physics_process(delta: float) -> void:
 					var vbs := RagdollMotor.body_linear_velocity(sb)
 					vs = Vector2(vbs.x, vbs.z)
 				extra += " v_thigh=%.2f v_shin=%.2f" % [Vector2(vt.x, vt.z).length(), vs.length()]
-			# El clip que se esta reproduciendo y el estado del arbol.
-			if ch2.animation_tree != null:
-				var blend: float = ch2.animation_tree.get("parameters/walking/blend_amount")
-				var esc: float = ch2.animation_tree.get("parameters/TimeScale/scale")
-				var clip := "-"
-				if ch2.animation_player != null:
-					clip = str(ch2.animation_player.current_animation)
-				extra += " | blend=%.2f esc=%.2f clip=%s" % [blend, esc, clip]
 		print("[pg] t=%.1f pos=(%.2f,%.2f,%.2f) dXZ=%.2f up=%.2f omega=%.2f | inputs=%s%s" % [
 			_t, pos.x, pos.y, pos.z, Vector2(dist.x, dist.z).length(),
 			up, omega, _inputs(), extra])
@@ -352,10 +344,13 @@ func _maquetar_fases() -> void:
 				Input.action_release("jump")
 			_salto_max = maxf(_salto_max, _pos(_body).y)
 			if Engine.get_physics_frames() % 6 == 0:
-				print("[salto] t=%.2f pel_y=%.3f v_y=%.2f" % [_fase_t,
-					_pos(_body).y, RagdollMotor.body_linear_velocity(_body).y])
+				var chs := character as RagdollCharacter
+				print("[salto] t=%.2f pel_y=%.3f v_y=%.2f sv=%.2f floor=%s" % [_fase_t,
+					_pos(_body).y, RagdollMotor.body_linear_velocity(_body).y,
+					float(chs.get("_salto_v")) if chs != null else 0.0,
+					str(chs.is_on_floor) if chs != null else "?"])
 			if _fase_t > 1.8:
-				_salto_ok = (_salto_max - _pel_y_reposo) > 0.15
+				_salto_ok = (_salto_max - _pel_y_reposo) > 0.60
 				print("[pg] salto: reposo=%.3f max=%.3f subida=%.3f -> %s" % [
 					_pel_y_reposo, _salto_max, _salto_max - _pel_y_reposo,
 					"PASS" if _salto_ok else "FALLO"])

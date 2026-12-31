@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"FAU-03.blend"
+			"extras": {
+				"generado_por": "FAU-03.blend"
 			},
-			"mesh":0,
-			"name":"FAU-03_Bandada"
+			"mesh": 0,
+			"name": "FAU-03_Bandada"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.4399999976158142
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.4399999976158142
 				}
 			},
-			"name":"FAU-03_Bandada",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FAU-03_Bandada",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.7799999713897705
+				"metallicFactor": 0,
+				"roughnessFactor": 0.7799999713897705
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FAU-03_Bandada",
-			"primitives":[
+			"name": "FAU-03_Bandada",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FAU_atlas",
-			"uri":"FAU_atlas.png"
+			"mimeType": "image/png",
+			"name": "FAU_atlas",
+			"uri": "FAU_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":192,
-			"max":[
-				0,
-				0.7024189233779907,
-				10.135698318481445
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 359,
+			"type": "VEC3",
+			"min": [
 				-14.017396926879883,
 				-1.877650260925293,
 				-9.293050765991211
 			],
-			"type":"VEC3"
+			"max": [
+				0.0,
+				0.7024189233779907,
+				10.135698318481445
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":192,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 359,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":192,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 359,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":192,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 359,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 384,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2304,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 4308,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2304,
-			"byteOffset":2304,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 4308,
+			"byteLength": 4308,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1536,
-			"byteOffset":4608,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 8616,
+			"byteLength": 2872,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":384,
-			"byteOffset":6144,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 11488,
+			"byteLength": 1436,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 12924,
+			"byteLength": 768,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":6528,
-			"uri":"FAU-03_Bandada.bin"
+			"byteLength": 13692,
+			"uri": "FAU-03_Bandada.bin"
 		}
 	]
 }

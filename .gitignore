@@ -61,3 +61,6 @@ tools/active_ragdoll_reference/
 
 # Heren MCP: estado de RUNTIME (cambia en cada arranque del editor; no es codigo)
 .heren/
+
+# Salidas de la herramienta de visuales (capturas/gifs), no son del juego
+.open-suite/

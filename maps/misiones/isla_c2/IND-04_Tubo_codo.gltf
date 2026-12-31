@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"c6cce86723f18cdec9c3f34d6db9e0b5",
-				"generado_por":"construir_ind04.py"
+			"extras": {
+				"huella_generada": "c6cce86723f18cdec9c3f34d6db9e0b5",
+				"generado_por": "construir_ind04.py"
 			},
-			"mesh":0,
-			"name":"IND-04_Tubo_codo-convcol"
+			"mesh": 0,
+			"name": "IND-04_Tubo_codo-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.6000000238418579
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.6000000238418579
 				}
 			},
-			"name":"IND-04_Tuberia",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-04_Tuberia",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.7799999713897705
+				"metallicFactor": 0,
+				"roughnessFactor": 0.7799999713897705
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-04_Tubo_codo",
-			"primitives":[
+			"name": "IND-04_Tubo_codo",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-04_atlas",
-			"uri":"IND-04_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-04_atlas",
+			"uri": "IND-04_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":240,
-			"max":[
-				0.5,
-				0.1599999964237213,
-				0.5
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 790,
+			"type": "VEC3",
+			"min": [
 				-0.1599999964237213,
 				-0.1599999964237213,
 				-0.1599999964237213
 			],
-			"type":"VEC3"
+			"max": [
+				0.5,
+				0.1599999964237213,
+				0.5
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":240,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 790,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":240,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 790,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":372,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 790,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 3504,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2880,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 9480,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2880,
-			"byteOffset":2880,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 9480,
+			"byteLength": 9480,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1920,
-			"byteOffset":5760,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 18960,
+			"byteLength": 6320,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":744,
-			"byteOffset":7680,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 25280,
+			"byteLength": 3160,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 28440,
+			"byteLength": 7008,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":8424,
-			"uri":"IND-04_Tubo_codo.bin"
+			"byteLength": 35448,
+			"uri": "IND-04_Tubo_codo.bin"
 		}
 	]
 }

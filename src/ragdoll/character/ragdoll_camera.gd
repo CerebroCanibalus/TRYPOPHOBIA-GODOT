@@ -165,8 +165,24 @@ func _physics_process(delta: float) -> void:
 ## el espacio de YAW de la CAMARA (no en el de la cabeza fisica, que gira sola
 ## y haria orbitar la camara, ni en el del cuerpo, que puede mirar a otro lado
 ## mientras la cabeza sigue al raton).
+## Posicion EN EL MUNDO del hueso de la cabeza tal y como se VE (la pose
+## espejada del esqueleto fisico), no el nodo `PhysicalBone3D`: ese nodo lo
+## sincroniza la fisica con el estado de DESPUES del paso, que sigue meneandose
+## aunque el tronco vaya anclado a la pose -> la camara en 1a persona se
+## balanceaba. :v
+func _posicion_cabeza() -> Vector3:
+	if physical_skel != null and target_node != null:
+		var v: Variant = target_node.get("bone_name")
+		if v != null:
+			var i := physical_skel.find_bone(StringName(v))
+			if i >= 0:
+				return (physical_skel.global_transform
+					* physical_skel.get_bone_global_pose(i)).origin
+	return target_node.global_position
+
+
 func _target_position() -> Vector3:
-	var head := target_node.global_position
+	var head := _posicion_cabeza()
 	if not first_person:
 		# 3a persona: el pivote se queda EN la cabeza. El SpringArm lleva la
 		# camara hacia atras; si el pivote estuviera delante del personaje, la

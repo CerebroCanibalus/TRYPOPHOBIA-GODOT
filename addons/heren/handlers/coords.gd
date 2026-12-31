@@ -925,7 +925,9 @@ static func _fill_animation(player: AnimationPlayer) -> Dictionary:
 		return {}
 	var sec := {
 		"current": player.current_animation,
-		"position": round(player.current_animation_position * 1000.0) / 1000.0,
+		# Sin animación actual, current_animation_position escupe un ERROR
+		# de Godot (verificado E2E 2026-12-10): posición 0 en ese caso.
+		"position": round(player.current_animation_position * 1000.0) / 1000.0 if player.current_animation != "" else 0.0,
 		"playing": player.is_playing(),
 		"speed_scale": round(player.speed_scale * 1000.0) / 1000.0,
 		"autoplay": player.autoplay,

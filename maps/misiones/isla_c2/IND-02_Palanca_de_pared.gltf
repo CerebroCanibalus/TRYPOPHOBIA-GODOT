@@ -1,166 +1,180 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"6cd747954f9d9ac728ff29d51bcf4c56",
-				"generado_por":"construir_ind02.py",
-				"pivote":[
+			"extras": {
+				"huella_generada": "6cd747954f9d9ac728ff29d51bcf4c56",
+				"generado_por": "construir_ind02.py",
+				"pivote": [
 					0.0,
 					0.14499999582767487,
 					0.0
 				],
-				"puno_reposo":[
+				"puno_reposo": [
 					0.0,
 					0.24303506314754486,
 					0.1568889021873474
 				],
-				"puno_tirada":[
+				"puno_tirada": [
 					0.0,
 					0.24303506314754486,
 					-0.1568889021873474
 				],
-				"recorrido_grados":-116.00000000000001,
-				"altura_montaje":1.2
+				"recorrido_grados": -116.00000000000001,
+				"altura_montaje": 1.2
 			},
-			"mesh":0,
-			"name":"IND-02_Palanca_de_pared-convcol"
+			"mesh": 0,
+			"name": "IND-02_Palanca_de_pared-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.6800000071525574
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.6800000071525574
 				}
 			},
-			"name":"IND-02_Palanca_de_pared",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-02_Palanca_de_pared",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.6600000262260437
+				"metallicFactor": 0,
+				"roughnessFactor": 0.6600000262260437
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-02_Palanca_de_pared",
-			"primitives":[
+			"name": "IND-02_Palanca_de_pared",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-02_atlas",
-			"uri":"IND-02_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-02_atlas",
+			"uri": "IND-02_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":436,
-			"max":[
-				0.17499999701976776,
-				0.5,
-				0
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1013,
+			"type": "VEC3",
+			"min": [
+				-0.12999999523162842,
+				-0.46000000834465027,
+				-0.33640000224113464
 			],
-			"min":[
-				-0.17499999701976776,
-				-0.5,
-				-0.3775469958782196
-			],
-			"type":"VEC3"
+			"max": [
+				0.12999999523162842,
+				0.46000000834465027,
+				-0.0
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":436,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1013,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":436,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1013,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":714,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1013,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1827,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":5232,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 12156,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":5232,
-			"byteOffset":5232,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 12156,
+			"byteLength": 12156,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3488,
-			"byteOffset":10464,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 24312,
+			"byteLength": 8104,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1428,
-			"byteOffset":13952,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 32416,
+			"byteLength": 4052,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 36468,
+			"byteLength": 3654,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":15380,
-			"uri":"IND-02_Palanca_de_pared.bin"
+			"byteLength": 40122,
+			"uri": "IND-02_Palanca_de_pared.bin"
 		}
 	]
 }

@@ -1,150 +1,164 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"73e216c84f9b877c906b9b4c1f9a3f0a",
-				"generado_por":"construir_ind05.py"
+			"extras": {
+				"huella_generada": "73e216c84f9b877c906b9b4c1f9a3f0a",
+				"generado_por": "construir_ind05.py"
 			},
-			"mesh":0,
-			"name":"IND-05_Pasarela_esquina-col"
+			"mesh": 0,
+			"name": "IND-05_Pasarela_esquina-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"alphaMode":"MASK",
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.5600000023841858
+			"alphaMode": "MASK",
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5600000023841858
 				}
 			},
-			"name":"IND-05_Pasarela",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-05_Pasarela",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
+				"metallicFactor": 0,
+				"roughnessFactor": 0.800000011920929
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-05_Pasarela_esquina",
-			"primitives":[
+			"name": "IND-05_Pasarela_esquina",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-05_atlas",
-			"uri":"IND-05_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-05_atlas",
+			"uri": "IND-05_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":129,
-			"max":[
-				0.6000000238418579,
-				0.05000000074505806,
-				0.6000000238418579
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 135,
+			"type": "VEC3",
+			"min": [
 				-0.6000000238418579,
 				-0.10000000149011612,
 				-0.6000000238418579
 			],
-			"type":"VEC3"
+			"max": [
+				0.6000000238418579,
+				0.05000000074505806,
+				0.6000000238418579
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":129,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 135,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":129,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 135,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":240,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 135,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 240,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":1548,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 1620,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1548,
-			"byteOffset":1548,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 1620,
+			"byteLength": 1620,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1032,
-			"byteOffset":3096,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 3240,
+			"byteLength": 1080,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":480,
-			"byteOffset":4128,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 4320,
+			"byteLength": 540,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 4860,
+			"byteLength": 480,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":4608,
-			"uri":"IND-05_Pasarela_esquina.bin"
+			"byteLength": 5340,
+			"uri": "IND-05_Pasarela_esquina.bin"
 		}
 	]
 }

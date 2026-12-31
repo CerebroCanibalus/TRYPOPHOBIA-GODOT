@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"RUI-04_Escalera_volada"
+			"extras": {
+				"generado_por": "RUI-04_Escalera_volada"
 			},
-			"mesh":0,
-			"name":"RUI-04_Escalera_volada-col"
+			"mesh": 0,
+			"name": "RUI-04_Escalera_volada-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"RUI-04_Escalera_volada_0",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "RUI-04_Escalera_volada_0",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"RUI-04_Escalera_volada",
-			"primitives":[
+			"name": "RUI-04_Escalera_volada",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"RUI_muro",
-			"uri":"RUI_muro.png"
+			"mimeType": "image/png",
+			"name": "RUI_muro",
+			"uri": "RUI_muro.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":168,
-			"max":[
-				0.6449999809265137,
-				2.2935714721679688,
-				0.3799999952316284
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 608,
+			"type": "VEC3",
+			"min": [
 				-0.6449999809265137,
 				0.10642857104539871,
 				-0.14000000059604645
 			],
-			"type":"VEC3"
+			"max": [
+				0.6449999809265137,
+				2.2935714721679688,
+				0.3799999952316284
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":168,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 608,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":168,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 608,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":252,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 608,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 924,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2016,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 7296,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2016,
-			"byteOffset":2016,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 7296,
+			"byteLength": 7296,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1344,
-			"byteOffset":4032,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 14592,
+			"byteLength": 4864,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":504,
-			"byteOffset":5376,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 19456,
+			"byteLength": 2432,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 21888,
+			"byteLength": 1848,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":5880,
-			"uri":"RUI-04_Escalera_volada.bin"
+			"byteLength": 23736,
+			"uri": "RUI-04_Escalera_volada.bin"
 		}
 	]
 }

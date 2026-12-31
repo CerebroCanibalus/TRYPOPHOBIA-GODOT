@@ -1,230 +1,239 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0,
 				1
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"b2e6a3a0ae19eb89944385614cdb4300",
-				"generado_por":"construir_flo02.py"
+			"extras": {
+				"huella_generada": "b2e6a3a0ae19eb89944385614cdb4300",
+				"generado_por": "construir_flo02.py"
 			},
-			"mesh":0,
-			"name":"FLO-02_Arbol_zancudo_a",
-			"translation":[
-				-6,
-				0,
-				0
-			]
+			"mesh": 0,
+			"name": "FLO-02_Arbol_zancudo_a"
 		},
 		{
-			"mesh":1,
-			"name":"FLO-02_Arbol_zancudo_a-colonly"
+			"mesh": 1,
+			"name": "FLO-02_Arbol_zancudo_a-colonly"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.23999999463558197
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.23999999463558197
 				}
 			},
-			"name":"FLO-02_Arbol_zancudo",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-02_Arbol_zancudo",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.9399999976158142
+				"metallicFactor": 0,
+				"roughnessFactor": 0.9399999976158142
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-02_Arbol_zancudo_a",
-			"primitives":[
+			"name": "FLO-02_Arbol_zancudo_a",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 4,
+						"NORMAL": 5,
+						"TEXCOORD_0": 6,
+						"COLOR_0": 7
 					},
-					"indices":3,
-					"material":0
+					"indices": 8,
+					"material": 0
 				}
 			]
 		},
 		{
-			"name":"FLO-02_Arbol_zancudo_a-colonly",
-			"primitives":[
+			"name": "FLO-02_Arbol_zancudo_a-colonly",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5,
-						"TEXCOORD_0":6
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
 					},
-					"indices":7
+					"indices": 3
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-02_atlas",
-			"uri":"FLO-02_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-02_atlas",
+			"uri": "FLO-02_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":4250,
-			"max":[
-				2.4281539916992188,
-				8.90999984741211,
-				2.2090282440185547
-			],
-			"min":[
-				-2.1054933071136475,
-				-0.05000000074505806,
-				-2.1133477687835693
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":4250,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":4250,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":7164,
-			"type":"SCALAR"
-		},
-		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":1302,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1302,
+			"max": [
 				2.257443428039551,
 				2.638000011444092,
 				2.2090282440185547
 			],
-			"min":[
+			"min": [
 				-2.1054933071136475,
 				-0.05000000074505806,
 				-2.1133477687835693
 			],
-			"type":"VEC3"
+			"type": "VEC3"
 		},
 		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":1302,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1302,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":6,
-			"componentType":5126,
-			"count":1302,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1302,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":7,
-			"componentType":5123,
-			"count":1998,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5123,
+			"count": 1998,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 2711,
+			"type": "VEC3",
+			"min": [
+				-1.8753241300582886,
+				-0.09295675903558731,
+				-2.2870190143585205
+			],
+			"max": [
+				2.366401433944702,
+				8.589179992675781,
+				2.3696186542510986
+			]
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 2711,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 2711,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5121,
+			"count": 2711,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5123,
+			"count": 3810,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":51000,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 15624,
+			"byteOffset": 0,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":51000,
-			"byteOffset":51000,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 15624,
+			"byteOffset": 15624,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":34000,
-			"byteOffset":102000,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 10416,
+			"byteOffset": 31248,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":14328,
-			"byteOffset":136000,
-			"target":34963
+			"buffer": 0,
+			"byteLength": 3996,
+			"byteOffset": 41664,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":15624,
-			"byteOffset":150328,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 45660,
+			"byteLength": 32532,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":15624,
-			"byteOffset":165952,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 78192,
+			"byteLength": 32532,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":10416,
-			"byteOffset":181576,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 110724,
+			"byteLength": 21688,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3996,
-			"byteOffset":191992,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 132412,
+			"byteLength": 10844,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 143256,
+			"byteLength": 7620,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":195988,
-			"uri":"FLO-02_Arbol_zancudo_a.bin"
+			"byteLength": 150876,
+			"uri": "FLO-02_Arbol_zancudo_a.bin"
 		}
 	]
 }

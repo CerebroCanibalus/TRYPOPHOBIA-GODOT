@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"f6baed1d577d0ec633471e493683473f",
-				"generado_por":"construir_flo03.py"
+			"extras": {
+				"huella_generada": "f6baed1d577d0ec633471e493683473f",
+				"generado_por": "construir_flo03.py"
 			},
-			"mesh":0,
-			"name":"FLO-03_Barbacana"
+			"mesh": 0,
+			"name": "FLO-03_Barbacana"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.20000000298023224
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.20000000298023224
 				}
 			},
-			"name":"FLO-03_Barbacana",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-03_Barbacana",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.949999988079071
+				"metallicFactor": 0,
+				"roughnessFactor": 0.949999988079071
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-03_Barbacana",
-			"primitives":[
+			"name": "FLO-03_Barbacana",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-03_atlas",
-			"uri":"FLO-03_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-03_atlas",
+			"uri": "FLO-03_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":1244,
-			"max":[
-				0.5783073902130127,
-				3.18789005279541,
-				0.6110749840736389
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 884,
+			"type": "VEC3",
+			"min": [
+				-0.5537113547325134,
+				-0.00039743652450852096,
+				-0.5776270627975464
 			],
-			"min":[
-				-0.5901046991348267,
-				0,
-				-0.6051908731460571
-			],
-			"type":"VEC3"
+			"max": [
+				0.5260578393936157,
+				3.119999885559082,
+				0.6380857229232788
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":1244,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 884,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":1244,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 884,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1842,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 884,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1920,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":14928,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 10608,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":14928,
-			"byteOffset":14928,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 10608,
+			"byteLength": 10608,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":9952,
-			"byteOffset":29856,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 21216,
+			"byteLength": 7072,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3684,
-			"byteOffset":39808,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 28288,
+			"byteLength": 3536,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 31824,
+			"byteLength": 3840,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":43492,
-			"uri":"FLO-03_Barbacana.bin"
+			"byteLength": 35664,
+			"uri": "FLO-03_Barbacana.bin"
 		}
 	]
 }

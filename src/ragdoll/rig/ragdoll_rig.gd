@@ -49,10 +49,26 @@ class_name RagdollRig
 ## ---- CADENAS IK ---------------------------------------------------------
 ## -----------------------------------------------------------------------
 
-## Cadenas IK de los brazos (raiz -> medio -> extremo). Se aplican al
-## `TwoBoneIK3D` y se usan para medir el alcance real del brazo.
+## Cadenas IK de los brazos (raiz -> medio -> extremo). Se usan para medir el
+## alcance real del brazo y para el estiron de agarre.
 @export var ik_arm_left := {"root": &"LArm1", "mid": &"LArm2", "end": &"LArm2.001"}
 @export var ik_arm_right := {"root": &"RArm1", "mid": &"RArm2", "end": &"RArm2.001"}
+
+## Cadenas IK de las PIERNAS (cadera -> rodilla -> tobillo). Las usa el
+## `ResolverIK` para resolver la pata contra `IK_Foot`/`IK_Knee`. :v
+@export var ik_leg_left := {"root": &"thigh.L", "mid": &"shin.L", "end": &"foot.L"}
+@export var ik_leg_right := {"root": &"thigh.R", "mid": &"shin.R", "end": &"foot.R"}
+
+## Huesos IK del MODELO (objetivos y polos del solver). Mapeo canonico ->
+## nombre real: `foot_l`, `foot_r`, `knee_l`, `knee_r`, `hand_l`, `hand_r`,
+## `elbow_l`, `elbow_r` (+ `look` opcional). Son huesos auxiliares, NO
+## deformantes y SIN `PhysicalBone3D`. Ver `docs/ragdoll/ik_en_modelos.md`. :v
+@export var ik_bones: Dictionary = {}
+
+## Los 8 slots IK obligatorios (ver `docs/ragdoll/ik_en_modelos.md`). :v
+const IK_REQUERIDOS := [
+	"foot_l", "foot_r", "knee_l", "knee_r",
+	"hand_l", "hand_r", "elbow_l", "elbow_r"]
 
 ## -----------------------------------------------------------------------
 ## ---- FILTROS POR NOMBRE (fallback cuando el hueso no tiene grupo) ------
@@ -74,22 +90,6 @@ class_name RagdollRig
 @export var foot_name_token: String = "foot"
 
 ## -----------------------------------------------------------------------
-## ---- CLIPS --------------------------------------------------------------
-## -----------------------------------------------------------------------
-## Estos nombres DEBEN existir como clips en la `AnimationLibrary`.
-
-## Clip de reposo (el que se reproduce cuando no se camina).
-@export var clip_idle: StringName = &"idle"
-## Clip de paseo (se mezcla con el de reposo segun la velocidad).
-@export var clip_walk: StringName = &"Walk"
-## Los tres clips de la BlendSpace de direccion (por pitch de camara).
-@export var clip_grab_lower: StringName = &"grab_lower"
-@export var clip_grab_middle: StringName = &"grab_middle"
-@export var clip_grab_upper: StringName = &"grab_upper"
-## Clip futuro: dedos cerrandose para "sostener".
-@export var clip_grab_hold: StringName = &""
-
-## -----------------------------------------------------------------------
 ## ---- MIRADA DE CABEZA ---------------------------------------------------
 ## -----------------------------------------------------------------------
 
@@ -98,21 +98,6 @@ class_name RagdollRig
 ## El peso se ACUMULA hacia la punta: el ultimo de la lista recibe el
 ## 100% del giro y los anteriores la parte que les toca (asi el cuello
 ## gira un poco y la cabeza el resto, como una persona de verdad).
-## La ZANCADA del ciclo de paseo (metros por ciclo): lo que avanza el pie
-## en el aire, de la despegue al contacto.
-##
-## Y la DURACION del ciclo (segundos). Con los dos, la VELOCIDAD NATURAL del
-## clip es `walk_stride / walk_cycle` (m/s): es el ritmo al que el pie se
-## mueve si el clip va a su ritmo natural.
-##
-## OJO (medido 2026-11-04): el TimeScale del AnimationTree NO se puede
-## calcular con `velocidad / zancada` (eso son m/s por m, no tiene
-## unidades de tiempo): hay que dividir por la velocidad NATURAL del clip,
-## `zancada / duracion`. Con la formula erronea el ciclo iba a 3,4x de su
-## ritmo (por eso los pies patinaban 3,5 m por ciclo).
-@export var walk_stride := 0.72
-@export var walk_cycle := 0.24
-
 @export var head_look_bones: PackedStringArray = PackedStringArray(["Head"])
 ## Peso POR HUESO (fraccion del giro total). Se normalizan para que sumen 1.
 @export var head_look_weights: PackedFloat32Array = PackedFloat32Array([1.0])
@@ -190,3 +175,29 @@ func group_of(bone_name: StringName) -> String:
 ## sirve contra el clip, se queda donde esta (ver `_calcular_objetivos`). :v
 func is_foot(bone_name: StringName) -> bool:
 	return foot_name_token != "" and String(bone_name).contains(foot_name_token)
+
+
+## Nombre REAL del hueso IK del slot canonico (`foot_l`, `knee_r`...).
+## Devuelve `&""` si el rig no lo declara. :v
+func ik_bone(clave: String) -> StringName:
+	var v: Variant = ik_bones.get(clave, null)
+	if v == null:
+		return &""
+	return StringName(v)
+
+
+## ¿El rig trae los 8 huesos IK obligatorios declarados? :v
+func tiene_ik() -> bool:
+	for k in IK_REQUERIDOS:
+		if ik_bone(String(k)) == &"":
+			return false
+	return true
+
+
+## Cuantos de los 8 huesos IK obligatorios declara el rig (para informes). :v
+func ik_declarados() -> int:
+	var n := 0
+	for k in IK_REQUERIDOS:
+		if ik_bone(String(k)) != &"":
+			n += 1
+	return n

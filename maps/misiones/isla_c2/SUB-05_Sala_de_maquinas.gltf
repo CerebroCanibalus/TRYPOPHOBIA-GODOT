@@ -1,159 +1,173 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"b3ba5ddec60a2c1b1b6137cb917a3dfa",
-				"generado_por":"construir_sub05.py",
-				"colision":"trimalla",
-				"boca_en":"y=0",
-				"fondo_m":7.0,
-				"bancada":[
+			"extras": {
+				"huella_generada": "b3ba5ddec60a2c1b1b6137cb917a3dfa",
+				"generado_por": "construir_sub05.py",
+				"colision": "trimalla",
+				"boca_en": "y=0",
+				"fondo_m": 7.0,
+				"bancada": [
 					-1.1,
 					4.149999952316284,
 					0.4
 				],
-				"cota_entreplanta":3.0,
-				"luminarias_vivas":0
+				"cota_entreplanta": 3.0,
+				"luminarias_vivas": 0
 			},
-			"mesh":0,
-			"name":"SUB-05_Sala_de_maquinas-col"
+			"mesh": 0,
+			"name": "SUB-05_Sala_de_maquinas-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.5
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
 				}
 			},
-			"name":"SUB_base",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "SUB_base",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8500000238418579
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"SUB-05_Sala_de_maquinas",
-			"primitives":[
+			"name": "SUB-05_Sala_de_maquinas",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"SUB-01_atlas",
-			"uri":"SUB-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "SUB-01_atlas",
+			"uri": "SUB-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":600,
-			"max":[
-				3.5,
-				6,
-				0
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1496,
+			"type": "VEC3",
+			"min": [
 				-3.5,
-				0,
+				0.0,
 				-7.099999904632568
 			],
-			"type":"VEC3"
+			"max": [
+				3.5,
+				6.0,
+				-0.0
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":600,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1496,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":600,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1496,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":900,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1496,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 4998,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":7200,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 17952,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":7200,
-			"byteOffset":7200,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 17952,
+			"byteLength": 17952,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4800,
-			"byteOffset":14400,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 35904,
+			"byteLength": 11968,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1800,
-			"byteOffset":19200,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 47872,
+			"byteLength": 5984,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 53856,
+			"byteLength": 9996,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":21000,
-			"uri":"SUB-05_Sala_de_maquinas.bin"
+			"byteLength": 63852,
+			"uri": "SUB-05_Sala_de_maquinas.bin"
 		}
 	]
 }

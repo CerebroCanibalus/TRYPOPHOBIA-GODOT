@@ -1,149 +1,163 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"851219472435bf18ced2e173d208824b",
-				"generado_por":"construir_flo15.py"
+			"extras": {
+				"huella_generada": "851219472435bf18ced2e173d208824b",
+				"generado_por": "construir_flo15.py"
 			},
-			"mesh":0,
-			"name":"FLO-15_Zancudo_caido-col"
+			"mesh": 0,
+			"name": "FLO-15_Zancudo_caido-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.23999999463558197
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.23999999463558197
 				}
 			},
-			"name":"FLO-15_Zancudo_caido",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FLO-15_Zancudo_caido",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.9300000071525574
+				"metallicFactor": 0,
+				"roughnessFactor": 0.9300000071525574
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FLO-15_Zancudo_caido",
-			"primitives":[
+			"name": "FLO-15_Zancudo_caido",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FLO-15_atlas",
-			"uri":"FLO-15_atlas.png"
+			"mimeType": "image/png",
+			"name": "FLO-15_atlas",
+			"uri": "FLO-15_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":1376,
-			"max":[
-				7.533632755279541,
-				2.3239047527313232,
-				1.7823688983917236
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1184,
+			"type": "VEC3",
+			"min": [
+				-0.34900006651878357,
+				-0.22224348783493042,
+				-1.510357141494751
 			],
-			"min":[
-				-0.3389136791229248,
-				-0.03573721647262573,
-				-1.5430421829223633
-			],
-			"type":"VEC3"
+			"max": [
+				7.450716972351074,
+				2.5131659507751465,
+				1.8519035577774048
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":1376,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1184,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":1376,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1184,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":2022,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1184,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 1920,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":16512,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 14208,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":16512,
-			"byteOffset":16512,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 14208,
+			"byteLength": 14208,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":11008,
-			"byteOffset":33024,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 28416,
+			"byteLength": 9472,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":4044,
-			"byteOffset":44032,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 37888,
+			"byteLength": 4736,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 42624,
+			"byteLength": 3840,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":48076,
-			"uri":"FLO-15_Zancudo_caido.bin"
+			"byteLength": 46464,
+			"uri": "FLO-15_Zancudo_caido.bin"
 		}
 	]
 }

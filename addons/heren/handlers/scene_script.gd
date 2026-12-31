@@ -65,6 +65,8 @@ class WorkerCtx extends RefCounted:
 	var _changes: Dictionary = {"added": [], "removed": [], "instanced": [], "templates": []}
 	var _touched: Array = []  # Nodes tocados (para coords del receipt)
 	var _snapshots: Array = []  # [{path, tier}] via ctx.snapshot_subtree(path, tier)
+	var _last_visual: Dictionary = {}  # ultimo visual del receipt (o(###o))
+	var _capture_seq: int = 0
 	var _root_set: bool = false
 
 	func setup(handler: Node, root: Node, scene_path: String, read_only: bool) -> void:
@@ -273,6 +275,21 @@ class WorkerCtx extends RefCounted:
 		_snapshots.append({"path": rel, "tier": sub_tier})
 		return true
 
+	## Captura anclada (Fase 3): foto del viewport recortada al nodo ancla,
+	## con screen_rect/diff en el receipt. spec: {"node": "./Ruta",
+	## "max_size": 512, "annotate": true}. La 2a captura con la misma ancla
+	## trae diff_vs_before_pct contra la 1a. (o(###o))
+	func capture(spec: Dictionary = {}) -> Dictionary:
+		if _handler == null:
+			return {"ok": false, "error": "capture_unavailable: ctx sin handler (worker detached/test sin editor)"}
+		var r: Dictionary = _handler._capture_visual(self, spec)
+		if bool(r.get("ok", false)):
+			_last_visual = r
+			var lite: Dictionary = r.duplicate()
+			lite.erase("__image_base64")
+			return lite
+		return r
+
 	# ------------------------------------------------------------ internals
 
 	func _fail(msg: String) -> void:
@@ -449,6 +466,7 @@ func handle_run(args: Dictionary) -> Dictionary:
 		receipt["error"] = ctx._error
 		if read_only and root != null:
 			root.free()
+		_attach_visual(receipt, ctx)
 		return receipt
 
 	# 7) Modo inspect: liberar instancia detached, NUNCA guardar.
@@ -457,6 +475,7 @@ func handle_run(args: Dictionary) -> Dictionary:
 			root.free()
 		receipt["scene_saved"] = false
 		receipt["coords"] = _receipt_coords(ctx, tier)
+		_attach_visual(receipt, ctx)
 		return receipt
 
 	# 8) Save transaccional: SOLO si el worker marcó modified.
@@ -465,6 +484,7 @@ func handle_run(args: Dictionary) -> Dictionary:
 		if root == null:
 			receipt["ran"] = false
 			receipt["error"] = "worker marcó modified pero no hay root — usa ctx.set_scene_root(root) para escenas nuevas"
+			_attach_visual(receipt, ctx)
 			return receipt
 		var save_result := _save_scene(root, scene_path)
 		if not save_result.get("ok", false):
@@ -474,6 +494,7 @@ func handle_run(args: Dictionary) -> Dictionary:
 			receipt["error"] = str(save_result.get("error", "save_failed"))
 			receipt["scene_saved"] = false
 			receipt["snapshot_restored"] = restored
+			_attach_visual(receipt, ctx)
 			return receipt
 		scene_saved = true
 
@@ -486,6 +507,7 @@ func handle_run(args: Dictionary) -> Dictionary:
 			receipt["scene_saved"] = false
 			receipt["snapshot_restored"] = restored
 			receipt["validation"] = vres
+			_attach_visual(receipt, ctx)
 			return receipt
 		receipt["validation"] = {"ok": true, "valid": true}
 
@@ -494,11 +516,222 @@ func handle_run(args: Dictionary) -> Dictionary:
 	receipt["coords"] = _receipt_coords(ctx, tier)
 	if root != null:
 		receipt["scene_node_count"] = _count_nodes(root)
+	_attach_visual(receipt, ctx)
 	return receipt
 
 
 ## scene_script/list — workers guardados en res://.heren/scripts/ (memoria
 ## del proyecto: workers reutilizables que el agente persiste).
+# ============================================================
+# Captura anclada (Fase 3): viewport -> recorte al nodo -> receipt visual.
+# El ancla espacial sale de coords (AABB global / bbox 2D); el diff compara
+# contra la PRIMERA captura de la misma ancla en este worker. (o(###o))
+# ============================================================
+
+var _visual_baselines: Dictionary = {}  # "escena|ancla" -> Image RGB8 (diff entre llamadas) (o(###o))
+
+
+func _attach_visual(receipt: Dictionary, ctx: WorkerCtx) -> void:
+	if ctx._last_visual.is_empty():
+		return
+	if receipt.has("__image_base64"):
+		return
+	receipt["visual"] = ctx._last_visual.get("visual", {})
+	if ctx._last_visual.has("__image_base64"):
+		receipt["__image_base64"] = ctx._last_visual["__image_base64"]
+		receipt["__image_format"] = ctx._last_visual.get("__image_format", "image/jpeg")
+
+
+func _capture_visual(ctx: WorkerCtx, spec: Dictionary) -> Dictionary:
+	var ei := _editor_interface()
+	if ei == null:
+		return {"ok": false, "error": "capture_unavailable: sin EditorInterface (requiere editor vivo con viewport)"}
+	var root: Node = ctx._root
+	if root == null:
+		return {"ok": false, "error": "capture_failed: el ctx no tiene root de escena"}
+	var node_path: String = str(spec.get("node", ""))
+	var anchor: Node = null
+	if node_path != "":
+		anchor = root.get_node_or_null(NodePath(node_path))
+		if anchor == null:
+			return {"ok": false, "error": "capture_failed: nodo no existe '%s'" % node_path}
+	var dim3d: bool = (root is Node3D) or (anchor is Node3D)
+	var vp: Viewport
+	if dim3d:
+		vp = ei.get_editor_viewport_3d()
+	else:
+		vp = ei.get_editor_viewport_2d()
+	if vp == null:
+		return {"ok": false, "error": "capture_failed: viewport del editor no disponible"}
+	var tex: Texture2D = vp.get_texture()
+	if tex == null:
+		return {"ok": false, "error": "capture_failed: textura del viewport vacia"}
+	var img: Image = tex.get_image()
+	if img == null or img.is_empty():
+		return {"ok": false, "error": "capture_failed: imagen del viewport vacia (editor sin renderizar?)"}
+	var vw: int = img.get_width()
+	var vh: int = img.get_height()
+	var projected: bool = false
+	var rect := Rect2(0, 0, vw, vh)
+	var cam_name: String = ""
+	if anchor != null and dim3d:
+		var cam: Camera3D = vp.get_camera_3d()
+		if cam != null:
+			cam_name = str(cam.name)
+			var found: Array = _anchor_world_aabb(anchor)
+			var aabb: AABB = found[0]
+			if bool(found[1]):
+				var minp := Vector2(INF, INF)
+				var maxp := Vector2(-INF, -INF)
+				var behind: bool = false
+				for cx in [aabb.position.x, aabb.position.x + aabb.size.x]:
+					for cy in [aabb.position.y, aabb.position.y + aabb.size.y]:
+						for cz in [aabb.position.z, aabb.position.z + aabb.size.z]:
+							var corner := Vector3(cx, cy, cz)
+							if cam.is_position_behind(corner):
+								behind = true
+							var sp: Vector2 = cam.unproject_position(corner)
+							minp = minp.min(sp)
+							maxp = maxp.max(sp)
+				if not behind:
+					rect = Rect2(minp - Vector2(4, 4), (maxp - minp) + Vector2(8, 8))
+					projected = true
+	elif anchor != null:
+		var wrect := Rect2()
+		var has_rect: bool = false
+		if anchor is Control:
+			wrect = (anchor as Control).get_global_rect()
+			has_rect = true
+		else:
+			var bb: Dictionary = HerenCoords._bbox_of_2d(anchor)
+			if not bb.is_empty():
+				wrect = Rect2(float(bb.get("x", 0.0)), float(bb.get("y", 0.0)), float(bb.get("w", 0.0)), float(bb.get("h", 0.0)))
+				has_rect = true
+		if has_rect:
+			var xf: Transform2D = vp.get_canvas_transform()
+			var c1: Vector2 = xf * wrect.position
+			var c2: Vector2 = xf * (wrect.position + wrect.size)
+			rect = Rect2(c1.min(c2) - Vector2(4, 4), (c2 - c1).abs() + Vector2(8, 8))
+			projected = true
+	rect = rect.intersection(Rect2(0, 0, vw, vh))
+	if rect.size.x < 1.0 or rect.size.y < 1.0:
+		rect = Rect2(0, 0, vw, vh)
+		projected = false
+	var cropped: Image = img.get_region(Rect2i(int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)))
+	var max_size: int = int(spec.get("max_size", 512))
+	if max_size > 0 and (cropped.get_width() > max_size or cropped.get_height() > max_size):
+		var s: float = float(max_size) / float(maxi(cropped.get_width(), cropped.get_height()))
+		cropped.resize(maxi(1, int(round(cropped.get_width() * s))), maxi(1, int(round(cropped.get_height() * s))), Image.INTERPOLATE_LANCZOS)
+	var key: String = str(ctx._scene_path) + "|" + (node_path if node_path != "" else ("viewport3d" if dim3d else "viewport2d"))
+	var diff_pct: float = -1.0
+	if bool(spec.get("baseline", false)) or not _visual_baselines.has(key):
+		# Baseline nueva: 1a captura de esta ancla (o reset explicito). El
+		# diff se mide en llamadas POSTERIORES: dentro del mismo worker el
+		# viewport aun no redibuja (mismo frame) y el diff daria 0 falso.
+		var stored: Image = cropped.duplicate() as Image
+		stored.convert(Image.FORMAT_RGB8)
+		_visual_baselines[key] = stored
+		if bool(spec.get("baseline", false)):
+			diff_pct = 0.0
+	else:
+		diff_pct = _image_diff_pct(_visual_baselines[key] as Image, cropped)
+	if bool(spec.get("annotate", false)):
+		_draw_border(cropped)
+	ctx._capture_seq += 1
+	var fname: String = "capture_%d_%d.jpg" % [int(Time.get_unix_time_from_system()), ctx._capture_seq]
+	var rel: String = "res://.heren/captures/" + fname
+	ensure_dir(rel)
+	var save_err: int = cropped.save_jpg(ProjectSettings.globalize_path(rel), 0.82)
+	var jpg: PackedByteArray = cropped.save_jpg_to_buffer(0.82)
+	var mime: String = "image/jpeg"
+	if jpg.is_empty():
+		jpg = cropped.save_png_to_buffer()
+		mime = "image/png"
+		rel = rel.replace(".jpg", ".png")
+		save_err = cropped.save_png(ProjectSettings.globalize_path(rel))
+	var visual: Dictionary = {
+		"anchor": {
+			"node_path": node_path,
+			"projected": projected,
+			"screen_rect": [int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)],
+			"camera": cam_name if cam_name != "" else null,
+			"viewport": [vw, vh],
+		},
+		"path": rel,
+		"saved": save_err == OK,
+		"width": cropped.get_width(),
+		"height": cropped.get_height(),
+	}
+	if diff_pct >= 0.0:
+		visual["diff_vs_before_pct"] = diff_pct
+	return {"ok": true, "visual": visual, "__image_base64": Marshalls.raw_to_base64(jpg), "__image_format": mime}
+
+
+func _anchor_world_aabb(node: Node) -> Array:
+	# Union de TODA la geometria visible del subarbol: un personaje con
+	# varias mallas (cuerpo+cabeza+brazos) se recorta entero, no solo a
+	# la primera malla encontrada. (o(###o))
+	var boxes: Array = []
+	_collect_world_aabbs(node, boxes)
+	if boxes.is_empty():
+		return [AABB(), false]
+	var aabb: AABB = boxes[0]
+	for i in range(1, boxes.size()):
+		aabb = aabb.merge(boxes[i] as AABB)
+	return [aabb, true]
+
+
+func _collect_world_aabbs(node: Node, out: Array) -> void:
+	if node is GeometryInstance3D:
+		var gi := node as GeometryInstance3D
+		var shown: bool = gi.is_visible_in_tree() if gi.is_inside_tree() else gi.visible
+		if shown:
+			gi.force_update_transform()  # el padre pudo moverse en este mismo tick (o(###o))
+			var xf: Transform3D = gi.global_transform if gi.is_inside_tree() else gi.transform
+			out.append(xf * gi.get_aabb())
+	for child in node.get_children():
+		if child is Node:
+			_collect_world_aabbs(child as Node, out)
+
+
+func _draw_border(img: Image) -> void:
+	var c := Color(1.0, 0.15, 0.15)
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var t: int = mini(3, mini(w, h))
+	if t <= 0:
+		return
+	img.fill_rect(Rect2i(0, 0, w, t), c)
+	img.fill_rect(Rect2i(0, h - t, w, t), c)
+	img.fill_rect(Rect2i(0, 0, t, h), c)
+	img.fill_rect(Rect2i(w - t, 0, t, h), c)
+
+
+func _image_diff_pct(a_img: Image, b_img: Image) -> float:
+	var a: Image = a_img.duplicate() as Image
+	var b: Image = b_img.duplicate() as Image
+	if a.get_width() != b.get_width() or a.get_height() != b.get_height():
+		b.resize(a.get_width(), a.get_height(), Image.INTERPOLATE_BILINEAR)
+	a.convert(Image.FORMAT_RGB8)
+	b.convert(Image.FORMAT_RGB8)
+	var da: PackedByteArray = a.get_data()
+	var db: PackedByteArray = b.get_data()
+	var n: int = mini(da.size(), db.size())
+	if n == 0:
+		return 0.0
+	var sampled: int = 0
+	var changed: int = 0
+	var i: int = 0
+	while i < n:
+		sampled += 1
+		if da[i] != db[i]:
+			changed += 1
+		i += 48
+	if sampled == 0:
+		return 0.0
+	return round(float(changed) * 1000.0 / float(sampled)) / 10.0
+
+
 func handle_list(args: Dictionary) -> Dictionary:
 	var out: Array = []
 	_walk_gd(LIBRARY_DIR, out)

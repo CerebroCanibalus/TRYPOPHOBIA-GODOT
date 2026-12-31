@@ -1,150 +1,164 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"732e2cba21e820578f87e391afea9345",
-				"generado_por":"construir_ind07.py",
-				"colision":"trimalla"
+			"extras": {
+				"huella_generada": "732e2cba21e820578f87e391afea9345",
+				"generado_por": "construir_ind07.py",
+				"colision": "trimalla"
 			},
-			"mesh":0,
-			"name":"IND-07_Bomba_de_achique-col"
+			"mesh": 0,
+			"name": "IND-07_Bomba_de_achique-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.5600000023841858
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5600000023841858
 				}
 			},
-			"name":"IND-07_Bomba_de_achique",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "IND-07_Bomba_de_achique",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.7799999713897705
+				"metallicFactor": 0,
+				"roughnessFactor": 0.7799999713897705
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"IND-07_Bomba_de_achique",
-			"primitives":[
+			"name": "IND-07_Bomba_de_achique",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"IND-07_atlas",
-			"uri":"IND-07_atlas.png"
+			"mimeType": "image/png",
+			"name": "IND-07_atlas",
+			"uri": "IND-07_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":2426,
-			"max":[
-				1.2999999523162842,
-				3.4000000953674316,
-				0
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 10478,
+			"type": "VEC3",
+			"min": [
 				-1.2999999523162842,
-				0,
+				0.0,
 				-2.200000047683716
 			],
-			"type":"VEC3"
+			"max": [
+				1.2999999523162842,
+				3.4000000953674316,
+				0.0
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":2426,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 10478,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":2426,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 10478,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":4020,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 10478,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 23652,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":29112,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 125736,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":29112,
-			"byteOffset":29112,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 125736,
+			"byteLength": 125736,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":19408,
-			"byteOffset":58224,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 251472,
+			"byteLength": 83824,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":8040,
-			"byteOffset":77632,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 335296,
+			"byteLength": 41912,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 377208,
+			"byteLength": 47304,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":85672,
-			"uri":"IND-07_Bomba_de_achique.bin"
+			"byteLength": 424512,
+			"uri": "IND-07_Bomba_de_achique.bin"
 		}
 	]
 }

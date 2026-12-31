@@ -1,152 +1,166 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"RUI-06_Piramide",
-				"plataforma_z":10.079999999999998,
-				"lado":32.2,
-				"r_pie":17.900000000000002,
-				"contrahuella":0.24
+			"extras": {
+				"generado_por": "RUI-06_Piramide",
+				"plataforma_z": 10.079999999999998,
+				"lado": 32.2,
+				"r_pie": 17.900000000000002,
+				"contrahuella": 0.24
 			},
-			"mesh":0,
-			"name":"RUI-06_Piramide-col"
+			"mesh": 0,
+			"name": "RUI-06_Piramide-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"RUI-06_Piramide_0",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "RUI-06_Piramide_0",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"RUI-06_Piramide",
-			"primitives":[
+			"name": "RUI-06_Piramide",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"RUI_muro",
-			"uri":"RUI_muro.png"
+			"mimeType": "image/png",
+			"name": "RUI_muro",
+			"uri": "RUI_muro.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":19556,
-			"max":[
-				17.899999618530273,
-				10.420000076293945,
-				17.899999618530273
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 32599,
+			"type": "VEC3",
+			"min": [
+				-17.90427017211914,
+				0.0,
+				-17.90632438659668
 			],
-			"min":[
-				-17.899999618530273,
-				0,
-				-17.899999618530273
-			],
-			"type":"VEC3"
+			"max": [
+				17.90554428100586,
+				10.452009201049805,
+				17.90929412841797
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":19556,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 32599,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":19556,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 32599,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":29334,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 32599,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 47202,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":234672,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 391188,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":234672,
-			"byteOffset":234672,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 391188,
+			"byteLength": 391188,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":156448,
-			"byteOffset":469344,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 782376,
+			"byteLength": 260792,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":58668,
-			"byteOffset":625792,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 1043168,
+			"byteLength": 130396,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 1173564,
+			"byteLength": 94404,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":684460,
-			"uri":"RUI-06_Piramide.bin"
+			"byteLength": 1267968,
+			"uri": "RUI-06_Piramide.bin"
 		}
 	]
 }

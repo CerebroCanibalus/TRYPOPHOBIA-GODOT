@@ -13,22 +13,33 @@ extends RayCast3D
 
 const ReticleScript = preload("res://src/ragdoll/character/pointer_reticle.gd")
 
-## Distancia maxima del rayo (m). Mantenerla cerca del alcance REAL del brazo:
-## mas alla, el reticle prometeria objetivos que la mano nunca puede tocar.
-@export var interact_range := 0.9
+## Distancia maxima del rayo (m). Antes 0.9 y desde el PECHO/PIVOTE: la caja
+## tipica delante en el suelo (0.8 m) quedaba FUERA y no se podia agarrar
+## (medido 2026-12-30). Ahora 1.3: marca objetivo lo que se puede agarrar con
+## la "fuerza" del agarre (el joint trae la caja a la mano, ver
+## `RagdollCharacter.AGARRE_ALCANCE`). :v
+@export var interact_range := 1.3
 ## Destino 3D de las manos (invisible por ahora: es DATA, no decoracion).
 ## Si queda null se busca "Pointer" en la raiz de la escena.
 @export var pointer: Node3D
 ## Reticle 2D. Si queda null se busca "Reticle" en la raiz de la escena.
 @export var reticle: Control
+## Mascara del rayo: capa 1 (mundo) + capa 3 (props agarrables, bit 4 = 5),
+## la MISMA que las areas de agarre. OJO (medido 2026-12-30): en la escena el
+## RayCast tenia la mascara 1 por defecto -> NUNCA golpeaba una caja (capa 4)
+## y el reticle no la marcaba; el agarre solo podia ir por solape del area. :v
+@export_flags_3d_physics var mask_objetivos: int = 1 | 4
 
 var has_target := false
+## Cuerpo golpeado por el rayo cuando `has_target` (null si no).
+var target_body: Node3D = null
 
 var _initialized := false
 
 
 func _ready() -> void:
 	target_position = Vector3(0.0, 0.0, -interact_range)
+	collision_mask = mask_objetivos
 	enabled = true
 	_resolve_refs()
 	_exclude_own_body()
@@ -66,18 +77,45 @@ func _exclude_own_body() -> void:
 		add_exception_rid((b as CollisionObject3D).get_rid())
 
 
+## El pivote de la camara = la CABEZA del personaje. El alcance del brazo se
+## mide desde AQUI, no desde la camara. :v
+func _pivote() -> Node3D:
+	var root := _scene_root()
+	if root == null:
+		return null
+	var p: Variant = root.get("camera_pivot")
+	if p is Node3D:
+		return p as Node3D
+	return null
+
+
 func _physics_process(_delta: float) -> void:
 	if not _initialized:
 		return
-	target_position = Vector3(0.0, 0.0, -interact_range)
-
-	# Punto por defecto: el final del alcance, para que las manos apunten
-	# adelante sin estirarse cuando no hay nada que tocar.
-	var point := global_position - global_transform.basis.z * interact_range
+	# El rayo nace en la camara pero tiene que LLEGAR hasta `interact_range`
+	# del PERSONAJE: en 3a persona la camara esta ~3,6 m DETRAS y un rayo de
+	# 0,9 m no pasaba del personaje -> el destino caia a su ESPALDA y, al
+	# pulsar (que es cuando el brazo apunta al puntero), las manos iban hacia
+	# atras (medido 2026-12-30). :v
+	var centro := global_position
+	var piv := _pivote()
+	if piv != null:
+		centro = piv.global_position
+	var largo := centro.distance_to(global_position) + interact_range
+	target_position = Vector3(0.0, 0.0, -largo)
+	var dir := -global_transform.basis.z.normalized()
+	# Punto por defecto: sobre la linea de mira, a `interact_range` del personaje.
+	var point := global_position + dir * ((centro - global_position).dot(dir) + interact_range)
 	has_target = false
+	target_body = null
 	if is_colliding() and get_collider() is PhysicsBody3D:
-		point = get_collision_point()
-		has_target = true
+		var p := get_collision_point()
+		var rel := p - centro
+		# Vale solo lo que esta DELANTE y al alcance del brazo desde el personaje.
+		if rel.dot(dir) >= 0.0 and rel.length() <= interact_range + 0.001:
+			point = p
+			has_target = true
+			target_body = get_collider() as Node3D
 
 	if pointer != null:
 		pointer.global_position = point
@@ -85,7 +123,7 @@ func _physics_process(_delta: float) -> void:
 	# los scripts: el puntero solo avisa donde esta el objetivo.
 	var root := _scene_root()
 	if root != null and root.has_method("update_hand_targets"):
-		root.update_hand_targets(point, has_target)
+		root.update_hand_targets(point, has_target, target_body)
 	if reticle != null:
 		# Object.set() en vez de `reticle.state = ...`: el export esta tipado
 		# como Control y el analizador no conoce la propiedad `state`.

@@ -1,154 +1,168 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"huella_generada":"ad0d57e70d9e27d0decb3114564785f8",
-				"generado_por":"construir_mar04.py",
-				"colision":"convexa",
-				"tipo":"flote",
-				"linea_flotacion":0.0,
-				"eslora_m":5.4,
-				"escora_grados":0.0
+			"extras": {
+				"huella_generada": "ad0d57e70d9e27d0decb3114564785f8",
+				"generado_por": "construir_mar04.py",
+				"colision": "convexa",
+				"tipo": "flote",
+				"linea_flotacion": 0.0,
+				"eslora_m": 5.4,
+				"escora_grados": 0.0
 			},
-			"mesh":0,
-			"name":"MAR-04_Bote_amarrado_a-convcol"
+			"mesh": 0,
+			"name": "MAR-04_Bote_amarrado_a-convcol"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.36000001430511475
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.36000001430511475
 				}
 			},
-			"name":"PUE-04_tablas",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "PUE-04_tablas",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"MAR-04_Bote_amarrado_a",
-			"primitives":[
+			"name": "MAR-04_Bote_amarrado_a",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"PUE-04_atlas",
-			"uri":"PUE-04_atlas.png"
+			"mimeType": "image/png",
+			"name": "PUE-04_atlas",
+			"uri": "PUE-04_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":184,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 1782,
+			"type": "VEC3",
+			"min": [
+				-2.714658498764038,
+				-0.29986730217933655,
+				-0.8508368730545044
+			],
+			"max": [
 				3.950000047683716,
-				1,
-				0.8500000238418579
-			],
-			"min":[
-				-2.700000047683716,
-				-0.30000001192092896,
-				-0.8500000238418579
-			],
-			"type":"VEC3"
+				1.0,
+				0.8508368730545044
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":184,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 1782,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":184,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 1782,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":276,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 1782,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 2568,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":2208,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 21384,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2208,
-			"byteOffset":2208,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 21384,
+			"byteLength": 21384,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1472,
-			"byteOffset":4416,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 42768,
+			"byteLength": 14256,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":552,
-			"byteOffset":5888,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 57024,
+			"byteLength": 7128,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 64152,
+			"byteLength": 5136,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":6440,
-			"uri":"MAR-04_Bote_amarrado_a.bin"
+			"byteLength": 69288,
+			"uri": "MAR-04_Bote_amarrado_a.bin"
 		}
 	]
 }

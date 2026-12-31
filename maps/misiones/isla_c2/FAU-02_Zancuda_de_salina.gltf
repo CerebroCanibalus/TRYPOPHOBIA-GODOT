@@ -1,211 +1,225 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0,
 				1
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"FAU-02.blend"
+			"extras": {
+				"generado_por": "FAU-02.blend"
 			},
-			"mesh":0,
-			"name":"FAU-02_Zancuda_de_salina"
+			"mesh": 0,
+			"name": "FAU-02_Zancuda_de_salina"
 		},
 		{
-			"mesh":1,
-			"name":"FAU-02_Zancuda_de_salina-convcolonly"
+			"mesh": 1,
+			"name": "FAU-02_Zancuda_de_salina-convcolonly"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.4399999976158142
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.4399999976158142
 				}
 			},
-			"name":"FAU-02_Zancuda_de_salina",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "FAU-02_Zancuda_de_salina",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.7799999713897705
+				"metallicFactor": 0,
+				"roughnessFactor": 0.7799999713897705
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"FAU-02_Zancuda_de_salina",
-			"primitives":[
+			"name": "FAU-02_Zancuda_de_salina",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 3,
+						"NORMAL": 4,
+						"TEXCOORD_0": 5,
+						"COLOR_0": 6
 					},
-					"indices":3,
-					"material":0
+					"indices": 7,
+					"material": 0
 				}
 			]
 		},
 		{
-			"name":"FAU-02_Zancuda_de_salina-convcolonly",
-			"primitives":[
+			"name": "FAU-02_Zancuda_de_salina-convcolonly",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1
 					},
-					"indices":6
+					"indices": 2
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"FAU_atlas",
-			"uri":"FAU_atlas.png"
+			"mimeType": "image/png",
+			"name": "FAU_atlas",
+			"uri": "FAU_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":1066,
-			"max":[
-				0.7809157967567444,
-				1.7300000190734863,
-				0.17227251827716827
-			],
-			"min":[
-				-0.5276405811309814,
-				-0.04678579419851303,
-				-0.17227251827716827
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":1066,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":1066,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1512,
-			"type":"SCALAR"
-		},
-		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":200,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 200,
+			"max": [
 				0.7790841460227966,
 				1.7206218242645264,
 				0.17227251827716827
 			],
-			"min":[
+			"min": [
 				-0.5199999809265137,
 				-0.04678579419851303,
 				-0.17227251827716827
 			],
-			"type":"VEC3"
+			"type": "VEC3"
 		},
 		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":200,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 200,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":6,
-			"componentType":5123,
-			"count":210,
-			"type":"SCALAR"
+			"bufferView": 2,
+			"componentType": 5123,
+			"count": 210,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 1261,
+			"type": "VEC3",
+			"min": [
+				-0.5238108038902283,
+				0.001546153798699379,
+				-0.15812762081623077
+			],
+			"max": [
+				0.779290497303009,
+				1.7094773054122925,
+				0.15812762081623077
+			]
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 1261,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 1261,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5121,
+			"count": 1261,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5123,
+			"count": 3105,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":12792,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 2400,
+			"byteOffset": 0,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":12792,
-			"byteOffset":12792,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 2400,
+			"byteOffset": 2400,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":8528,
-			"byteOffset":25584,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 420,
+			"byteOffset": 4800,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":3024,
-			"byteOffset":34112,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 5220,
+			"byteLength": 15132,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2400,
-			"byteOffset":37136,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 20352,
+			"byteLength": 15132,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2400,
-			"byteOffset":39536,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 35484,
+			"byteLength": 10088,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":420,
-			"byteOffset":41936,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 45572,
+			"byteLength": 5044,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 50616,
+			"byteLength": 6210,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":42356,
-			"uri":"FAU-02_Zancuda_de_salina.bin"
+			"byteLength": 56826,
+			"uri": "FAU-02_Zancuda_de_salina.bin"
 		}
 	]
 }

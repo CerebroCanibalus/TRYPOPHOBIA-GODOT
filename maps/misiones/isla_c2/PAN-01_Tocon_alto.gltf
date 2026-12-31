@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"PAN-01_Tocon_alto"
+			"extras": {
+				"generado_por": "PAN-01_Tocon_alto"
 			},
-			"mesh":0,
-			"name":"PAN-01_Tocon_alto-col"
+			"mesh": 0,
+			"name": "PAN-01_Tocon_alto-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"PAN-01_Tocon_alto_0",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "PAN-01_Tocon_alto_0",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"PAN-01_Tocon_alto",
-			"primitives":[
+			"name": "PAN-01_Tocon_alto",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MAD-01_atlas",
-			"uri":"MAD-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "MAD-01_atlas",
+			"uri": "MAD-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":164,
-			"max":[
-				0.4472000002861023,
-				3.791903257369995,
-				0.538358211517334
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 381,
+			"type": "VEC3",
+			"min": [
+				-0.7010794878005981,
+				-0.054412003606557846,
+				-0.7511974573135376
 			],
-			"min":[
-				-0.5016156435012817,
-				0,
-				-0.47338423132896423
-			],
-			"type":"VEC3"
+			"max": [
+				0.7277657985687256,
+				3.719215154647827,
+				0.6346902251243591
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":164,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 381,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":164,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 381,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":228,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 381,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 738,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":1968,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 4572,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1968,
-			"byteOffset":1968,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 4572,
+			"byteLength": 4572,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1312,
-			"byteOffset":3936,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 9144,
+			"byteLength": 3048,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":456,
-			"byteOffset":5248,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 12192,
+			"byteLength": 1524,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 13716,
+			"byteLength": 1476,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":5704,
-			"uri":"PAN-01_Tocon_alto.bin"
+			"byteLength": 15192,
+			"uri": "PAN-01_Tocon_alto.bin"
 		}
 	]
 }

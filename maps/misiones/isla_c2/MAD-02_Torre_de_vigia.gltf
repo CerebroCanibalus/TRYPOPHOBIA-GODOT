@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"construir_mad02.py"
+			"extras": {
+				"generado_por": "construir_mad02.py"
 			},
-			"mesh":0,
-			"name":"MAD-02_Torre_de_vigia-col"
+			"mesh": 0,
+			"name": "MAD-02_Torre_de_vigia-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.23999999463558197
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.23999999463558197
 				}
 			},
-			"name":"MAD-02_Torre_de_vigia",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "MAD-02_Torre_de_vigia",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.9200000166893005
+				"metallicFactor": 0,
+				"roughnessFactor": 0.9200000166893005
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"MAD-02_Torre_de_vigia",
-			"primitives":[
+			"name": "MAD-02_Torre_de_vigia",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"MAD-01_atlas",
-			"uri":"MAD-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "MAD-01_atlas",
+			"uri": "MAD-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":2684,
-			"max":[
-				2.8847968578338623,
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 12372,
+			"type": "VEC3",
+			"min": [
+				-2.8844962120056152,
+				-0.014278444461524487,
+				-2.603630781173706
+			],
+			"max": [
+				2.8844962120056152,
 				11.949999809265137,
-				2.885201930999756
-			],
-			"min":[
-				-2.8847968578338623,
-				-0.01589343324303627,
-				-2.6093740463256836
-			],
-			"type":"VEC3"
+				2.8848726749420166
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":2684,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 12372,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":2684,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 12372,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":3972,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 12372,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 30312,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":32208,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 148464,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":32208,
-			"byteOffset":32208,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 148464,
+			"byteLength": 148464,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":21472,
-			"byteOffset":64416,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 296928,
+			"byteLength": 98976,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":7944,
-			"byteOffset":85888,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 395904,
+			"byteLength": 49488,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 445392,
+			"byteLength": 60624,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":93832,
-			"uri":"MAD-02_Torre_de_vigia.bin"
+			"byteLength": 506016,
+			"uri": "MAD-02_Torre_de_vigia.bin"
 		}
 	]
 }

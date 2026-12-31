@@ -1,159 +1,173 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"broto_x":-75.0,
-				"broto_y":59.0,
-				"broto_z":5.131206572294792,
-				"broto_r_sala":16.7,
-				"broto_modulo":7.0,
-				"broto_n_modulos":2,
-				"broto_r_final":9.7,
-				"broto_rumbos":[
+			"extras": {
+				"broto_x": -75.0,
+				"broto_y": 59.0,
+				"broto_z": 5.131206572294792,
+				"broto_r_sala": 16.7,
+				"broto_modulo": 7.0,
+				"broto_n_modulos": 2,
+				"broto_r_final": 9.7,
+				"broto_rumbos": [
 					0.0,
 					3.141592653589793,
 					1.5707963267948966
 				]
 			},
-			"mesh":0,
-			"name":"Broto_recercado-col"
+			"mesh": 0,
+			"name": "Broto_recercado-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.5
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
 				}
 			},
-			"name":"SUB_base",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "SUB_base",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8500000238418579
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8500000238418579
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"Broto_recercado",
-			"primitives":[
+			"name": "Broto_recercado",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"SUB-01_atlas",
-			"uri":"SUB-01_atlas.png"
+			"mimeType": "image/png",
+			"name": "SUB-01_atlas",
+			"uri": "SUB-01_atlas.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":57224,
-			"max":[
-				-24.401708602905273,
-				18.581207275390625,
-				-41.805023193359375
-			],
-			"min":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 65906,
+			"type": "VEC3",
+			"min": [
 				-125.5982894897461,
 				5.131206512451172,
 				-75.77980041503906
 			],
-			"type":"VEC3"
+			"max": [
+				-24.401708602905273,
+				18.581207275390625,
+				-41.805023193359375
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":57224,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 65906,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":57224,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 65906,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":85836,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 65906,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5125,
+			"count": 90333,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":686688,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 790872,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":686688,
-			"byteOffset":686688,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 790872,
+			"byteLength": 790872,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":457792,
-			"byteOffset":1373376,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 1581744,
+			"byteLength": 527248,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":171672,
-			"byteOffset":1831168,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 2108992,
+			"byteLength": 263624,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 2372616,
+			"byteLength": 361332,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":2002840,
-			"uri":"Broto_recercado.bin"
+			"byteLength": 2733948,
+			"uri": "Broto_recercado.bin"
 		}
 	]
 }

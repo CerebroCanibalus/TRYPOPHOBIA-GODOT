@@ -1,148 +1,162 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.2.40",
+		"version": "2.0"
 	},
-	"extensionsUsed":[
+	"extensionsUsed": [
 		"KHR_materials_specular"
 	],
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"extras":{
-				"generado_por":"RUI-02_Muelle_de_sillar_tramo"
+			"extras": {
+				"generado_por": "RUI-02_Muelle_de_sillar_tramo"
 			},
-			"mesh":0,
-			"name":"RUI-02_Muelle_de_sillar_tramo-col"
+			"mesh": 0,
+			"name": "RUI-02_Muelle_de_sillar_tramo-col"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0.3199999928474426
+			"doubleSided": true,
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.3199999928474426
 				}
 			},
-			"name":"RUI-02_Muelle_de_sillar_tramo",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "RUI-02_Muelle_de_sillar_tramo",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"RUI-02_Muelle_de_sillar_tramo",
-			"primitives":[
+			"name": "RUI-02_Muelle_de_sillar_tramo",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2,
+						"COLOR_0": 3
 					},
-					"indices":3,
-					"material":0
+					"indices": 4,
+					"material": 0
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"RUI_muro",
-			"uri":"RUI_muro.png"
+			"mimeType": "image/png",
+			"name": "RUI_muro",
+			"uri": "RUI_muro.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":148,
-			"max":[
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 996,
+			"type": "VEC3",
+			"min": [
+				-1.7424999475479126,
+				-3.0,
+				-2.0
+			],
+			"max": [
 				1.7424999475479126,
 				2.220446049250313e-16,
-				2
-			],
-			"min":[
-				-1.7424999475479126,
-				-3,
-				-2
-			],
-			"type":"VEC3"
+				2.0
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":148,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 996,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":148,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 996,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":222,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5121,
+			"count": 996,
+			"type": "VEC4",
+			"normalized": true
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5123,
+			"count": 3324,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":1776,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 11952,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1776,
-			"byteOffset":1776,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 11952,
+			"byteLength": 11952,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":1184,
-			"byteOffset":3552,
-			"target":34962
+			"buffer": 0,
+			"byteOffset": 23904,
+			"byteLength": 7968,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":444,
-			"byteOffset":4736,
-			"target":34963
+			"buffer": 0,
+			"byteOffset": 31872,
+			"byteLength": 3984,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 35856,
+			"byteLength": 6648,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9728,
-			"minFilter":9984
+			"magFilter": 9728,
+			"minFilter": 9984
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":5180,
-			"uri":"RUI-02_Muelle_de_sillar_tramo.bin"
+			"byteLength": 42504,
+			"uri": "RUI-02_Muelle_de_sillar_tramo.bin"
 		}
 	]
 }

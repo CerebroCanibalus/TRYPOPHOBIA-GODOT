@@ -70,16 +70,6 @@ class Options extends RefCounted:
 	## Limite del joint en grados (180 = libre).
 	var swing := 180.0
 	var twist := 180.0
-	## Clips (si se dejan vacios, el forge toma los que encuentre).
-	var clip_idle: StringName = &""
-	var clip_walk: StringName = &""
-	var clip_grab_lower: StringName = &""
-	var clip_grab_middle: StringName = &""
-	var clip_grab_upper: StringName = &""
-	## Biblioteca de animacion (.tres) de donde tomar los nombres de los
-	## clips, si los clips NO estan en el modelo (el caso normal: los
-	## clips se importan aparte).
-	var clips_path := ""
 	## Huesos de la cadena de la mirada (de la base a la punta) y su peso
 	## (fraccion del giro). Es una decision de DISENO: el forge no la puede
 	## deducir.
@@ -89,6 +79,10 @@ class Options extends RefCounted:
 	## (mano -> antebrazo -> brazo).
 	var ik_arm_left := {}
 	var ik_arm_right := {}
+	## Cadenas IK de las piernas. Si se dejan vacias se deducen de los pies
+	## (pie -> espinilla -> muslo).
+	var ik_leg_left := {}
+	var ik_leg_right := {}
 	## Token de nombre que marca los huesos de brazo y de pierna (para los
 	## filtros del PD de los huesos que no declaran grupo).
 	var arm_name_token := ""
@@ -100,7 +94,6 @@ class Result extends RefCounted:
 	var rig: RagdollRig
 	var bridges: Array[StringName] = []      ## Hunos-puente que se anadieron
 	var warnings: PackedStringArray = []
-	var clips_found: PackedStringArray = []
 
 
 ## Construye el rig. Devuelve null si el modelo no se puede leer.
@@ -264,6 +257,22 @@ static func forge(opts: Options) -> Result:
 		rig.ik_arm_left = opts.ik_arm_left
 		rig.ik_arm_right = opts.ik_arm_right
 
+	# --- 4b bis) Huesos IK del MODELO (estandar obligatorio) ------------
+	# Ver `docs/ragdoll/ik_en_modelos.md`: cada modelo jugable trae
+	# `IK_Foot.L/R`, `IK_Knee.L/R`, `IK_Hand.L/R`, `IK_Elbow.L/R`. Aqui solo
+	# se DETECTAN (los huesos los pone el modelo); si falta alguno se avisa.
+	rig.ik_bones = _detectar_ik_bones(skel)
+	for k in RagdollRig.IK_REQUERIDOS:
+		if not rig.ik_bones.has(String(k)):
+			res.warnings.append("el modelo no trae el hueso IK '%s' (ver docs/ragdoll/ik_en_modelos.md)" % k)
+	if opts.ik_leg_left.is_empty() or opts.ik_leg_right.is_empty():
+		var deducidas_p := _deducir_cadena_ik(skel, opts.feet)
+		rig.ik_leg_left = opts.ik_leg_left if not opts.ik_leg_left.is_empty() else deducidas_p[0]
+		rig.ik_leg_right = opts.ik_leg_right if not opts.ik_leg_right.is_empty() else deducidas_p[1]
+	else:
+		rig.ik_leg_left = opts.ik_leg_left
+		rig.ik_leg_right = opts.ik_leg_right
+
 	# --- 4c) Mirada de cabeza ------------------------------------------
 	if opts.head_look_bones.size() > 0:
 		rig.head_look_bones = opts.head_look_bones
@@ -272,20 +281,6 @@ static func forge(opts: Options) -> Result:
 		# Por defecto: el ultimo hueso de la cadena (el de la cabeza).
 		rig.head_look_bones = PackedStringArray([String(opts.head_bone)])
 		rig.head_look_weights = PackedFloat32Array([1.0])
-
-	# --- 5) Clips -------------------------------------------------------
-	var clips := _clips_de(opts.clips_path)
-	if clips.is_empty():
-		clips = _clips_del_modelo(inst)
-	res.clips_found = clips
-	rig.clip_idle = opts.clip_idle if opts.clip_idle != &"" else _clip_simil(clips, "idle")
-	rig.clip_walk = opts.clip_walk if opts.clip_walk != &"" else _clip_simil(clips, "walk")
-	rig.clip_grab_lower = opts.clip_grab_lower if opts.clip_grab_lower != &"" else _clip_prefer(clips, ["lean_back", "grab_lower"])
-	rig.clip_grab_middle = rig.clip_idle
-	rig.clip_grab_upper = opts.clip_grab_upper if opts.clip_grab_upper != &"" else _clip_prefer(clips, ["lean_forward", "grab_upper"])
-	for c in [rig.clip_idle, rig.clip_walk]:
-		if c != &"" and not clips.has(String(c)):
-			res.warnings.append("el clip '%s' no esta en el modelo (clips: %s)" % [c, ", ".join(clips)])
 
 	inst.queue_free()
 	res.rig = rig
@@ -448,36 +443,37 @@ static func _cadena_entre(skel: Skeleton3D, desde: StringName, hasta: StringName
 	return out
 
 
-## Clips que trae el modelo (los del AnimationPlayer o los de su
-## AnimationLibrary).
-static func _clips_del_modelo(inst: Node) -> PackedStringArray:
-	var out := PackedStringArray()
-	for n in inst.find_children("*", "AnimationPlayer", true, false):
-		var ap := n as AnimationPlayer
-		for lib in ap.get_animation_library_list():
-			var l := ap.get_animation_library(lib)
-			if l:
-				for c in l.get_animation_list():
-					if not out.has(String(c)):
-						out.append(String(c))
+## Detecta los huesos IK estandar del modelo (nombre canonico o alias).
+## Devuelve `{ "foot_l": &"IK_Foot.L", ... }`. :v
+static func _detectar_ik_bones(skel: Skeleton3D) -> Dictionary:
+	var out := {}
+	for i in skel.get_bone_count():
+		var n := skel.get_bone_name(i)
+		var k := _slot_ik_de(n)
+		if k != "" and not out.has(k):
+			out[k] = StringName(n)
 	return out
 
 
-## Clips de una biblioteca de animacion (.tres con AnimationLibrary).
-static func _clips_de(path: String) -> PackedStringArray:
-	var out := PackedStringArray()
-	if path == "" or not ResourceLoader.exists(path):
-		return out
-	var lib := load(path)
-	if lib == null:
-		return out
-	if lib is AnimationLibrary:
-		for c in (lib as AnimationLibrary).get_animation_list():
-			out.append(String(c))
-	return out
+## Traduce el nombre de un hueso del modelo al slot IK canonico (o "").
+## Acepta `IK_Foot.L`, `ik_foot_l`, `IK_FootL`... :v
+static func _slot_ik_de(nombre: String) -> String:
+	var norm := nombre.to_lower().replace(".", "").replace("_", "") \
+		.replace("-", "").replace(" ", "")
+	match norm:
+		"ikfootl": return "foot_l"
+		"ikfootr": return "foot_r"
+		"ikkneel": return "knee_l"
+		"ikkneer": return "knee_r"
+		"ikhandl": return "hand_l"
+		"ikhandr": return "hand_r"
+		"ikelbowl": return "elbow_l"
+		"ikelbowr": return "elbow_r"
+		"iklook": return "look"
+	return ""
 
 
-## Deduce la cadena IK de un brazo: mano -> antebrazo -> brazo.
+## Deduce la cadena IK de un brazo (o pierna): extremo -> medio -> raiz.
 static func _deducir_cadena_ik(skel: Skeleton3D, manos: Array[StringName]) -> Array:
 	var out: Array = [{}, {}]
 	for lado in 2:
@@ -529,32 +525,6 @@ static func _masa_recursiva(skel: Skeleton3D, nombre: StringName,
 			total += _masa_recursiva(skel, hijo, con_cuerpo, memo, densidad)
 	memo[nombre] = total
 	return total
-
-
-## Primer clip de la lista que exista (coincidencia exacta o parcial).
-static func _clip_prefer(clips: PackedStringArray, candidatos: Array) -> StringName:
-	for c in candidatos:
-		var n := String(c)
-		for clip in clips:
-			if clip.to_lower() == n.to_lower():
-				return StringName(clip)
-	for c in candidatos:
-		var n := String(c)
-		for clip in clips:
-			if clip.to_lower().contains(n.to_lower()):
-				return StringName(clip)
-	return &""
-
-
-static func _clip_simil(clips: PackedStringArray, wanted: String) -> StringName:
-	var w := wanted.to_lower()
-	for c in clips:
-		if c.to_lower() == w:
-			return StringName(c)
-	for c in clips:
-		if c.to_lower().contains(w):
-			return StringName(c)
-	return &""
 
 
 ## Ordena la tabla por jerarquia (padre antes que hijo).
