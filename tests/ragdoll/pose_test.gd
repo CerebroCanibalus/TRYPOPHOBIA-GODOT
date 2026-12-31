@@ -12,6 +12,8 @@ extends SceneTree
 ##      3.5 = "pasitos"; medido 2026-12-29).
 ##   D) RUMBO: al girar la camara 180 el cuerpo la sigue
 ##      (`body_follows_camera = true`; con false daba dot = -1).
+##   G) LEAN por PITCH: mirar abajo (pitch -30) inclina el pecho adelante
+##      (>= 6 grados), mirar arriba lo echa atras (2026-12-30).
 ##
 ## Uso:
 ##   godot --headless --fixed-fps 60 --path <proj> -s res://tests/ragdoll/pose_test.gd
@@ -187,9 +189,27 @@ func _process(_d: float) -> bool:
 				_f0 = _f
 		8:
 			if t >= 30:
+				# --- G) LEAN por PITCH: mirar abajo inclina ADELANTE -------
+				(_ch.get("camera_pivot") as Node3D).rotation.x = deg_to_rad(-30.0)
+				_fase = 9
+				_f0 = _f
+		9:
+			if t >= 60:
+				_fase_lean("mirar ABAJO", 1.0)
+				(_ch.get("camera_pivot") as Node3D).rotation.x = deg_to_rad(30.0)
+				_fase = 10
+				_f0 = _f
+		10:
+			if t >= 60:
+				_fase_lean("mirar ARRIBA", -1.0)
+				(_ch.get("camera_pivot") as Node3D).rotation.x = 0.0
+				_fase = 11
+				_f0 = _f
+		11:
+			if t >= 15:
 				_fin()
 				quit(0 if _fallos == 0 else 1)
-				_fase = 9
+				_fase = 12
 	return false
 
 
@@ -262,12 +282,19 @@ func _fase_a() -> void:
 	print("    posa: vs_vert=%.1f  codo=%.1f  dx=%.3f  dz=%.3f | err servo=%.1f | pelvis_y=%.3f up_col=%.2f" % [
 		b["vs_vert"], b["codo"], b["dx"], b["dz"], _error_brazo(), _pos("spine").y,
 		_basis("spine").y.dot(Vector3.UP)])
-	_ok(float(b["vs_vert"]) >= 18.0 and float(b["vs_vert"]) <= 30.0,
-		"brazo sup vs vertical en 18..30 grados")
+	# 2026-12-30: la postura de brazos de reposo es la del `idle` del autor
+	# (bbmodel): brazo 35.6 de la vertical en el plano LATERAL, antebrazo a
+	# 13.5 (cierre 22.1). Medido en el servo: vs_vert 31.0, codo 157.9,
+	# dx 0.237, dz 0.000. Antes (24/5/15/15): 20.9 / 159.3 / 0.164 / 0.125
+	# -> el antebrazo iba 20 grados ADELANTE y el hombro se veia caido. :v
+	_ok(float(b["vs_vert"]) >= 26.0 and float(b["vs_vert"]) <= 40.0,
+		"brazo sup vs vertical en 26..40 grados")
 	_ok(float(b["codo"]) >= 150.0 and float(b["codo"]) <= 165.0,
 		"codo en 150..165 grados (brazo relajado, no recto)")
-	_ok(float(b["dx"]) >= 0.10 and float(b["dx"]) <= 0.19,
-		"apertura lateral de la mano 0.10..0.19 m (el clip IDLE: 0.172)")
+	_ok(float(b["dx"]) >= 0.18 and float(b["dx"]) <= 0.30,
+		"apertura lateral de la mano 0.18..0.30 m (pose idle del autor: 0.24)")
+	_ok(absf(float(b["dz"])) <= 0.06,
+		"la mano cuelga en el plano lateral, no adelantada")
 	_ok(_error_brazo() <= 8.0, "error del servo del brazo <= 8 grados")
 	_pelvis_rep = _pos("spine").y
 	_ok(_basis("spine").y.dot(Vector3.UP) > 0.85, "de pie (up_col > 0.85)")
@@ -381,6 +408,23 @@ func _fase_giro() -> void:
 	_ok(_basis("spine").y.dot(Vector3.UP) > 0.7, "sigue de pie tras girar")
 	print("    retardo maximo del dedo durante el giro = %.1f grados" % _lag_max)
 	_ok(_lag_max >= 1.5, "el dedo tiene RETARDO (spring-lag) al girar >= 1.5 grados")
+
+
+## LEAN del torso por pitch de camara (lo que pidio el General 2026-12-30):
+## mirar ABAJO inclina el torso adelante, mirar ARRIBA lo echa atras.
+## `signo` = +1 si se espera pitch POSITIVO del pecho (mirar abajo). :v
+func _fase_lean(titulo: String, signo: float) -> void:
+	print("--- G) LEAN (%s) ---" % titulo)
+	var sk: Skeleton3D = _ch.get("animated_skel")
+	var i := sk.find_bone("spine.003")
+	var q_act := sk.get_bone_global_pose(i).basis.get_rotation_quaternion()
+	var q_rest := sk.get_bone_global_rest(i).basis.get_rotation_quaternion()
+	var dq := q_act * q_rest.inverse()
+	var pitch := rad_to_deg(dq.get_euler().x)
+	print("    pecho spine.003 pitch=%+.1f grados" % pitch)
+	_ok(pitch * signo >= 6.0,
+		"el torso se inclina %s al %s (>= 6 grados)" % [
+			"adelante" if signo > 0.0 else "atras", titulo])
 
 
 func _fin() -> void:

@@ -6,6 +6,24 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
 
 ---
 
+## 2026-12-30 - Hombros: pose `idle` del autor + lean del torso por pitch
+
+**Que:**
+- **Pose de brazos en reposo = la `idle` del autor** (`shiba.bbmodel`, euler ZYX base+kf):
+  `BRAZO_ABD 35.6`, `FLEX 0`, `CODO 0`, `CIERRE 22.1` → brazo 31° de la vertical en el plano
+  lateral y mano `dz=0` (antes 24/5/15/15: brazo 21° y antebrazo 20° adelante).
+- **Lean por pitch en la pose**: `TORSO_LEAN_MIRAR 12°` sumado a la inclinacion del pecho
+  (`- pitch_norm`): mirar abajo inclina adelante, mirar arriba atras (±12.6° medido). Se borra
+  el `_aplicar_lean` viejo del servo (2° en pelvis/cabeza, invisible).
+- **Clavicula descartada como palanca** (medido: elevar 12 y 40° no cambia la silueta; la
+  hombrera pesa al brazo y `shoulder.L` no tiene cuerpo). La palanca del hombro es `BRAZO_ABD`.
+- `pose_test`: umbrales de la fase A a la pose del autor + fase G (lean por pitch).
+
+**Evidencia:** pose_test 0 · PG_TEST OK (up_col 0.944, salto 0.95 PASS) · escaleras 3/3 ·
+ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+
+---
+
 ## 2026-12-30 - Velocidad: caminar 1.8, correr 4.0 con piernas y brazeo
 
 **Que:**

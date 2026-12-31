@@ -107,7 +107,6 @@ static func build(opts: Options) -> Node3D:
 	root.set("head_yaw_max_degrees", 55.0)
 	root.set("head_pitch_max_degrees", 30.0)
 	root.set("body_turn_speed", 7.0)
-	root.set("lean_max_degrees", 2.0)
 
 	var giro := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) if opts.flip_model else Transform3D.IDENTITY
 

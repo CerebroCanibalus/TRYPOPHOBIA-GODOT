@@ -173,11 +173,10 @@ const THROW_SPEED := 7.5
 @export var head_look_smoothing := 0.12
 
 ## === LEAN DEL TORSO ====================================================
-@export var lean_max_degrees := 2.0
-@export var lean_reference_degrees := 45.0
-@export var lean_direction := 1.0
-@export var lean_share_body := 0.75
-@export var lean_share_head := 0.25
+## (2026-12-30) EL LEAN VIVE EN LA POSE: `pose_source_procedural` lo mete en
+## la inclinacion del pecho (`TORSO_LEAN_MIRAR` con `intent.pitch_norm`).
+## Aqui habia un `_aplicar_lean` de 2 grados sobre pelvis y cabeza que era
+## invisible (medido) y ademas no movia el torso. Se elimino. :v
 
 ## === IK DE BRAZOS ======================================================
 ## NO hay componente de IK (`TwoBoneIK3D`): MEDIDO (2026-11-04) que el
@@ -704,10 +703,9 @@ func _physics_process(delta: float) -> void:
 	_golpe_fuerza = maxf(0.0, _golpe_fuerza - GOLPE_DECAIMIENTO * delta)
 	_calcular_suelo()
 	_actualizar_agua()
-	# La pose la escribe la FUENTE DE POSE (clips o procedural) con el
-	# estado del tick: `PoseIntent`. El lean por pitch va en el intent
-	# (`pitch_norm`): en clips mueve el BlendSpace `grab_dir` y en
-	# procedural lo aplica `_aplicar_lean` sobre el objetivo del servo.
+	# La pose la escribe la FUENTE DE POSE (procedural) con el estado del
+	# tick: `PoseIntent`. El lean por pitch va en el intent (`pitch_norm`) y
+	# lo aplica la pose en la inclinacion del pecho (`TORSO_LEAN_MIRAR`).
 	_actualizar_intent(dir, delta)
 	if pose_source != null:
 		pose_source.update(delta, intent)
@@ -1350,7 +1348,6 @@ func _calcular_objetivos() -> Dictionary:
 		# el maestro SIGUE al cuerpo, no se coloca sobre el, asi que no hay
 		# lazo y el objetivo es ABSOLUTO: la pose del clip en el mundo).
 		var objetivo: Transform3D = animated_skel.global_transform * pose
-		objetivo = _aplicar_lean(b, objetivo)
 		objetivo = head_look.apply(b, objetivo)
 		# PIE PLANTADO: si el pie toca el suelo, el objetivo es su PROPIA pose
 		# fisica. Asi el servo no pelea con el suelo (medido: 96 grados de
@@ -1421,31 +1418,6 @@ func _grupos() -> Dictionary:
 	for b in skeleton.bones:
 		out[b.get_bone_id()] = rig_config.group_of(b.bone_name) if rig_config != null else ""
 	return out
-
-
-## Lean del torso segun pitch de camara. Mira abajo -> inclina adelante.
-## Es una ENTRADA DE CONTROL al PD, no una animacion por codigo.
-func _aplicar_lean(bone: PhysicalBone3D, target: Transform3D) -> Transform3D:
-	if lean_max_degrees <= 0.0 or rig_config == null or animated_skel == null:
-		return target
-	var share := 0.0
-	if String(bone.bone_name).ends_with(rig_config.lean_head_suffix):
-		share = lean_share_head
-	elif String(bone.bone_name).ends_with(rig_config.lean_body_suffix):
-		share = lean_share_body
-	if is_zero_approx(share):
-		return target
-	var pitch := 0.0
-	if camera_pivot:
-		pitch = camera_pivot.rotation.x
-	var deg := clampf(pitch * rad_to_deg(1.0) / lean_reference_degrees, -1.0, 1.0)
-	var degs := deg * lean_max_degrees * share * lean_direction
-	var body_fwd := animated_skel.global_transform.basis.z
-	var body_right := body_fwd.cross(Vector3.UP).normalized()
-	if body_right.is_zero_approx():
-		return target
-	var q := Quaternion(body_right, deg_to_rad(degs))
-	return Transform3D(Basis(q) * target.basis, target.origin)
 
 
 ## Coloca los cuerpos fisicos en la pose global del esqueleto ANIMADO.

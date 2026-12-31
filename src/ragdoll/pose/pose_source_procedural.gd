@@ -149,18 +149,23 @@ const DEDO_TOKENS := ["palm", "f_index", "f_middle", "f_ring", "f_pinky", "thumb
 const SEC_LAG_TOKENS := ["toe", "tail", "cola", "ear", "oreja"]
 
 ## --- BRAZOS: postura por ANGULOS (grados, marco del personaje) -----------
-## Abduccion del brazo superior: separa el codo del costado. Medido: el clip
-## IDLE lo dejaba a 28 grados de la vertical; 24 da la misma silueta.
-const BRAZO_ABD := 24.0
-## Antepulsion del hombro: el brazo va ligeramente adelantado.
-const BRAZO_FLEX := 5.0
-## Flexion extra del antebrazo (grados): un brazo relajado NO va recto (el
-## anterior iba al 94 % del alcance y se veia "muerto": medido 2026-12-29).
-const BRAZO_CODO := 15.0
+## 2026-12-30: los 4 numeros de la postura de REPOSO se tomaron de la pose
+## `idle` del AUTOR del modelo (`shiba.bbmodel`, animacion `idle`). Convencion
+## medida: el bbmodel compone euler **ZYX** y la keyframe se SUMA a la base del
+## hueso -> upper_armL = base(-163.5, 83.4, 166.9) + kf(68.0, -48.1, 64.9)
+## deja el brazo a **35.6 grados de la vertical** en el plano LATERAL (sin
+## antepulsion) y el codo a **13.5** (22.1 de cierre). Antes: 24 / 5 / 15 / 15
+## -> brazo mas pegado y antebrazo 20 grados ADELANTE (en perfil la mano iba
+## por delante del muslo y el usuario veia los hombros caidos y "los brazos
+## rotos"). :v
+const BRAZO_ABD := 35.6
+## Antepulsion del hombro: 0, el brazo cuelga en el plano lateral (pose idle).
+const BRAZO_FLEX := 0.0
+## Flexion extra del antebrazo (grados). 0: la del autor va en `BRAZO_CIERRE`.
+const BRAZO_CODO := 0.0
 ## Cuanto CIERRA el antebrazo hacia la vertical respecto del brazo (grados):
-## el brazo cuelga abierto y el antebrazo vuelve casi recto (el clip IDLE
-## tenia 28 grados de brazo y el antebrazo a 7).
-const BRAZO_CIERRE := 15.0
+## 35.6 - 22.1 = 13.5 grados de vertical, como el `idle` del autor.
+const BRAZO_CIERRE := 22.1
 ## Amplitud del balanceo frontal al andar (grados de hombro).
 const BRAZO_SWING := 13.0
 ## Extra de balanceo al CORRER (grados): el hombro va de ~-27 a +40. Antes
@@ -176,11 +181,17 @@ const BRAZO_SWAY := 3.0
 ## Separacion lateral (m) de cada mano respecto al puntero cuando agarra:
 ## las dos apuntando al MISMO punto se solapaban en un bulto. :v
 const MANO_SEPARACION := 0.08
-## Depresion de la clavicula: que el hombro acompanie al brazo caido sin
-## quedar en la T-pose del reposo.
-const CLAVICULA_DEPRESION := 3.0
-## Proyeccion de la clavicula hacia adelante (grados).
-const CLAVICULA_PROTRACCION := 5.0
+## Elevacion de la clavicula (grados, negativa = depresion).
+## 2026-12-30: se probo ELEVARLA 12 y 40 grados para levantar el hombro
+## ("hombros caidos, parece que tuviera los brazos rotos") y NO CAMBIA NADA:
+## la hombrera (manga) esta pesada al `upper_arm`, no a `shoulder.L`, y la
+## clavicula no tiene cuerpo fisico -> su pose solo mueve el hueso en el
+## esqueleto. Se queda en 0 (rest, como en el `idle` del autor). La palanca
+## REAL del hombro es `BRAZO_ABD`. :v
+const CLAVICULA_ELEVACION := 0.0
+## Proyeccion de la clavicula hacia adelante (grados). Con 5 el hombro iba
+## hacia delante (postura encorvada); 2 lo deja al costado. :v
+const CLAVICULA_PROTRACCION := 2.0
 
 ## OJO: ya NO hay "twist" fijo del brazo. Existia un giro interno 40/20/20 que
 ## hacia mirar al cuerpo la palma IZQUIERDA, pero estaba calibrado sobre un
@@ -211,6 +222,14 @@ const TORSO_AIRE := 8.0
 const TORSO_ATERRIZAJE := 10.0
 ## Inclinacion ATRAS al recibir un golpe (grados).
 const TORSO_GOLPE := 18.0
+## LEAN POR MIRADA (grados al pitch de referencia, `intent.pitch_norm` +-1 =
+## +-30 grados de camara): mirar ABAJO inclina el torso hacia delante y mirar
+## ARRIBA lo echa atras. El pedido (2026-12-30): *"debe inclinarse ligeramente
+## hacia delante desde el torso si mira hacia abajo y atras si mira hacia
+## arriba"*. 12 grados mueven la cabeza (0.28 m sobre el pecho) 5.8 cm: se ve
+## sin marear en 1a persona. Va en la POSE (y no en `_aplicar_lean`, que solo
+## tocaba pelvis y cabeza y con 2 grados era invisible). :v
+const TORSO_LEAN_MIRAR := 12.0
 
 ## --- AIRE / NADO / GOLPE --------------------------------------------------
 ## Recogida de piernas al SUBIR en el salto (fraccion del largo de pierna).
@@ -218,8 +237,9 @@ const TORSO_GOLPE := 18.0
 const AIRE_RECOGER := 0.20
 ## Ligera flexion de piernas al CAER (preparadas para amortiguar).
 const AIRE_RECOGER_CAIDA := 0.06
-## Abduccion y antepulsion extra de brazos en el aire (grados).
-const AIRE_BRAZO_ABD := 16.0
+## Abduccion extra de brazos en el AIRE (grados). Con la base de 35.6 (pose
+## del autor) 10 ya abre bastante; 16 la dejaba en A-pose.
+const AIRE_BRAZO_ABD := 10.0
 const AIRE_BRAZO_FLEX := 10.0
 ## Antepulsion extra de brazos al SUBIR (grados; se suma con el impulso).
 const AIRE_BRAZO_SUBE := 12.0
@@ -649,7 +669,7 @@ func update(delta: float, intent: PoseIntent) -> void:
 		if clav < 0:
 			continue
 		var signo_c: float = dat_c["signo"]
-		var dep := deg_to_rad(CLAVICULA_DEPRESION + 4.0 * _w_agachar)
+		var dep := deg_to_rad(-CLAVICULA_ELEVACION - 4.0 * _w_agachar)
 		var prot := deg_to_rad(CLAVICULA_PROTRACCION)
 		var r_clav := Basis(Vector3.UP, -signo_c * prot) \
 			* Basis(Vector3(0.0, 0.0, 1.0), -signo_c * dep)
@@ -719,7 +739,8 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
 		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
 			- TORSO_GOLPE * _golpe + TORSO_AIRE * aire_sub
-			+ TORSO_ATERRIZAJE * intent.aterrizaje)
+			+ TORSO_ATERRIZAJE * intent.aterrizaje
+			- TORSO_LEAN_MIRAR * intent.pitch_norm)
 		var yaw := deg_to_rad(TORSO_YAW + TORSO_YAW_SPRINT * _w_sprint) \
 			* sin(TAU * _phi) * _w_marcha
 		var roll := deg_to_rad(TORSO_ROLL + TORSO_ROLL_SPRINT * _w_sprint) \

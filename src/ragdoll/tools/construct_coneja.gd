@@ -132,8 +132,7 @@ func _build_tscn(rests: Dictionary) -> String:
 	s += "rig_config = ExtResource(\"7_rig\")\n"
 	s += "angular_spring_stiffness = 3000.0\n"  # coneja es mas grande, PD mas blando
 	s += "fp_clip_radius = 0.30\n"  # la cabeza es mas grande
-	s += "ik_pole_offset = Vector3(0.30, -0.50, -0.30)\n"
-	s += "lean_max_degrees = 2.0\n\n"
+	s += "ik_pole_offset = Vector3(0.30, -0.50, -0.30)\n\n"
 
 	# === Physical (instancia del GLB) ===
 	s += "[node name=\"Physical\" parent=\".\" instance=ExtResource(\"1_nfcse\")]\n"

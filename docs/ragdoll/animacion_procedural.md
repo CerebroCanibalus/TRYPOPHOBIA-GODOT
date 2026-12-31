@@ -1157,3 +1157,59 @@ OK (salto 0.95 PASS, up_col 0.944 peor 0.924, omega max 10.4, err max 37.8 foot.
 `BRAZO_SWING_SPRINT`, `CODO_SPRINT`, `TORSO_*_SPRINT`, `PIE_PITCH_SPRINT`, `_duty_actual`,
 `TAU_MARCHA_SALTO`, `s^1.6`) · `tools/ragdoll_playground/ragdoll_playground.gd` (el print del salto
 trae `sv` y `floor`).
+
+### 21. HOMBROS CAIDOS (pose `idle` del autor) + LEAN POR PITCH (2026-12-30)
+
+Pedido del General: *"los hombros están demasiado caídos en todas las animaciones, pareciera que
+tuviera los brazos rotos. Luego el personaje no tiene lean back ni front para cuando mira
+abajo/arriba. Debe inclinarse ligeramente hacia delante desde el torso si mira hacia abajo y
+atrás si mira hacia arriba."*
+
+**1) Pose de brazos = la `idle` del AUTOR del modelo (`shiba.bbmodel`).**
+
+El bbmodel trae animaciones (`idle`, `walking`, `lean_front`, `lean_back`, ...). Convención
+medida con `sonda_convencion_bb`: compone euler **ZYX** (`Basis.from_euler(e, EULER_ORDER_ZYX)`
+reproduce la base del hueso con diferencia 0.00) y la keyframe se **SUMA** a la base del hueso
+(euler base + euler kf). `upper_armL` = base(-163.5, 83.4, 166.9) + kf(68.0, -48.1, 64.9) deja
+el brazo a **35.6° de la vertical** en el plano LATERAL (sin antepulsión) y el codo a **13.5°**
+(cierre 22.1). Antes la pose era 24 / flex 5 / codo 15 / cierre 15: brazo más pegado y el
+antebrazo **20° ADELANTE** (en perfil la mano iba por delante del muslo).
+
+| Constante | Antes | Ahora | Autor (`idle`) |
+|---|---|---|---|
+| `BRAZO_ABD` | 24.0 | **35.6** | 35.6 |
+| `BRAZO_FLEX` | 5.0 | **0.0** | 0.0 |
+| `BRAZO_CODO` | 15.0 | **0.0** | (va en el cierre) |
+| `BRAZO_CIERRE` | 15.0 | **22.1** | 22.1 |
+| `AIRE_BRAZO_ABD` | 16.0 | **10.0** | (35.6+10 en el aire) |
+
+Medido (`pose_test` A): `vs_vert 31.0` (antes 20.9), `codo 157.9`, `dx 0.237` (antes 0.164),
+**`dz 0.000`** (antes 0.125 — la mano colgaba adelantada), error del servo 3.9°.
+
+- **Lo que NO sirve para "subir el hombro" (medido, no supuesto):** la **clavícula**.
+  `CLAVICULA_ELEVACION` 12 y 40 grados no cambian la silueta: la hombrera (manga) está pesada al
+  `upper_arm` y `shoulder.L` no tiene cuerpo físico en la escena (15 cuerpos), así que su pose
+  solo mueve el hueso en el esqueleto. Queda en 0 (rest, como en el `idle` del autor) y la
+  protracción baja de 5 a 2. **La palanca real del hombro es `BRAZO_ABD`** (probado 24 / 32 / 45
+  en foto: 45 es A-pose de pingüino; 35.6 es la del autor).
+- La postura "jorobada" que se ve en perfil es del MODELO (spine base 17.7° + cuello alto).
+
+**2) LEAN por PITCH en la POSE (torso), no en el servo.**
+
+- `pose_source_procedural.gd`: `TORSO_LEAN_MIRAR := 12.0` grados sumado a la inclinación del
+  pecho `incl` como `- TORSO_LEAN_MIRAR * intent.pitch_norm` (pitch_norm = pitch_camara / 30°,
+  clamp ±1 → mirar ABAJO = -1 → `incl` +12 = adelante; mirar ARRIBA = +1 → -12 = atrás).
+- **Se eliminó `_aplicar_lean`** de `ragdoll_character.gd` (2 grados sobre pelvis y cabeza,
+  invisible; solo tocaba esos dos huesos y no movía el torso) y sus 5 `@export` (nadie los
+  serializaba en escena; se quitó también su set en `ragdoll_scene_builder.gd` y
+  `construct_coneja.gd`).
+- El pecho inclinado arrastra hombros, brazos y cabeza (va antes de los brazos; `_anclar_tronco`
+  toma la posición relativa de la POSE). La cámara sigue a la cabeza física con
+  `position_smoothing`: se adelanta/atrasa ~6 cm.
+- Medido (`sonda_lean` y `pose_test` G): pitch -30 → pecho **+12.6°**, cabeza +0.063 m en Z;
+  pitch +30 → pecho **-11.4°**, cabeza -0.060 m.
+
+**Batería (medida):** `pose_test` 0 fallos (nueva fase G; umbrales de A actualizados a la pose
+del autor 26..40 / 0.18..0.30 / |dz|<=0.06) · `PG_TEST` OK (up_col 0.944 peor 0.925, err max
+36.0 foot.R, salto 0.95 PASS, mano izq +0.594) · `escaleras` 3/3 · `ik_test` 0 · `micro_red` 0 ·
+`AGUA_TEST` 17/17.

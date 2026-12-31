@@ -2071,3 +2071,33 @@ Pedido del General: *"la velocidad de caminata normal debe ser más rápida, es 
 - **OJO:** `_salto_v` es el flag de "en el aire" (`!= 0`): NO copiarle `_salto_vz` (valdría 0 exacto en el ápice -> `en_aire` false -> rama de suelo). Al despegar se anula la `v_y` de los 15 huesos; `en_aire` corta el re-anclaje del pie en apoyo y el teleport del pie en vuelo (la fase del tick anterior dejaba el pie clavado); y la marcha se apaga con `TAU_MARCHA_SALTO 0.03` (antes seguía "andando" 0.18 s en el aire).
 - **Batería:** pose_test 0 · PG_TEST OK (salto 0.95 PASS, up_col 0.944 peor 0.924, omega max 10.4, err max 37.8 foot.R) · escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
 - Doc: `docs/ragdoll/animacion_procedural.md` §20 + `docs/ragdoll/README.md` §2. Sondas: `.heren/tmp/sonda_sprint.gd`, `sonda_espera_salto.gd`, `sonda_fotos_marcha.gd`.
+
+
+## 🧍 HOMBROS (pose `idle` del autor) + LEAN POR PITCH (2026-12-30)
+
+Queja del General: *"los hombros están demasiado caídos en todas las animaciones, pareciera que
+tuviera los brazos rotos"* + *"no tiene lean back ni front: inclinarse ligeramente hacia delante
+desde el torso si mira abajo y atrás si mira arriba"*.
+
+**Pose de brazos = la `idle` del modelo (`shiba.bbmodel`).** Convención medida con
+`sonda_convencion_bb`: el bbmodel compone euler **ZYX** y la keyframe **SUMA** a la base del hueso
+`upper_armL` (base -163.5/83.4/166.9 + kf 68.0/-48.1/64.9 = brazo **35.6°** de la vertical, plano
+lateral, codo **13.5°**). `pose_source_procedural.gd`: `BRAZO_ABD 24→35.6`, `BRAZO_FLEX 5→0`,
+`BRAZO_CODO 15→0`, `BRAZO_CIERRE 15→22.1`, `AIRE_BRAZO_ABD 16→10`. Medido (`pose_test` A):
+`vs_vert 31.0` (antes 20.9), `codo 157.9`, `dx 0.237`, **`dz 0.000`** (antes 0.125 = mano adelantada),
+err servo 3.9.
+
+- **La clavícula NO sirve (medido):** `CLAVICULA_ELEVACION` 12 y 40° no cambian la silueta — la
+  hombrera pesa al `upper_arm` y `shoulder.L` no tiene cuerpo físico (15 cuerpos). Queda en 0 (rest,
+  como la `idle` del autor); protracción 5→2. **La palanca real del hombro es `BRAZO_ABD`** (probado
+  24/32/45: 45 = pingüino; 35.6 = la del autor).
+- **LEAN por PITCH en la POSE:** `TORSO_LEAN_MIRAR := 12.0` en `incl` del pecho como
+  `- TORSO_LEAN_MIRAR * intent.pitch_norm` (pitch_norm = pitch/30° clamp ±1; mirar abajo → +12
+  adelante; arriba → -12 atrás). **Se eliminó `_aplicar_lean`** de `ragdoll_character.gd` (2° en
+  pelvis y cabeza, invisible) y sus 5 `@export` (también su set en `ragdoll_scene_builder.gd` y
+  `construct_coneja.gd`). Medido: pitch -30 → pecho +12.6°, cabeza +6.3 cm Z; +30 → -11.4°, -6.0 cm.
+- `pose_test.gd`: umbrales de A actualizados (26..40 / 0.18..0.30 / |dz|≤0.06) + **fase G** (lean).
+- Batería: pose_test 0 · PG_TEST OK (up_col 0.944 peor 0.925, err max 36.0 foot.R, salto 0.95) ·
+  escaleras 3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+- Doc: `docs/ragdoll/animacion_procedural.md` §21 + README §2. Sondas: `sonda_convencion_bb.gd`,
+  `sonda_lean.gd`, `sonda_foto_lean.gd`, `sonda_pesos.gd`, `sonda_hombro.gd`, `sonda_brazo_calc.gd`.
