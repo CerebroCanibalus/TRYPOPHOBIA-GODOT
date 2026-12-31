@@ -37,6 +37,7 @@ envían huesos**.
 | Pose objetivo (hoy) | **UNA sola fuente**: `PoseSourceProcedural` (postura por ángulos + marcha + `ResolverIK` + pie con planta explícita y apoyo cinemático). **P3 (2026-12-30): el sistema de clips se retiró** (`PoseSourceClips`, `AnimationDriver`, `ArmIK`, `clip_*`, `modo_pose`, `POSE_MODE` ya no existen) |
 | Huesos IK del modelo | **8 + `IK_Root`** en `shiba_V2.glb` (77 huesos), `coneja.glb` (62) y `src/ragdoll/models/Character.glb` (31): `IK_Foot/Knee/Hand/Elbow .L/.R`; `RagdollRig.ik_bones` + `RigReport` los exige |
 | Modelo Shiba (2026-12-30) | `assets/players/shiba/shiba_V2.glb` se **sobrescribe** con el look `shiba_V3` **con skin**: lo genera `tools/ragdoll/bbmodel_a_glb.py` desde `shiba_symmetric.bbmodel` (malla + pesos) + esqueleto de `shiba_V3.glb` (mismos marcos) + textura `shiba_V3_shiba.png`, y luego `ik_en_modelos.py`. **Invariante a comprobar: `G_rest · IBM = I` en los 77 joints** (si no, el modelo sale "explotado" al posar) |
+| Movimiento (2026-12-30) | **Salto real**: apex **~1.0 m** en ~0.85 s (`JUMP_SPEED 5.0`; la gravedad del motor se SUMA: `GRAVEDAD_SALTO 1.4 + GRAVEDAD_MUNDO 9.8`), aterrizaje por altura de pelvis + amortiguación (`_aterrizaje`). **Agachado 0.44 m** (`ALTURA_AGACHADO 0.38`, `AGACHAR_VELOCIDAD 0.55`, la cápsula NO baja). **Agarre**: `mask_objetivos = 1|4`, `GRAB_RADIO_MANO 0.24`, `AGARRE_ALCANCE 1.45`, `_acercar_caja`, excepciones caja↔huesos; lanzar `THROW_SPEED 7.5`. **Filtrado NEAREST** en `fp_body_clip_tex.gdshader` + `project.godot [rendering]` (`animacion_procedural.md` §19) |
 
 > **Desfase documental a tener en cuenta:** `Sistema_Animacion_Ragdoll.md` menciona `k=3000`, un
 > `ArmIK` en uso y clips. El código vigente usa `stiffness = 4000` y **no hay clips ni TwoBoneIK3D**:
@@ -188,7 +189,7 @@ Estándar completo, solver y checklist por modelo: [`ik_en_modelos.md`](ik_en_mo
 | **Body debugger** | Tabla por hueso físico vs animado; columna `rest` | `tools/body_debugger/` |
 | **Forge** | Genera rig y escena desde un modelo; imprime informe | `tools/ragdoll_forge/forge.gd` |
 | **IK (P0.5)** | 8 huesos IK en el modelo + `ResolverIK` lleva pata/brazo a objetivo; recorte de alcance | `-s res://tests/ragdoll/ik_test.gd` (Shiba y Coneja, 0 fallos) |
-| **Pose (A/B/C/D/E/F)** | postura de brazos, agacharse, salto/aire, agarre por IK tras caminar, **marcha** (cadencia 1.2–3 pasos/s y paso ≥ 0,50 m), **rumbo** (el cuerpo sigue a la cámara al girar 180°), **dedos** (relajado 8°, agarre 55°, retardo 4,2° al girar) y **F) estabilidad** (vaivén lateral de la cámara ≤ 0,05 m; palmas ≤ 45° de "hacia el cuerpo") | `-s res://tests/ragdoll/pose_test.gd` (Shiba, 0 fallos) · fotos: `tests/ragdoll/shiba_shot.tscn` (`SHOT_VISTA=mano|manos|torso|fp…`, `SHOT_AGARRE=1` pulsa el agarre) |
+| **Pose (A/B/C/D/E/F)** | postura de brazos, agacharse, salto/aire, agarre por IK tras caminar, **marcha** (cadencia 1.2–3 pasos/s y paso ≥ 0,50 m), **rumbo** (el cuerpo sigue a la cámara al girar 180°), **dedos** (relajado 8°, agarre 55°, retardo 4,2° al girar) y **F) estabilidad** (vaivén lateral de la cámara ≤ 0,05 m; palmas ≤ 45° de "hacia el cuerpo") | `-s res://tests/ragdoll/pose_test.gd` (Shiba, 0 fallos) · fotos: `tests/ragdoll/shiba_shot.tscn` (`SHOT_VISTA=mano|manos|torso|fp…`, `SHOT_AGARRE=1` pulsa el agarre, `SHOT_AGACHAR=1` y `SHOT_SALTO=1`) · umbrales: agachado 0.30–0.55 m, salto ≥ 0.65 m (§19) |
 | **Micro-red (P4 · M0-M4, ACTIVA)** | descriptor de 8 floats del rig + `MicroRedMorfologica` (MLP 8→16→6 en JSON, clamp 0,6..1,5, fallback 1.0; **ajuste respecto a la referencia**: el Shiba = 1.0 exacto) + `RagdollCharacter.aplicar_escalas_morfo` (4 en metros: bajada/agachado/sonda/paso_max) y `PoseSourceProcedural.aplicar_escalas` (paso/duty) | `-s res://tests/ragdoll/micro_red_test.gd` (0 fallos) · banco: `-s res://tools/ragdoll_autotune/autoajuste.gd` · validación: `AUTO_VALIDAR=1` |
 
 Comandos exactos y sus gotchas (`--path` con comillas, `--quit-after` en frames, `--fixed-fps`) en
@@ -216,9 +217,10 @@ Comandos exactos y sus gotchas (`--path` con comillas, `--quit-after` en frames,
 - El **pecho** (`spine.003`) está en un compromiso de reparto (cono 20/15: pecho ~24°, hombro ~9°);
   no se mejora con más ganancia.
 - **El Shiba ya es 100 % procedural** (A postura de brazos, B agarre por IK, C estados, C2 marcha
-  natural de 2 pasos/s, D rumbo con la cámara) y sin clips ni nodo `Animated`. Quedan en modo
-  `clips` `coneja_player` y `ragdoll_character` (`Character.glb` no tiene huesos IK) → **P3**;
-  después **P4** (`Secundarios`: dedos/cola/orejas + micro-red morfológica).
+  natural de 2 pasos/s, D rumbo con la cámara) y sin clips ni nodo `Animated`. **P3 (2026-12-30)
+  hecho**: `coneja_player` y `ragdoll_character` ya no tienen clips (su `Character.glb` recibió los
+  huesos IK); la Coneja es procedural y se sostiene de pie, pero su escena no tiene nodo `Logic` →
+  no camina. **P4** hecho: secundarios (dedos/cola/orejas) + micro-red morfológica activa.
 - Los modelos Shiba y Coneja **ya traen** los 8 huesos IK (`ik_en_modelos.md` §9); falta dárselos a
   los 8 personajes restantes cuando existan.
 - La adaptación a las **10 complexiones** se resuelve con pose procedural parametrizada + micro-red

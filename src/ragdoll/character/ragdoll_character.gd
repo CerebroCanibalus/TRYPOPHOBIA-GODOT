@@ -63,17 +63,40 @@ var is_sprinting := false
 ## Autoridad de movimiento: un `CharacterBody3D` HERMANO del ragdoll (no
 ## cambia la jerarquia). El ragdoll (visual) lo sigue; el suelo, las
 ## paredes y las escaleras los resuelve `move_and_slide`.
+## SALTO (2026-12-30, re-medido): la trayectoria se integra por TELEPORT con
+## `_salto_v`. OJO: el cuerpo fisico TAMBIEN sufre la gravedad del motor
+## (~9.8 m/s2) durante el vuelo, y anularle `LINEAR_VELOCITY` cada tick NO lo
+## quita (medido). Por eso la gravedad TOTAL del salto es
+## `GRAVEDAD_SALTO + GRAVEDAD_MUNDO` y `GRAVEDAD_SALTO` solo compensa la
+## parte que hace falta (1.4). Antes con G=12 habia gravedad DOBLE (apex
+## 0.57 m) y ademas `is_on_floor` seguia en true (la capsula `Logic` no
+## salta) -> cortaba el salto en el apex. El aterrizaje se detecta por la
+## ALTURA de la pelvis contra el objetivo. Apex ~1.0 m, ~0.85 s de vuelo.
 const JUMP_SPEED := 5.0
+## Gravedad del salto (m/s2) que se SUMA a la del motor (ver arriba).
+const GRAVEDAD_SALTO := 1.4
+## Gravedad del mundo (m/s2) que el motor aplica igualmente (documental).
+const GRAVEDAD_MUNDO := 9.8
+## Cuanto baja la pelvis al AMPLIAR el aterrizaje (m) y su tiempo caracteristico
+## de recuperacion (s). Se suma a la bajada del objetivo y a `caida_pelvis`.
+const ATERRIZAJE_BAJADA := 0.16
+const ATERRIZAJE_TAU := 0.10
 ## Pitch (grados) que lleva el lean al maximo. Mirar 30 grados abajo ya
 ## inclina del todo: mas seria incÃ³modo en 1a persona.
 const LEAN_PITCH_REFERENCIA := 30.0
 ## Altura de la capsula sobre el suelo que pisa (evita penetrar el `Floor`).
 const ALTURA_SOBRE_SUELO := 0.05
-## Cuanto baja la capsula al agacharse (m). La pose sube los pies lo mismo
-## (`PoseSourceProcedural`), asi que la rodilla dobla sin pelear con el ancla.
-## MEDIDO: con 0.28 la pelvis bajaba 0.46 m (cuclillas profundas); 0.16 da
-## unos 0.27 m de descenso real. :v
-const ALTURA_AGACHADO := 0.16
+## Cuanto baja la pelvis al agacharse (m). La pose sube los pies lo mismo
+## (asi la rodilla dobla sin pelear con el ancla). Se baja por SEPARADO del
+## `Logic` (la capsula no se hunde en el suelo) y suavizado (`AGACHAR_TAU`).
+## MEDIDO (2026-12-30): 0.16 daba 0.21 m de descenso ("apenas se agacha");
+## ahora 0.38 = agachado de verdad (la pelvis baja ~0.42 m y el torso se
+## inclina 30 grados). :v
+const ALTURA_AGACHADO := 0.38
+## Tiempo caracteristico del agachado / levantarse (s).
+const AGACHAR_TAU := 0.09
+## Multiplicador de velocidad andando agachado.
+const AGACHAR_VELOCIDAD := 0.55
 ## Cuanto BAJA la pelvis al caminar / sprintar (m). La pierna tiene que
 ## alcanzar el paso largo: con paso de 0.63 m (PASO_FACTOR 0.80) la cadera
 ## necesita ir a ~0.69 m (con 0.075 la pelvis quedaba a 0.75 y el alcance
@@ -105,6 +128,18 @@ const NADO_ESCALA := 0.5
 const NADO_EMPUJE := 12.0
 ## Impulso UNICO de salida del agua (m/s hacia arriba).
 const SALIDA_AGUA := 8.0
+## === AGARRE =============================================================
+## Radio (m) de la esfera de rastreo alrededor de la mano al pulsar: agarra
+## lo que TOCA la mano aunque el area de la escena (r 0.11) no lo pille.
+const GRAB_RADIO_MANO := 0.24
+## Alcance maximo (m, desde el PECHO) para agarrar el objetivo del PUNTERO
+## aunque la mano no llegue: el joint lo trae hasta la mano ("fuerza").
+## El puntero ya corta a `interact_range` (1.3) desde la CABEZA, que esta
+## ~0.4 m por encima del pecho -> 1.45 deja pasar todo lo que el puntero marca.
+const AGARRE_ALCANCE := 1.45
+## Velocidad (m/s) con la que sale lo agarrado al SOLTAR (lanzar hacia la
+## camara). Antes solo se soltaba: no se podia lanzar. :v
+const THROW_SPEED := 7.5
 ## El cuerpo sigue a la camara (como el script ORIGINAL y la
 ## referencia) o mira hacia donde camina.
 ##
@@ -201,11 +236,26 @@ var escalas_morfo := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 ## de fisica no conserva velocidades lineales entre ticks, asi que el salto
 ## se mueve con la misma autoridad que el resto del personaje.
 var _salto_v := 0.0
-## Gravedad del salto (m/s2). Con 5 m/s da ~1 m de altura.
-const GRAVEDAD_SALTO := 12.0
+## Tiempo en el aire desde el despegue (s): la gravedad del MOTOR se acumula
+## con el tiempo (`GRAVEDAD_MUNDO * _salto_t`), ver `_salto_vz`.
+var _salto_t := 0.0
+## Velocidad vertical REAL del salto (m/s): `_salto_v - GRAVEDAD_MUNDO*_salto_t`.
+## Es la que usan la pose (subir/caer) y el ATERRIZAJE.
+var _salto_vz := 0.0
 var oxigeno: Oxygen = null
 var _cabeza_fisica: Node3D = null
 var _salto_evento := false
+## El boton de salto estaba apretado el tick anterior (edge: un pulso = un salto).
+var _jump_apretado := false
+## Bajada de pelvis por AGACHARSE suavizada (m).
+var _agachar_bajada := 0.0
+## Amortiguacion de aterrizaje 0..1 (decae con `ATERRIZAJE_TAU`).
+var _aterrizaje := 0.0
+## Cuerpo que estaba bajo el PUNTERO este tick (null si ninguno/util).
+var _puntero_cuerpo: Node3D = null
+## Lo que agarra cada mano (para lanzar/soltar y las excepciones de colision).
+var _agarrado_izq: RigidBody3D = null
+var _agarrado_der: RigidBody3D = null
 ## Fuerza del ultimo golpe recibido (0..1); decae cada tick (ver `take_damage`).
 var _golpe_fuerza := 0.0
 var _alineado := false
@@ -465,12 +515,15 @@ func _actualizar_intent(dir: Vector3, delta: float) -> void:
 	intent.velocidad_deseada = _velocidad_deseada()
 	intent.caminando = walking
 	intent.esprintando = is_sprinting
+	var en_aire := _salto_v != 0.0
 	intent.agachado = Input.is_action_pressed("crouch")
-	intent.en_suelo = is_on_floor
+	# `is_on_floor` incluye la capsula `Logic` (que NO salta): en pleno salto
+	# sigue en true. El estado "en el suelo" es el de verdad: no estar volando.
+	intent.en_suelo = is_on_floor and not en_aire
 	intent.en_agua = en_agua
 	intent.cabeza_en_agua = agua != null and agua.cabeza_sumergida
-	intent.velocidad_vertical = _salto_v if _salto_v != 0.0 else v.y
-	intent.en_salto = _salto_v > 0.0 or not is_on_floor
+	intent.velocidad_vertical = _salto_vz if en_aire else v.y
+	intent.en_salto = en_aire
 	if camera_pivot != null:
 		intent.pitch_camara = camera_pivot.rotation.x
 		intent.yaw_camara = camera_pivot.global_rotation.y
@@ -479,14 +532,15 @@ func _actualizar_intent(dir: Vector3, delta: float) -> void:
 	intent.agarre_izq = active_arm_left
 	intent.agarre_der = active_arm_right
 	intent.punto_puntero = _puntero_punto
-	intent.agachar_bajada = (ALTURA_AGACHADO * _em(1)) if intent.agachado else 0.0
+	intent.agachar_bajada = _agachar_bajada
 	# Caida DESEADA de la pelvis (la que manda el control: bajada de marcha +
-	# agacharse). La pose sube los pies lo mismo para que el IK doble la
-	# rodilla. NO se mide la pelvis REAL: es un lazo positivo (pelvis baja ->
-	# pie objetivo sube -> rodilla mas doblada -> la pelvis cae mas; medido
-	# 2026-12-30: oscilaba y se hundia a 0.32 m). :v
-	intent.caida_pelvis = _bajada_marcha \
-		+ ((ALTURA_AGACHADO * _em(1)) if intent.agachado else 0.0)
+	# agacharse + amortiguacion de aterrizaje). La pose sube los pies lo mismo
+	# para que el IK doble la rodilla. NO se mide la pelvis REAL: es un lazo
+	# positivo (pelvis baja -> pie objetivo sube -> rodilla mas doblada -> la
+	# pelvis cae mas; medido 2026-12-30: oscilaba y se hundia a 0.32 m). :v
+	intent.caida_pelvis = _bajada_marcha + _agachar_bajada \
+		+ ATERRIZAJE_BAJADA * _aterrizaje
+	intent.aterrizaje = _aterrizaje
 	intent.golpe_fuerza = _golpe_fuerza
 	# Direccion al puntero en el marco del ESQUELETO (ver `_dir_puntero`).
 	if active_arm_left:
@@ -581,48 +635,48 @@ func _physics_process(delta: float) -> void:
 		grabbed_object = null
 	# AGARRE al PULSAR: `body_entered` no dispara si el cuerpo ya estaba dentro
 	# del area cuando se pulsa (p.ej. la mano ya descansando sobre la caja) ->
-	# al pulsar se BARREN los cuerpos que solapan el area. :v
-	if active_arm_left and not grabbing_arm_left and l_grab_area != null:
-		for cuerpo in l_grab_area.get_overlapping_bodies():
-			if _intentar_agarre("L", cuerpo):
-				break
-	if active_arm_right and not grabbing_arm_right and r_grab_area != null:
-		for cuerpo in r_grab_area.get_overlapping_bodies():
-			if _intentar_agarre("R", cuerpo):
-				break
+	# al pulsar se BARREN los cuerpos que solapan el area; si no hay, se busca
+	# en una esfera alrededor de la MANO y, por ultimo, el objetivo del PUNTERO
+	# (medido 2026-12-30: con el area de 0.11 y el puntero a 0.9 la caja tipica
+	# no se podia agarrar). :v
+	if active_arm_left and not grabbing_arm_left:
+		_intentar_agarre_al_pulsar("L")
+	if active_arm_right and not grabbing_arm_right:
+		_intentar_agarre_al_pulsar("R")
 	walking = false
 	var dir := _direccion_de_movimiento()
-	# Sprint: gasta stamina; si se acaba, vuelve a paso de tortuga.
+	# Sprint: gasta stamina; si se acaba, vuelve a paso de tortuga. Agachado
+	# no se corre (y se anda mas despacio, ver `_velocidad_*`). :v
 	is_sprinting = Input.is_action_pressed("sprint") and current_stamina > 0.0 \
-		and dir.length_squared() > 0.0
+		and dir.length_squared() > 0.0 and not Input.is_action_pressed("crouch")
 	if is_sprinting:
 		current_stamina = maxf(current_stamina - stats.sprint_stamina_cost * delta, 0.0)
 	else:
 		current_stamina = minf(current_stamina + stats.stamina_regen_rate * delta,
 			stats.max_stamina)
+	# SALTO: se dispara ANTES de mover (el teleport del mismo tick ya sube).
+	# Pulso por EDGE (`_jump_apretado`): un pulso = un salto; mantener el boton
+	# no repite al aterrizar. Antes lo gateaba `can_jump` + `JumpTimer` (1 s):
+	# no podias volver a saltar al caer. :v
+	var pulso_salto := Input.is_action_pressed("jump") or _salto_evento
+	if physical_bone_body != null and is_on_floor and _salto_v == 0.0:
+		if pulso_salto and not _jump_apretado:
+			_salto_v = JUMP_SPEED
+			_salto_t = 0.0
+			_salto_vz = JUMP_SPEED
+			_aterrizaje = 0.0
+			current_stamina = maxf(current_stamina - stats.jump_stamina_cost, 0.0)
+			if jump_timer:
+				jump_timer.start()
+			can_jump = false
+		_salto_evento = false
+	_jump_apretado = pulso_salto
 	if physical_bone_body != null:
 		_actualizar_logic(dir, delta)
 		_mover_cuerpo(dir, delta)
 	_golpe_fuerza = maxf(0.0, _golpe_fuerza - GOLPE_DECAIMIENTO * delta)
 	_calcular_suelo()
 	_actualizar_agua()
-	# Salto: lo lleva el RAGDOLL (la capsula es solo horizontal). El
-	# `is_on_floor` sale de los ShapeCast de las espinillas.
-	#
-	# OJO (medido 2026-11-05): el salto NO puede venir de la fisica. En este
-	# rig la velocidad lineal no sobrevive al tick: el teleport del `Logic`
-	# deja el cuerpo a v=0 y el espejo de poses hace lo mismo. Medido: v_y
-	# comandada 5 m/s -> 0.08 al tick siguiente, y ni con impulso al conjunto
-	# subia. Por eso `_salto_v` se integra en el TELEPORT (la misma autoridad
-	# que mueve al personaje), igual que los escalones.
-	if Input.is_action_pressed("jump") and is_on_floor and can_jump and physical_bone_body:
-		if OS.get_environment("SALTO_DEBUG") == "1":
-			print("[salto] dispara (floor=%s can=%s)" % [str(is_on_floor), str(can_jump)])
-		_salto_v = JUMP_SPEED
-		current_stamina = maxf(current_stamina - stats.jump_stamina_cost, 0.0)
-		if jump_timer:
-			jump_timer.start()
-		can_jump = false
 	# La pose la escribe la FUENTE DE POSE (clips o procedural) con el
 	# estado del tick: `PoseIntent`. El lean por pitch va en el intent
 	# (`pitch_norm`): en clips mueve el BlendSpace `grab_dir` y en
@@ -667,6 +721,8 @@ func _velocidad_deseada() -> float:
 	var vel := stats.sprint_speed if is_sprinting else stats.walk_speed
 	if agua != null and agua.sumergido:
 		vel *= NADO_ESCALA
+	elif Input.is_action_pressed("crouch"):
+		vel *= AGACHAR_VELOCIDAD
 	return vel
 
 
@@ -735,6 +791,8 @@ func _actualizar_logic(dir: Vector3, delta: float) -> void:
 	if agua != null and agua.sumergido:
 		return
 	var vel := stats.sprint_speed if is_sprinting else stats.walk_speed
+	if Input.is_action_pressed("crouch"):
+		vel *= AGACHAR_VELOCIDAD
 	logic.velocity.x = dir.x * vel
 	logic.velocity.z = dir.z * vel
 	logic.velocity.y = 0.0
@@ -746,12 +804,11 @@ func _actualizar_logic(dir: Vector3, delta: float) -> void:
 				and delante - suelo <= MAX_PASO * _em(3):
 			suelo = delante
 	if not is_inf(suelo):
-		# Agachado: la capsula baja; el ragdoll la sigue por `_seguir_logic` y
-		# la pose sube los objetivos de pie lo mismo (rodilla doblada).
-		var altura := ALTURA_SOBRE_SUELO
-		if Input.is_action_pressed("crouch"):
-			altura -= ALTURA_AGACHADO * _em(1)
-		var objetivo_y := suelo + altura
+		# OJO (2026-12-30): la capsula NO baja al agacharse. Antes se le restaba
+		# `ALTURA_AGACHADO` y quedaba 0.16 m por DEBAJO del suelo; la bajada de
+		# verdad la hace el ragdoll en `_seguir_logic` (objetivo de pelvis), asi
+		# la capsula conserva su altura de paso y no pelea con el suelo. :v
+		var objetivo_y := suelo + ALTURA_SOBRE_SUELO
 		if objetivo_y > logic.global_position.y:
 			# Subir un peldano: de golpe (es un plano, no hay rampa).
 			logic.global_position.y = objetivo_y
@@ -809,25 +866,58 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 		if off > 0.5:
 			_offset_pelvis = off
 			_offset_listo = true
+	# En el aire (`_salto_v != 0`) no hay bajada de marcha ni agachado.
+	var en_aire := _salto_v != 0.0
 	# BAJADA DE MARCHA: el paso largo exige la cadera mas baja (ver
 	# `BAJADA_MARCHA`); suavizada con `BAJADA_TAU` para no dar tiron.
 	var bajada_obj := 0.0
-	if is_on_floor and dir.length_squared() > 1e-4:
+	if is_on_floor and not en_aire and dir.length_squared() > 1e-4:
 		bajada_obj = (BAJADA_SPRINT if is_sprinting else BAJADA_MARCHA) * _em(0)
 	_bajada_marcha = lerpf(_bajada_marcha, bajada_obj,
 		1.0 - exp(-BAJADA_MARCHA_TAU * delta))
-	var objetivo_y := logic.global_position.y + _offset_pelvis - _bajada_marcha
+	# AGACHADO: bajada suavizada de la pelvis (0 cuando se suelta). Se suma a
+	# `_bajada_marcha` en el objetivo de altura Y se le pasa a la pose
+	# (`intent.caida_pelvis`) para que suba los pies lo mismo (rodilla doblada).
+	var agachar_obj := 0.0
+	if Input.is_action_pressed("crouch") and is_on_floor and not en_aire:
+		agachar_obj = ALTURA_AGACHADO * _em(1)
+	_agachar_bajada = lerpf(_agachar_bajada, agachar_obj,
+		1.0 - exp(-delta / maxf(AGACHAR_TAU, 0.001)))
+	# ATERRIZAJE: la amortiguacion decae (tau).
+	_aterrizaje = lerpf(_aterrizaje, 0.0,
+		1.0 - exp(-delta / maxf(ATERRIZAJE_TAU, 0.001)))
+	if _aterrizaje < 0.002:
+		_aterrizaje = 0.0
+	var objetivo_y := logic.global_position.y + _offset_pelvis - _bajada_marcha \
+		- _agachar_bajada - ATERRIZAJE_BAJADA * _aterrizaje
 	var delta_y := objetivo_y - p.y
-	if _salto_v != 0.0:
+	if en_aire:
 		# SALTO: se integra aqui, con la misma autoridad que el teleport. En
 		# este rig la fisica NO conserva la velocidad lineal entre ticks (el
 		# espejo de poses la anula), asi que un impulso no levanta al
 		# personaje: v_y pedia 5 m/s y en un tick caia a 0.08.
+		#
+		# OJO (medido 2026-12-30): la gravedad del MOTOR sigue actuando sobre
+		# los cuerpos durante el vuelo (~9.8 m/s2; anular `LINEAR_VELOCITY`
+		# cada tick NO la quita en este ragdoll). Por eso `GRAVEDAD_SALTO` es
+		# solo la parte que le toca a esta integracion (1.4) y la suma final
+		# (~11.2) da el apex de ~1 m. Antes (G=12 + el motor) habia gravedad
+		# DOBLE y el apex era 0.57 m; y `is_on_floor` seguia en true todo el
+		# vuelo (la capsula `Logic` no salta) -> cortaba el salto en el apex.
+		# El ATERRIZAJE se detecta por la ALTURA de la pelvis contra el
+		# objetivo, no por `is_on_floor`.
+		_salto_t += delta
 		_salto_v -= GRAVEDAD_SALTO * delta
+		_salto_vz = _salto_v - GRAVEDAD_MUNDO * _salto_t
 		d.y = _salto_v * delta
-		if _salto_v <= 0.0 and is_on_floor:
+		if _salto_vz < 0.0 and p.y + d.y <= objetivo_y:
+			# ATERRIZA: se clava en el suelo y se deja una amortiguacion.
+			d.y = objetivo_y - p.y
+			_aterrizaje = clampf(-_salto_vz / JUMP_SPEED, 0.3, 1.0)
 			_salto_v = 0.0
-			d.y = 0.0
+			_salto_t = 0.0
+			_salto_vz = 0.0
+			en_aire = false
 	elif delta_y > ALTURA_ESCALON_MIN:
 		# Peldano arriba: sube hasta el tope por tick.
 		d.y = minf(delta_y, MAX_PASO * _em(3))
@@ -888,7 +978,6 @@ func _seguir_logic(delta: float, dir: Vector3) -> void:
 		xf.origin += d
 		PhysicsServer3D.body_set_state(b.get_rid(),
 			PhysicsServer3D.BODY_STATE_TRANSFORM, xf)
-
 
 ## Objetivo del pie de la FUENTE DE POSE trasladado al cuerpo actual.
 ##
@@ -996,6 +1085,17 @@ func _calcular_suelo() -> void:
 	# vean nada (escalones, bordes).
 	if logic != null and logic.is_on_floor():
 		is_on_floor = true
+	# OJO (medido 2026-12-30): en cuclillas profundas las espinillas van muy
+	# giradas y los ShapeCast de los pies FALLAN un 15% de los ticks (la pose
+	# de agachado se quedaba a 0.85 de peso y `is_on_floor` parpadeaba). Si el
+	# RAYCAST de suelo de la capsula existe y ella esta a su altura, hay suelo.
+	# (En el salto esto da true porque la capsula no salta: los que miran el
+	# salto lo gatean con `_salto_v` / `en_aire`.) :v
+	if logic != null and not is_on_floor:
+		var suelo_capsula := _suelo_logic(logic.global_position)
+		if not is_inf(suelo_capsula) \
+				and logic.global_position.y <= suelo_capsula + ALTURA_SOBRE_SUELO + 0.05:
+			is_on_floor = true
 
 
 func _actualizar_agua() -> void:
@@ -1003,7 +1103,7 @@ func _actualizar_agua() -> void:
 		return
 	# El WaterBody (hijo, corre despues) necesita saberlo: sin esto, el
 	# ragdoll apoyado en el fondo del mar flotaria hacia arriba.
-	agua.apoyado = is_on_floor
+	agua.apoyado = is_on_floor and _salto_v == 0.0
 	# El punto de respiracion sigue al hueso de cabeza en cada pose, MEDIO
 	# METRO por encima de su origen: el origen del hueso es el centro de su
 	# capsula y en flotacion ese centro cae bajo el agua.
@@ -1350,9 +1450,13 @@ func _dir_puntero(lado: String) -> Vector3:
 ##
 ## El punto es el que decide: con el raton pulsado el brazo se estira hacia
 ## el puntero; sin el, los brazos siguen el clip (la pose del IDLE).
-func update_hand_targets(world_point: Vector3, _has_target: bool) -> void:
+## `body` = lo que golpeo el rayo (null si nada): el agarre puede ir a por el
+## aunque la mano no llegue (ver `_intentar_agarre_al_pulsar`). :v
+func update_hand_targets(world_point: Vector3, has_target: bool,
+		body: Node3D = null) -> void:
 	_puntero_punto = world_point
 	_puntero_momento = Time.get_ticks_msec() / 1000.0
+	_puntero_cuerpo = body if has_target else null
 
 
 ## El punto al que apuntan las manos cuando NO hay puntero: por delante
@@ -1378,7 +1482,7 @@ func _es_agarrable(body: Node3D) -> bool:
 
 
 ## Suelta el agarre de la mano `lado` (si lo habia): vacia los dos extremos
-## del joint y el flag. :v
+## del joint, quita las excepciones de colision y LANZA la caja. :v
 func _soltar_mano(lado: String) -> void:
 	if lado == "L":
 		if not grabbing_arm_left:
@@ -1387,6 +1491,9 @@ func _soltar_mano(lado: String) -> void:
 		if grab_joint_left:
 			grab_joint_left.node_a = NodePath()
 			grab_joint_left.node_b = NodePath()
+		var caja_l := _agarrado_izq
+		_agarrado_izq = null
+		_soltar_caja(caja_l)
 		return
 	if not grabbing_arm_right:
 		return
@@ -1394,6 +1501,144 @@ func _soltar_mano(lado: String) -> void:
 	if grab_joint_right:
 		grab_joint_right.node_a = NodePath()
 		grab_joint_right.node_b = NodePath()
+	var caja_r := _agarrado_der
+	_agarrado_der = null
+	_soltar_caja(caja_r)
+
+
+## Al SOLTAR: quita las exclusiones con el ragdoll y lanza el objeto hacia
+## donde mira la camara (`THROW_SPEED`). Antes solo se soltaba (caia a los
+## pies): no se podia aventar. :v
+func _soltar_caja(caja: RigidBody3D) -> void:
+	if caja == null or not is_instance_valid(caja) or not caja.is_inside_tree():
+		return
+	_excluir_colision(caja, false)
+	if camera_pivot != null:
+		var dir := (-camera_pivot.global_transform.basis.z).normalized()
+		caja.linear_velocity = dir * THROW_SPEED
+		caja.angular_velocity = Vector3.ZERO
+		caja.sleeping = false
+
+
+## Mientras se sostiene una caja, sus huesos y la caja NO chocan entre si: si
+## no, al traerla a la mano empuja al propio ragdoll y la sujeta a tirones. :v
+func _excluir_colision(caja: RigidBody3D, activar: bool) -> void:
+	if caja == null or skeleton == null or not is_instance_valid(caja):
+		return
+	if not caja.is_inside_tree():
+		return
+	var cid := caja.get_rid()
+	for b in skeleton.bones:
+		var bid := b.get_rid()
+		if activar:
+			PhysicsServer3D.body_add_collision_exception(cid, bid)
+			PhysicsServer3D.body_add_collision_exception(bid, cid)
+		else:
+			PhysicsServer3D.body_remove_collision_exception(cid, bid)
+			PhysicsServer3D.body_remove_collision_exception(bid, cid)
+
+
+## Agarre al PULSAR: se prueba por tres vias (en este orden):
+##   1) lo que solapa el Area de la escena (radio 0.11, lo de siempre);
+##   2) una esfera de rastreo en la MANO (`GRAB_RADIO_MANO`): el area de la
+##      escena se quedaba corta (medido 2026-12-30: el area no tocaba la caja
+##      tipica delante del personaje);
+##   3) el objetivo del PUNTERO si es agarrable y esta a `AGARRE_ALCANCE` del
+##      pecho: el joint lo TRAE a la mano ("fuerza" al agarrar). :v
+func _intentar_agarre_al_pulsar(lado: String) -> void:
+	var area := l_grab_area if lado == "L" else r_grab_area
+	if area != null:
+		for cuerpo in area.get_overlapping_bodies():
+			if _intentar_agarre(lado, cuerpo):
+				return
+	for cuerpo in _cuerpos_cerca_de_la_mano(lado):
+		if _intentar_agarre(lado, cuerpo):
+			return
+	var objetivo := _puntero_cuerpo
+	if _es_agarrable(objetivo) and _al_alcance_de_agarre(objetivo):
+		# La caja viene A LA MANO: el PinJoint conserva la distancia relativa
+		# del momento de crearse, asi que si se pinza a 1 m la caja se queda
+		# orbitando a 1 m de la mano (medido 2026-12-30: 0.97 m). :v
+		var caja := objetivo as RigidBody3D
+		var pinza := (l_grab_area if lado == "L" else r_grab_area).global_position
+		_acercar_caja(caja, pinza)
+		_intentar_agarre(lado, objetivo)
+
+
+## Mueve la caja para que su punto mas cercano caiga en `pinza` (el punto del
+## joint): el agarre a distancia "trae" la caja a la mano. :v
+func _acercar_caja(caja: RigidBody3D, pinza: Vector3) -> void:
+	if caja == null or not is_instance_valid(caja):
+		return
+	var xf := caja.global_transform
+	var local := xf.affine_inverse() * pinza
+	var punto_world := xf * _punto_mas_cercano(caja, local)
+	var delta := pinza - punto_world
+	if delta.length() < 0.04:
+		return
+	caja.global_position += delta
+	caja.linear_velocity = Vector3.ZERO
+	caja.angular_velocity = Vector3.ZERO
+
+
+## Punto del cuerpo (en su espacio LOCAL) mas cercano a `local`, por las
+## cajas envolventes de sus CollisionShape3D. `local` si no hay formas. :v
+func _punto_mas_cercano(caja: Node3D, local: Vector3) -> Vector3:
+	var mejor := local
+	var mejor_d := INF
+	for c in caja.find_children("*", "CollisionShape3D", true, false):
+		var cs := c as CollisionShape3D
+		if cs == null or cs.shape == null:
+			continue
+		var aabb: AABB = WaterShapeTest.aabb_de(cs.shape)
+		var p := cs.transform.affine_inverse() * local
+		var q := p.clamp(aabb.position, aabb.end)
+		var w := cs.transform * q
+		var dist := w.distance_to(local)
+		if dist < mejor_d:
+			mejor_d = dist
+			mejor = w
+	return mejor
+
+
+## Cuerpos agarrables dentro de `GRAB_RADIO_MANO` de la MANO del lado dado. :v
+func _cuerpos_cerca_de_la_mano(lado: String) -> Array:
+	var out: Array = []
+	if physical_skel == null or skeleton == null:
+		return out
+	var mundo := get_world_3d()
+	var hueso := skeleton.find_in_skeleton("hand.L" if lado == "L" else "hand.R")
+	if mundo == null or hueso == null:
+		return out
+	var id := hueso.get_bone_id()
+	if id < 0:
+		return out
+	var centro := (physical_skel.global_transform
+		* physical_skel.get_bone_global_pose(id)).origin
+	var forma := SphereShape3D.new()
+	forma.radius = GRAB_RADIO_MANO
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = forma
+	q.transform = Transform3D(Basis.IDENTITY, centro)
+	q.collision_mask = 5
+	q.collide_with_bodies = true
+	q.collide_with_areas = false
+	for r in mundo.direct_space_state.intersect_shape(q, 8):
+		var c: Variant = r.get("collider")
+		if c is Node3D and _es_agarrable(c as Node3D):
+			out.append(c)
+	return out
+
+
+## El cuerpo esta a `AGARRE_ALCANCE` del pecho (distancia de centro a centro). :v
+func _al_alcance_de_agarre(body: Node3D) -> bool:
+	var origen := global_position
+	if skeleton != null and rig_config != null:
+		var pecho := skeleton.find_in_skeleton(rig_config.body_bone_name)
+		if pecho != null:
+			var boff: Transform3D = pecho.get("body_offset")
+			origen = (RagdollMotor.body_transform(pecho) * boff.affine_inverse()).origin
+	return origen.distance_to(body.global_position) <= AGARRE_ALCANCE
 
 
 ## Intenta agarrar `body` con la mano `lado` ("L"/"R"). Devuelve true si lo
@@ -1401,6 +1646,7 @@ func _soltar_mano(lado: String) -> void:
 func _intentar_agarre(lado: String, body: Node3D) -> bool:
 	if not _es_agarrable(body) or rig_config == null or skeleton == null:
 		return false
+	var caja := body as RigidBody3D
 	if lado == "L":
 		if grabbing_arm_left or not active_arm_left or grab_joint_left == null or l_grab_area == null:
 			return false
@@ -1408,12 +1654,14 @@ func _intentar_agarre(lado: String, body: Node3D) -> bool:
 		if hueso == null:
 			return false
 		grabbing_arm_left = true
+		_agarrado_izq = caja
 		grabbed_object = body
 		grab_joint_left.global_position = l_grab_area.global_position
 		# ORDEN: primero `node_b` (la caja) y luego `node_a` (el hueso); al
 		# reves el joint se intenta crear con un extremo vacio (ERROR joint null).
 		grab_joint_left.node_b = body.get_path()
 		grab_joint_left.node_a = hueso.get_path()
+		_excluir_colision(caja, true)
 		return true
 	if grabbing_arm_right or not active_arm_right or grab_joint_right == null or r_grab_area == null:
 		return false
@@ -1421,10 +1669,12 @@ func _intentar_agarre(lado: String, body: Node3D) -> bool:
 	if hueso_r == null:
 		return false
 	grabbing_arm_right = true
+	_agarrado_der = caja
 	grabbed_object = body
 	grab_joint_right.global_position = r_grab_area.global_position
 	grab_joint_right.node_b = body.get_path()
 	grab_joint_right.node_a = hueso_r.get_path()
+	_excluir_colision(caja, true)
 	return true
 
 

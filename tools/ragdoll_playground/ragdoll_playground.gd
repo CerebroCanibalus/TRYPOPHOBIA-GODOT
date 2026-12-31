@@ -347,7 +347,7 @@ func _maquetar_fases() -> void:
 				print("[salto] t=%.2f pel_y=%.3f v_y=%.2f" % [_fase_t,
 					_pos(_body).y, RagdollMotor.body_linear_velocity(_body).y])
 			if _fase_t > 1.8:
-				_salto_ok = (_salto_max - _pel_y_reposo) > 0.15
+				_salto_ok = (_salto_max - _pel_y_reposo) > 0.60
 				print("[pg] salto: reposo=%.3f max=%.3f subida=%.3f -> %s" % [
 					_pel_y_reposo, _salto_max, _salto_max - _pel_y_reposo,
 					"PASS" if _salto_ok else "FALLO"])

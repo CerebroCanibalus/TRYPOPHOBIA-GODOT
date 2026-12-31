@@ -13,22 +13,33 @@ extends RayCast3D
 
 const ReticleScript = preload("res://src/ragdoll/character/pointer_reticle.gd")
 
-## Distancia maxima del rayo (m). Mantenerla cerca del alcance REAL del brazo:
-## mas alla, el reticle prometeria objetivos que la mano nunca puede tocar.
-@export var interact_range := 0.9
+## Distancia maxima del rayo (m). Antes 0.9 y desde el PECHO/PIVOTE: la caja
+## tipica delante en el suelo (0.8 m) quedaba FUERA y no se podia agarrar
+## (medido 2026-12-30). Ahora 1.3: marca objetivo lo que se puede agarrar con
+## la "fuerza" del agarre (el joint trae la caja a la mano, ver
+## `RagdollCharacter.AGARRE_ALCANCE`). :v
+@export var interact_range := 1.3
 ## Destino 3D de las manos (invisible por ahora: es DATA, no decoracion).
 ## Si queda null se busca "Pointer" en la raiz de la escena.
 @export var pointer: Node3D
 ## Reticle 2D. Si queda null se busca "Reticle" en la raiz de la escena.
 @export var reticle: Control
+## Mascara del rayo: capa 1 (mundo) + capa 3 (props agarrables, bit 4 = 5),
+## la MISMA que las areas de agarre. OJO (medido 2026-12-30): en la escena el
+## RayCast tenia la mascara 1 por defecto -> NUNCA golpeaba una caja (capa 4)
+## y el reticle no la marcaba; el agarre solo podia ir por solape del area. :v
+@export_flags_3d_physics var mask_objetivos: int = 1 | 4
 
 var has_target := false
+## Cuerpo golpeado por el rayo cuando `has_target` (null si no).
+var target_body: Node3D = null
 
 var _initialized := false
 
 
 func _ready() -> void:
 	target_position = Vector3(0.0, 0.0, -interact_range)
+	collision_mask = mask_objetivos
 	enabled = true
 	_resolve_refs()
 	_exclude_own_body()
@@ -96,6 +107,7 @@ func _physics_process(_delta: float) -> void:
 	# Punto por defecto: sobre la linea de mira, a `interact_range` del personaje.
 	var point := global_position + dir * ((centro - global_position).dot(dir) + interact_range)
 	has_target = false
+	target_body = null
 	if is_colliding() and get_collider() is PhysicsBody3D:
 		var p := get_collision_point()
 		var rel := p - centro
@@ -103,6 +115,7 @@ func _physics_process(_delta: float) -> void:
 		if rel.dot(dir) >= 0.0 and rel.length() <= interact_range + 0.001:
 			point = p
 			has_target = true
+			target_body = get_collider() as Node3D
 
 	if pointer != null:
 		pointer.global_position = point
@@ -110,7 +123,7 @@ func _physics_process(_delta: float) -> void:
 	# los scripts: el puntero solo avisa donde esta el objetivo.
 	var root := _scene_root()
 	if root != null and root.has_method("update_hand_targets"):
-		root.update_hand_targets(point, has_target)
+		root.update_hand_targets(point, has_target, target_body)
 	if reticle != null:
 		# Object.set() en vez de `reticle.state = ...`: el export esta tipado
 		# como Control y el analizador no conoce la propiedad `state`.

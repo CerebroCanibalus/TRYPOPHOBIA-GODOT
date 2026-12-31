@@ -43,6 +43,10 @@ var puntero_dir_izq := Vector3.ZERO
 var puntero_dir_der := Vector3.ZERO
 ## Cuanto baja la cadera al agacharse (m); la pose sube los pies lo mismo.
 var agachar_bajada := 0.0
+## ATERRIZAJE: 0..1 (amortiguacion tras caer de un salto; el personaje baja la
+## pelvis `ATERRIZAJE_BAJADA` y la pose dobla rodillas/torso). Decae en el
+## personaje. :v
+var aterrizaje := 0.0
 ## Cuanto ha bajado la PELVIS fisica respecto a su rest (m; positivo = mas
 ## baja). La pose sube los objetivos de pie lo mismo para que el IK doble la
 ## rodilla lo necesario: la cadera fisica (pelvis + offset) esta mas baja que
@@ -83,6 +87,7 @@ func limpiar() -> void:
 	puntero_dir_izq = Vector3.ZERO
 	puntero_dir_der = Vector3.ZERO
 	agachar_bajada = 0.0
+	aterrizaje = 0.0
 	caida_pelvis = 0.0
 	golpe_fuerza = 0.0
 	stamina_ratio = 1.0

@@ -6,6 +6,28 @@ viven en `AGENTS.md` (memoria viva del proyecto); aquí va el qué y el cuándo.
 
 ---
 
+## 2026-12-30 - Feel: salto real, agachado profundo, agarre con fuerza y texturas nearest
+
+**Que:**
+- **Salto real (apex ~1.0 m, ~0.85 s):** la gravedad del motor de fisica NO se apaga en el
+  ragdoll (medido), asi que `GRAVEDAD_SALTO (1.4) + GRAVEDAD_MUNDO (9.8)` dan ~11.2 m/s2 real;
+  el aterrizaje se detecta por altura de pelvis (no por `is_on_floor`) y deja una amortiguacion
+  (`_aterrizaje`). Disparo por edge; pose de aire (recoge piernas al subir, las estira al caer).
+- **Agachado profundo (pelvis baja 0.44 m):** `ALTURA_AGACHADO 0.38`, `AGACHAR_VELOCIDAD 0.55`,
+  la capsula ya no baja; `is_on_floor` cae al raycast de la capsula cuando las espinillas no ven
+  (fallaban ~15 % en cuclillas profundas).
+- **Agarre con fuerza:** el rayo del puntero nunca veia las cajas (mascara 1 vs capa 4) ->
+  `mask_objetivos = 1|4`, `interact_range 1.3`; radio de mano 0.24 y alcance 1.45; la caja se
+  ACERCA a la pinza al agarrar (`_acercar_caja`) y al soltar sale a 7.5 m/s.
+- **Texturas nearest (pixel art):** `filter_nearest` en el shader de recorte del personaje y
+  `project.godot [rendering]` (`use_nearest_mipmap_filter=true`, `anisotropic_filtering_level=0`).
+
+**Evidencia:** sonda de feel (salto 0.994 m, agachado 0.440 m, agarre caja 0.8 m + lanzar 3.4 m);
+pose_test 0, PG_TEST OK (salto 0.751 PASS, up_col 0.945), AGUA_TEST 17/17, micro_red 0,
+escaleras 3/3, ik_test 0.
+
+---
+
 ## 2026-12-30 - Modelo nuevo del Shiba (shiba_V3 con skin) + manos (palma +X/-X)
 
 **Que:**

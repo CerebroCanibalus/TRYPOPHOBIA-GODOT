@@ -18,6 +18,9 @@ extends Node3D
 ##   SHOT_ANDAR=1         -> camina hasta la foto
 ##   SHOT_AGARRE=1        -> mantiene pulsados los dos botones de agarre
 ##                           (los brazos apuntan al puntero, como al hacer click)
+##   SHOT_AGACHAR=1       -> mantiene pulsado agacharse (foto del agachado)
+##   SHOT_SALTO=1         -> pulsa saltar `SHOT_SALTO_ANTES` s antes de la foto
+##                           (por defecto 0.35 = cerca del apice del salto)
 ##
 ## Uso: Godot --path <proj> res://tests/ragdoll/shiba_shot.tscn
 ##      (sin --headless para que renderice de verdad)
@@ -31,6 +34,10 @@ var _vista := "frente"
 var _momento := 1.5
 var _andar := false
 var _agarre := false
+var _agachar := false
+var _salto := false
+var _salto_antes := 0.35
+var _salto_pulsado := false
 var _hecha := false
 
 
@@ -46,6 +53,11 @@ func _ready() -> void:
 		_momento = float(t)
 	_andar = OS.get_environment("SHOT_ANDAR") == "1"
 	_agarre = OS.get_environment("SHOT_AGARRE") == "1"
+	_agachar = OS.get_environment("SHOT_AGACHAR") == "1"
+	_salto = OS.get_environment("SHOT_SALTO") == "1"
+	var sa := OS.get_environment("SHOT_SALTO_ANTES")
+	if sa != "":
+		_salto_antes = float(sa)
 	# El rig del Shiba tiene el pie en el suelo con el nodo en y=0.
 	shiba.global_position = Vector3(0.0, 0.05, 0.0)
 	_cam = Camera3D.new()
@@ -62,8 +74,10 @@ func _ready() -> void:
 	if _agarre:
 		Input.action_press("grab_left")
 		Input.action_press("grab_right")
-	print("[shot] %s | vista=%s | t=%.2f | andar=%s | agarre=%s" % [
-		_nombre, _vista, _momento, str(_andar), str(_agarre)])
+	if _agachar:
+		Input.action_press("crouch")
+	print("[shot] %s | vista=%s | t=%.2f | andar=%s | agarre=%s | agachar=%s | salto=%s" % [
+		_nombre, _vista, _momento, str(_andar), str(_agarre), str(_agachar), str(_salto)])
 
 
 func _process(delta: float) -> void:
@@ -72,6 +86,11 @@ func _process(delta: float) -> void:
 	# esqueleto aun esta en reposo (T-pose): si solo se colocara al arrancar,
 	# la camara se quedaria mirando al sitio de la mano en T. :v
 	_colocar_camara()
+	if _salto and not _salto_pulsado and _t >= _momento - _salto_antes:
+		_salto_pulsado = true
+		Input.action_press("jump")
+	if _salto and _salto_pulsado and _t >= _momento - _salto_antes + 0.08:
+		Input.action_release("jump")
 	if not _hecha and _t >= _momento:
 		_hecha = true
 		_capturar()
@@ -114,9 +133,13 @@ func _colocar_camara() -> void:
 					return
 		"mano", "mano_lado", "mano_in", "mano_atras", "manos", "torso":
 			return _colocar_cercana()
-	_cam.fov = 50.0
-	_cam.global_position = p + off
-	_cam.look_at(p + Vector3(0.0, 0.45, 0.0), Vector3.UP)
+	_cam.fov = 56.0
+	# La camara ENCUADRA la altura ACTUAL de la pelvis (el personaje salta ~1 m
+	# y se agacha ~0.44: con encuadre fijo se salia de plano; medido 2026-12-30).
+	var pelvis := _hueso("spine")
+	var alto := maxf(pelvis.y, p.y + 0.2)
+	_cam.global_position = Vector3(p.x + off.x, alto + off.y, p.z + off.z)
+	_cam.look_at(Vector3(p.x, alto - 0.15, p.z), Vector3.UP)
 
 
 ## Vistas de cerca: la camara se cuelga del hueso (sigue al personaje).
@@ -159,4 +182,8 @@ func _capturar() -> void:
 	if _agarre:
 		Input.action_release("grab_left")
 		Input.action_release("grab_right")
+	if _agachar:
+		Input.action_release("crouch")
+	if _salto:
+		Input.action_release("jump")
 	get_tree().quit()

@@ -162,16 +162,30 @@ const TORSO_YAW := 1.0
 const TORSO_ROLL := 0.6
 ## Inclinacion adelante al sprintar (grados).
 const TORSO_SPRINT := 5.0
-## Inclinacion adelante agachado (grados).
-const TORSO_AGACHAR := 16.0
+## Inclinacion adelante agachado (grados). MEDIDO 2026-12-30: con 16 el
+## agachado "apenas se notaba"; 32 da la postura de agacharse de verdad.
+const TORSO_AGACHAR := 32.0
+## Inclinacion adelante en el AIRE (al subir) y en el ATERRIZAJE (grados).
+const TORSO_AIRE := 8.0
+const TORSO_ATERRIZAJE := 10.0
 ## Inclinacion ATRAS al recibir un golpe (grados).
 const TORSO_GOLPE := 18.0
 
 ## --- AIRE / NADO / GOLPE --------------------------------------------------
-## Recogida de piernas al subir en el salto (fraccion del largo de pierna).
-const AIRE_RECOGER := 0.12
-## Abduccion extra de brazos en el aire (grados).
-const AIRE_BRAZO_ABD := 10.0
+## Recogida de piernas al SUBIR en el salto (fraccion del largo de pierna).
+## Antes 0.12 (0.09 m): con el salto de 1 m se veia tieso.
+const AIRE_RECOGER := 0.20
+## Ligera flexion de piernas al CAER (preparadas para amortiguar).
+const AIRE_RECOGER_CAIDA := 0.06
+## Abduccion y antepulsion extra de brazos en el aire (grados).
+const AIRE_BRAZO_ABD := 16.0
+const AIRE_BRAZO_FLEX := 10.0
+## Antepulsion extra de brazos al SUBIR (grados; se suma con el impulso).
+const AIRE_BRAZO_SUBE := 12.0
+## Flexion extra del codo en el aire (grados).
+const AIRE_CODO := 8.0
+## Suavizado del peso de AGACHARSE (s).
+const AGACHAR_TAU_POSE := 0.10
 ## Tumbado del cuerpo al nadar (grados desde la vertical).
 const NADO_TUMBO := 70.0
 ## Frecuencia de la brazada (Hz).
@@ -207,6 +221,8 @@ var _media_ultima := 0.0
 var _phi := 0.0
 var _w_marcha := 0.0
 var _w_aire := 0.0
+## 0..1 del peso de aire: cuanto se esta CAYENDO (para los pies en `_orientar_pies`).
+var _aire_baj := 0.0
 var _w_agachar := 0.0
 var _w_sprint := 0.0
 var _w_nado := 0.0
@@ -518,7 +534,8 @@ func update(delta: float, intent: PoseIntent) -> void:
 	_w_aire = lerpf(_w_aire, 1.0 if (not intent.en_suelo and not intent.en_agua) else 0.0, a)
 	_w_nado = lerpf(_w_nado, 1.0 if intent.en_agua else 0.0, a)
 	_w_agachar = lerpf(_w_agachar,
-		1.0 if (intent.agachado and intent.en_suelo) else 0.0, a)
+		1.0 if (intent.agachado and intent.en_suelo) else 0.0,
+		1.0 - exp(-delta / maxf(AGACHAR_TAU_POSE, 0.001)))
 	_w_sprint = lerpf(_w_sprint,
 		1.0 if (intent.esprintando and intent.en_suelo) else 0.0, a)
 	_golpe = maxf(0.0, _golpe - delta * 2.5)
@@ -559,8 +576,12 @@ func update(delta: float, intent: PoseIntent) -> void:
 			and not intent.en_salto
 
 	# --- alcance de la pierna (metrica de la micro-red; ver `alcance_pierna`)
-	_caida_ultima = clampf(intent.caida_pelvis, -0.10, 0.40) if not intent.en_agua else 0.0
+	_caida_ultima = clampf(intent.caida_pelvis, -0.10, 0.65) if not intent.en_agua else 0.0
 	_media_ultima = _duty_v() * paso_actual * _w_marcha
+	# Aire: 0..1 segun se SUBE o se CAE (para la pose de salto/aterrizaje).
+	var aire_sub := clampf(intent.velocidad_vertical / 4.0, 0.0, 1.0) * _w_aire
+	var aire_baj := clampf(-intent.velocidad_vertical / 4.0, 0.0, 1.0) * _w_aire
+	_aire_baj = aire_baj
 
 	# --- giro del cuerpo (nado): la pelvis tumba todo el esqueleto --------
 	var giro := Basis.IDENTITY
@@ -607,10 +628,11 @@ func update(delta: float, intent: PoseIntent) -> void:
 			despl = giro * (despl * _w_marcha)
 			altura *= _w_marcha
 		var objetivo := rest_pie + despl + giro * Vector3.UP * altura
-		# AIRE: piernas recogidas al subir (el pie no apoya).
+		# AIRE: piernas recogidas al SUBIR y un poco flexionadas al CAER
+		# (listas para amortiguar el aterrizaje). El pie no apoya.
 		if _w_aire > 0.001:
-			var sub := clampf(intent.velocidad_vertical / 3.0, 0.0, 1.0) * _w_aire
-			objetivo += giro * Vector3.UP * (AIRE_RECOGER * _largo_pierna * sub)
+			objetivo += giro * Vector3.UP \
+				* ((AIRE_RECOGER * aire_sub + AIRE_RECOGER_CAIDA * aire_baj) * _largo_pierna)
 		# CAIDA DE LA PELVIS (marcha, agacharse, aterrizar): el objetivo del
 		# pie SUBE en la pose lo mismo que la pelvis fisica ha bajado
 		# respecto al rest. El IK resuelve con la cadera en su rest (0.922):
@@ -620,7 +642,7 @@ func update(delta: float, intent: PoseIntent) -> void:
 		# caminando la pelvis baja ~0.07-0.09 m y la pierna queda bloqueada
 		# estirada: el pie se arrastra por el suelo (medido 2026-12-30). :v
 		if not intent.en_agua:
-			objetivo += Vector3.UP * clampf(intent.caida_pelvis, -0.10, 0.40)
+			objetivo += Vector3.UP * clampf(intent.caida_pelvis, -0.10, 0.65)
 		# NADO: pataleo alterno.
 		if _w_nado > 0.001:
 			var pata := sin(TAU * _t * NADO_PATALEO_HZ + (PI if lado == "R" else 0.0))
@@ -639,7 +661,8 @@ func update(delta: float, intent: PoseIntent) -> void:
 	if _id_pecho >= 0:
 		var resp := deg_to_rad(RESP_GRADOS) * sin(TAU * RESP_HZ * _t)
 		var incl := deg_to_rad(TORSO_AGACHAR * _w_agachar + TORSO_SPRINT * _w_sprint
-			- TORSO_GOLPE * _golpe)
+			- TORSO_GOLPE * _golpe + TORSO_AIRE * aire_sub
+			+ TORSO_ATERRIZAJE * intent.aterrizaje)
 		var yaw := deg_to_rad(TORSO_YAW) * sin(TAU * _phi) * _w_marcha
 		var roll := deg_to_rad(TORSO_ROLL) * sin(TAU * _phi) * _w_marcha
 		var r_pecho := Basis(Vector3.RIGHT, incl) * Basis(Vector3.UP, yaw) \
@@ -663,8 +686,14 @@ func update(delta: float, intent: PoseIntent) -> void:
 		var flex := BRAZO_FLEX \
 			+ (-cos_fase if lado == "L" else cos_fase) * BRAZO_SWING * _w_marcha
 		var codo := BRAZO_CODO
+		if _w_aire > 0.001:
+			# Brazos al aire: mas abiertos, algo adelante y (al SUBIR) hacia
+			# arriba; el codo se dobla un poco.
+			flex += (AIRE_BRAZO_FLEX + AIRE_BRAZO_SUBE * aire_sub) * _w_aire
+			codo += AIRE_CODO * _w_aire
 		if _w_agachar > 0.001:
-			flex += 8.0 * _w_agachar
+			flex += 12.0 * _w_agachar
+			codo += 10.0 * _w_agachar
 		if _w_nado > 0.001:
 			var brazada := sin(TAU * _t * NADO_BRAZADA_HZ + (PI if lado == "R" else 0.0))
 			flex += (30.0 + 25.0 * brazada) * _w_nado
@@ -839,7 +868,7 @@ func _orientar_pies(giro: Basis) -> void:
 		var pie := int(dat.get("extremo", -1))
 		if pie < 0:
 			continue
-		var pitch := PIE_PITCH_AIRE * _w_aire
+		var pitch: float = PIE_PITCH_AIRE * _w_aire + 10.0 * _aire_baj
 		if _w_marcha > 0.001:
 			var p := fposmod(_phi + (0.5 if lado == "R" else 0.0), 1.0)
 			var pitch_m := 0.0

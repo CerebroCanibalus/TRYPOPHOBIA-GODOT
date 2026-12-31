@@ -986,3 +986,90 @@ reindijo los `PhysicalBone3D` (`index=1..15`, `parent_id_path` nuevo).
 51.0 `foot.L`, salto 0.35), `AGUA_TEST` 17/17. Capturas: `f_frente`, `f_manos_click`, `f_fp_click`
 (modelo nuevo con sus texturas, punos simetricos en 1a persona).
 
+
+### 19. SALTO, AGACHADO, AGARRE CON FUERZA Y TEXTURAS NEAREST (2026-12-30)
+
+Pedido del General: *"salto y agachado con buen aspecto, natural"*, *"que el personaje responda
+bien al movimiento"*, *"necesitamos que tenga más fuerza al agarrar, apenas si puedo agarrar cajas
+pequeñas y aventarlas"* y *"el texture filtering ponlo en nearest porque es pixel art"*.
+
+**SALTO — la gravedad del motor NO se puede apagar (medido).**
+- La trayectoria se sigue integrando por TELEPORT con `_salto_v` (misma autoridad que escalones).
+- Antes el apex era 0.57 m y se cortaba en el apex: (a) habia **gravedad doble** (G=12 en la
+  integracion + la del motor) y (b) `is_on_floor` seguia en `true` TODO el vuelo porque la
+  capsula `Logic` no salta -> el aterrizaje saltaba en el apex.
+- Ponir `BODY_STATE_LINEAR_VELOCITY = 0` a los 15 huesos cada tick **NO** quita la gravedad del
+  motor en este ragdoll (medido: la velocidad vuelve a ~9.8 m/s2 al tick siguiente; en un
+  `RigidBody3D` suelto si funcionaba). Se dejo de pelear: `GRAVEDAD_SALTO = 1.4` (lo que aporta
+  la integracion) + `GRAVEDAD_MUNDO = 9.8` (lo que pone el motor) = **~11.2 m/s2 real**.
+- Variables: `_salto_v` (velocidad integrada), `_salto_t` (tiempo en aire) y
+  `_salto_vz = _salto_v - GRAVEDAD_MUNDO * _salto_t` (velocidad REAL, la que leen la pose
+  subir/caer y el aterrizaje). `JUMP_SPEED = 5.0`.
+- **Aterrizaje por ALTURA de la pelvis** contra el objetivo (`_salto_vz < 0` y
+  `p.y + d.y <= objetivo_y`), NO por `is_on_floor`. Al tocar: `_aterrizaje = clamp(-vz/SPEED, 0.3, 1)`
+  y `_aterrizaje` decae en `_aterrizaje` -> suma a `intent.caida_pelvis` y baja la pelvis
+  (`ATERRIZAJE_BAJADA = 0.16`, `TAU = 0.10`).
+- Disparo del salto por **edge** (`_jump_apretado`): un pulso = un salto, sin el bloqueo de 1 s
+  del `JumpTimer`. `agua.apoyado = is_on_floor and _salto_v == 0.0` (si no, en el aire el
+  WaterBody lo daba por apoyado).
+- Pose de aire (`PoseSourceProcedural`): `TORSO_AIRE = 8`, `TORSO_ATERRIZAJE = 10`,
+  `AIRE_RECOGER = 0.20` / `AIRE_RECOGER_CAIDA = 0.06` (recoge las piernas al subir, las estira al
+  caer), `AIRE_BRAZO_ABD = 16`, `AIRE_BRAZO_FLEX = 10`, `AIRE_BRAZO_SUBE = 12`, `AIRE_CODO = 8`,
+  pitch +10 * `_aire_baj`; `intent.aterrizaje` nuevo en `PoseIntent`.
+- **Medido** (sonda `sonda_feel`): subida **0.994 m** (reposo 0.82 -> max 1.81), apex a
+  t ~ 0.42 s, aterrizaje a ~0.87 s, dip de pelvis 0.82 -> 0.60 y recuperacion; `pose_test`
+  0.965 m y `PG_TEST` 0.75 m (el playground anda mientras salta).
+
+**AGACHADO — de verdad y con la pose siguiendo.**
+- `ALTURA_AGACHADO` 0.16 -> **0.38**; suavizado `_agachar_bajada` (`AGACHAR_TAU = 0.09`).
+- **Ya NO se baja la capsula `Logic`** (se quito la linea de `_actualizar_logic`): el agachado se
+  resta SOLO al objetivo de pelvis (`_seguir_logic`) y a `intent.caida_pelvis`, que la pose
+  aplica con `ResolverIK` (la rodilla se dobla). Clamp de `caida_pelvis` 0.40 -> 0.65.
+- Pose: `TORSO_AGACHAR` 16 -> **32**, brazos flex +12 / codo +10; `AGACHAR_VELOCIDAD = 0.55`
+  (agachado se anda mas lento y no hay sprint).
+- **GOTA medida:** en cuclillas profundas los `ShapeCast` de las espinillas fallaban ~15 % de los
+  ticks (espinilla muy girada) -> `_w_agachar` se quedaba en 0.85 e `is_on_floor` parpadeaba. Fix
+  en `_calcular_suelo()`: si el raycast de suelo de la capsula existe y la capsula esta a su
+  altura, `is_on_floor = true`.
+- **Medido:** pelvis baja **0.44 m** (0.82 -> 0.38), camara 0.44, `_w_agachar` 1.00, up_col 0.95.
+
+**AGARRE: porque no se podian levantar cajas.**
+- Causa 1: el `PointerRay` tenia `collision_mask = 1` y las cajas estan en la capa **4** ->
+  nunca habia objetivo. Fix en `ragdoll_pointer.gd`: `mask_objetivos = 1|4` aplicado en `_ready`
+  (`interact_range` 0.9 -> **1.3**) y `target_body` expuesto; `update_hand_targets(point, hay,
+  body)` pasa el cuerpo.
+- Causa 2: el Area de agarre (r 0.11) no tocaba la caja tipica. Ahora `_intentar_agarre_al_pulsar`
+  prueba 3 vias en orden: (1) solape del Area, (2) esfera **`GRAB_RADIO_MANO = 0.24`** en la mano
+  (`_cuerpos_cerca_de_la_mano`), (3) el cuerpo del puntero si `_es_agarrable` y
+  `_al_alcance_de_agarre` (<= `AGARRE_ALCANCE = 1.45` del pecho).
+- **`_acercar_caja(caja, pinza)`**: al agarrar por puntero la caja se TRAE a la pinza (se mueve
+  para que su punto mas cercano — `_punto_mas_cercano` por AABBs de shapes — caiga en el punto del
+  joint). Sin eso el PinJoint conserva el offset y la caja orbita a ~1 m de la mano.
+- `_excluir_colision(caja, on/off)`: excepciones mutuas caja<->huesos mientras se sostiene (la caja
+  no pelea con el cuerpo que la lleva). Refs por mano `_agarrado_izq/_agarrado_der`.
+- Al soltar (`_soltar_caja`): `linear_velocity = dir_camara * THROW_SPEED` (**7.5** m/s).
+- **Medido:** caja a 0.8 m delante -> `grabbing=true` tras `_acercar_caja`, se levanta y al soltar
+  recorre 3.4 m.
+
+**TEXTURAS NEAREST (pixel art).**
+- El material que SE VE siempre es el `ShaderMaterial` de recorte de `FpClip`
+  (`src/ragdoll/shaders/fp_body_clip_tex.gdshader`) -> tenia `filter_linear_mipmap` (borron). Ahora
+  el sampler es `filter_nearest`. **GOTA:** en shader los comentarios son `//` (con `##` ->
+  `SHADER ERROR: Tokenizer: Unknown character #35 '#'`).
+- El material importado del GLB ya venia `texture_filter = 0` (NEAREST).
+- `project.godot [rendering]`: `textures/default_filters/use_nearest_mipmap_filter=true` y
+  `textures/default_filters/anisotropic_filtering_level=0`.
+- **GOTA (por que se pusieron a mano):** guardar `project.godot` desde el editor **4.7** reescribe
+  todo el archivo (compacta los `InputEvent` de cada accion) y **cambia `config/features` de
+  "4.8" a "4.7"** (el proyecto venia escrito por 4.8). Se revirtio con `git checkout` y se
+  anadieron SOLO las 2 lineas -> `git diff --stat` = 2 insertions. Si vuelve a tocarse:
+  `git diff project.godot` DEBE dar solo las 2 lineas.
+
+**Bateria tras todo (medida):** `pose_test` 0 fallos (agachado 0.440, salto 0.965) · `PG_TEST` OK
+(`subida=0.751`, up_col 0.945 peor 0.922, err max 58.4 `foot.L`) · `AGUA_TEST` 17/17 · `micro_red`
+0 · `escaleras` 3/3 · `ik_test` 0.
+
+**Herramientas:** `pose_test` exige agachado 0.30..0.55 y salto >= 0.65; el playground
+`_salto_ok` ahora > 0.60; `shiba_shot` gana `SHOT_AGACHAR=1`, `SHOT_SALTO=1` (+ `SHOT_SALTO_ANTES`,
+default 0.35 = cerca del apex) y el encuadre sigue a la pelvis (fov 56) porque con encuadre fijo el
+salto sale de plano.

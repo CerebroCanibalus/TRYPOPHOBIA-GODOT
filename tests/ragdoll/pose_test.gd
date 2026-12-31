@@ -152,8 +152,8 @@ func _process(_d: float) -> bool:
 		4:
 			_salto_max = maxf(_salto_max, _pos("spine").y)
 			if t >= 120:
-				_ok(_salto_max - _pelvis_rep > 0.20,
-					"SALTO: la pelvis sube %.3f m (>= 0.20)" % (_salto_max - _pelvis_rep))
+				_ok(_salto_max - _pelvis_rep > 0.65,
+					"SALTO: la pelvis sube %.3f m (>= 0.65; era 0.35)" % (_salto_max - _pelvis_rep))
 				# --- B) caminar y luego clic -----------------------------
 				_pasos = 0
 				_apoyo_l_ant = true
@@ -293,7 +293,8 @@ func _fase_agachar() -> void:
 	var dy := _pelvis_rep - _pos("spine").y
 	var up := _basis("spine").y.dot(Vector3.UP)
 	print("    pelvis baja %.3f m  up_col=%.2f" % [dy, up])
-	_ok(dy >= 0.12 and dy <= 0.45, "la pelvis baja 0.12..0.45 m")
+	_ok(dy >= 0.30 and dy <= 0.55,
+		"la pelvis baja 0.30..0.55 m (agachado de verdad; era 0.21)")
 	_ok(up > 0.80, "sigue de pie agachado (up_col > 0.80)")
 
 
