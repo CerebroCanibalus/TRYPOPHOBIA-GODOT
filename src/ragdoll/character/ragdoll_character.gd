@@ -1304,6 +1304,9 @@ func _anclar_tronco(objetivos: Dictionary) -> void:
 	var w: Transform3D = animated_skel.global_transform
 	var pose_pelvis: Transform3D = w * pose_source.pose_of(id_pelvis)
 	for b in skeleton.bones:
+		# OJO (2026-12-30): NO anclar las claviculas (grupo "clavicle") aqui:
+		# se probo y el brazo se caia 0.5 m (el joint clavicula->brazo no
+		# sigue un teleport del padre en Box3D). La clavicula va por servo. :v
 		if rig_config.group_of(b.bone_name) != "column":
 			continue
 		var id := b.get_bone_id()

@@ -2129,3 +2129,29 @@ mano jale el objeto de forma natural, y que pueda levantar estos cubos sin mucho
     `rig.grab_bone_*_name` sin uso. Soltar sigue lanzando (`THROW_SPEED 7.5`).
 - Doc: `docs/ragdoll/animacion_procedural.md` §22. Batería: pose_test 0 · PG_TEST OK · escaleras
   3/3 · ik_test 0 · micro_red 0 · AGUA_TEST 17/17.
+
+### ❌ CLAVÍCULA FÍSICA — probado y REVERTIDO (2026-12-30)
+
+El General eligió *"elevar el hombro de verdad (clavícula con cuerpo)"*. Se añadieron por MCP
+(editor 4.7.1 headless) los `PhysicalBone3D` `shoulder.L/R` en `shiba_player.tscn` (BoxShape
+0.14×0.12×0.12 en offset 0.1074, masa 1.5, cone joint 30/15, `body_offset` identidad) y se
+midió con `sonda_clavicula.gd` (playground, 3.3 s):
+
+| variante | err clavícula | err `spine.003` | `upper_arm.L` y |
+|---|---|---|---|
+| sin clavícula física (15 cuerpos) | — | 8-12° | ~1.30-1.34 |
+| clavícula 1.5 kg, caja 0.12 | **27°** (ω 7 constante) | 8° | 1.297 |
+| + anclada en `_anclar_tronco` (grupo `clavicle`) | **44°** y **el brazo cae a y=0.887** | 10° | 0.887 |
+| caja a 0.14×0.24×0.14 + masa 2.5 | 9.4° | **19.5°** | 1.317 |
+| caja 0.12 + masa 4.0 | 18° | **20.2°** | 1.287 |
+
+**Por qué falla:** la ley del servo es de **velocidad angular** (sin par máximo) y la inercia de
+la clavícula (caja 0.12) es diminuta: el par del brazo colgando (~2.6 kg a 0.2 m) se come
+~14 rad/s de corrección por paso → el error de equilibrio queda en **27°** (la hombrera caída,
+peor que antes). Subir masa/inercia baja el error de la clavícula pero **tuerce el pecho**
+(que es de donde cuelga), y anclarla con `_anclar_tronco` **rompe el joint clavícula→brazo**
+(el brazo se cae 0.5 m: en Box3D el joint no sigue un teleport del padre). Con k mayor sería
+inestable (`w_n·dt = sqrt(3000)/60 = 0.91`, el tope es k < 3600).
+
+**Estado:** revertido (`git checkout shiba_player.tscn shiba_rig_config.tres`); queda el
+comentario en `_anclar_tronco`. **La palanca real del hombro es `BRAZO_ABD`** (abre los brazos).
